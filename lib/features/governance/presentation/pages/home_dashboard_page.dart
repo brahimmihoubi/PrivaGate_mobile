@@ -393,10 +393,7 @@ class _SovereignHeroCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
               Container(
                 padding:
@@ -421,7 +418,7 @@ class _SovereignHeroCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      statusLabel,
+                      '$statusLabel • $complianceLabel',
                       style: TextStyle(
                         color: protectionEnabled
                             ? AppColors.safeEmeraldSoft
@@ -431,22 +428,6 @@ class _SovereignHeroCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  complianceLabel,
-                  style: const TextStyle(
-                    color: Color(0xFFCBD5E1),
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
             ],

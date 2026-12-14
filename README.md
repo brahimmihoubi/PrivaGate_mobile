@@ -99,7 +99,7 @@ Powers **Tab 4 (`Settings`)** and includes the reusable command overview dashboa
   - `PRIVAGATE (Hybrid Mode)`
   - `PRIVAGATE (Mock Demo)`
   - `PRIVAGATE (Live Mode)`
-- **Android Gradle & NDK Alignment (`android/settings.gradle.kts`, `android/app/build.gradle.kts`):** Includes a `gradle.beforeProject` resolution rule aligning `org.jetbrains.kotlin:kotlin-gradle-plugin` across all Flutter plugin subprojects (including `:shared_preferences_android`) to the project's cached Kotlin `2.1.0` plugin, and pins `ndkVersion = "27.0.12077973"` to satisfy `file_picker`, `flutter_plugin_android_lifecycle`, and `shared_preferences_android`.
+- **Android Gradle, NDK & Launch Splash (`android/settings.gradle.kts`, `android/app/build.gradle.kts`, `android/app/src/main/res/`):** Includes a `gradle.beforeProject` resolution rule aligning `org.jetbrains.kotlin:kotlin-gradle-plugin` across all Flutter plugin subprojects (including `:shared_preferences_android`) to the project's cached Kotlin `2.1.0` plugin, pins `ndkVersion = "27.0.12077973"`, and forces a white (`#FFFFFF`) Android 12+ native launch splash background (`values-v31` & `values-night-v31`) across both light and dark OS themes.
 - **Automated Test Suite (`test/`):**
   - `test/protection_bloc_test.dart` — Hybrid fallback, strict `422 ScannedPdfFailure` propagation, Protect -> Rehydrate -> Purge lifecycle.
   - `test/evaluation_bloc_test.dart` — Hybrid fallback and Zero-PII log search returning `0` matches.

@@ -148,19 +148,19 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                                       .withValues(alpha: 0.5),
                                 ),
                                 const SizedBox(height: 10),
-                                const Text(
-                                  'No Active Sessions',
-                                  style: TextStyle(
+                                Text(
+                                  context.tr('vault.emptyTitle'),
+                                  style: const TextStyle(
                                     color: AppColors.sovereignNavy,
                                     fontSize: 15.5,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                const Text(
-                                  'Protect a document in the Shield tab to create an ephemeral RAM vault session.',
+                                Text(
+                                  context.tr('vault.emptySubtitle'),
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: AppColors.slateMuted,
                                     fontSize: 12.5,
                                   ),
