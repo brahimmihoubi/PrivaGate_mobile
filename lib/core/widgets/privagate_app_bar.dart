@@ -24,7 +24,7 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onNotificationPressed,
     this.hasUnreadNotifications = true,
     this.title,
-    this.toolbarHeight = 62,
+    this.toolbarHeight = 124,
   });
 
   @override
@@ -41,7 +41,7 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
       surfaceTintColor: Colors.transparent,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       elevation: 0,
-      leadingWidth: 58,
+      leadingWidth: 74,
       flexibleSpace: Container(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
@@ -53,20 +53,20 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
           borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(18),
+            bottom: Radius.circular(24),
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.sovereignNavy.withValues(alpha: 0.22),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: AppColors.sovereignNavy.withValues(alpha: 0.24),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
       ),
       leading: onMenuPressed != null
           ? Padding(
-              padding: const EdgeInsetsDirectional.only(start: 12),
+              padding: const EdgeInsetsDirectional.only(start: 16),
               child: Center(
                 child: Tooltip(
                   message: 'Open navigation menu',
@@ -81,30 +81,30 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             )
           : null,
-      titleSpacing: 10,
+      titleSpacing: 12,
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             child: Image.asset(
               'assets/icon/app_icon_rounded.png',
-              width: 30,
-              height: 30,
+              width: 44,
+              height: 44,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(
-                width: 30,
-                height: 30,
+                width: 44,
+                height: 44,
                 color: AppColors.sovereignNavyLight,
                 child: const Icon(
                   Icons.shield_rounded,
-                  size: 18,
+                  size: 24,
                   color: Colors.white,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 12),
           Flexible(
             child: Text(
               resolvedTitle,
@@ -113,9 +113,9 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 17,
+                fontSize: 22,
                 fontWeight: FontWeight.w900,
-                letterSpacing: 0.7,
+                letterSpacing: 0.9,
               ),
             ),
           ),
@@ -123,7 +123,7 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         Padding(
-          padding: const EdgeInsetsDirectional.only(end: 12),
+          padding: const EdgeInsetsDirectional.only(end: 16),
           child: Center(
             child: Tooltip(
               message: 'Notifications',
@@ -141,22 +141,22 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
                       child: Icon(
                         Icons.notifications_none_rounded,
                         color: Colors.white,
-                        size: 21,
+                        size: 26,
                       ),
                     ),
                     if (hasUnreadNotifications)
                       Positioned(
-                        top: 8,
-                        right: 9,
+                        top: 10,
+                        right: 11,
                         child: Container(
-                          width: 8,
-                          height: 8,
+                          width: 10,
+                          height: 10,
                           decoration: BoxDecoration(
                             color: AppColors.safeEmerald,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: AppColors.sovereignNavy,
-                              width: 1.4,
+                              width: 1.6,
                             ),
                           ),
                         ),
@@ -185,15 +185,15 @@ class _AppBarIconSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(15),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(15),
         onTap: onTap,
         child: Container(
-          width: 40,
-          height: 40,
+          width: 50,
+          height: 50,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(15),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.16),
             ),
@@ -215,34 +215,34 @@ class _MenuBarsIcon extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 13),
           child: Container(
-            width: 18,
-            height: 2.2,
+            width: 22,
+            height: 2.6,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 5),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 13),
           child: Container(
-            width: 13,
-            height: 2.2,
+            width: 16,
+            height: 2.6,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.88),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 5),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 13),
           child: Container(
-            width: 16,
-            height: 2.2,
+            width: 19,
+            height: 2.6,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.78),
               borderRadius: BorderRadius.circular(2),
