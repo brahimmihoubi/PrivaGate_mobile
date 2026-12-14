@@ -46,7 +46,7 @@ PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, a
 - **Multi-Language JSON Localization (`assets/lang/`, `lib/core/l10n/`):**
   - `assets/lang/en.json`, `assets/lang/fr.json`, and `assets/lang/ar.json` — Complete 100%-key-parity translation dictionaries covering all screens, navigation items, drawer labels, protection levels, vault sessions, policy/audit views, settings, and help copy.
   - `lib/core/l10n/app_localizations.dart` — Lightweight JSON loader (`AppLocalizations.load`) with dot-notation lookup (`t('shield.protectDocument')`), automatic English fallback, and `isRtl` flag for Arabic (`AR`).
-  - `lib/core/l10n/locale_controller.dart` — Reactive `LocaleController` + `LocaleScope` (`context.tr(...)` extension) wired into `get_it` and `main.dart` so switching between **English** and **Français** in `PrivagateDrawer` translates the entire UI live (Drawer, `CurvedBottomNavBar`, Login, Shield, Result, Vault, Policy & Audit, Audit Proof, and Settings) with zero restart.
+  - `lib/core/l10n/locale_controller.dart` — Reactive `LocaleController` + `LocaleScope` (`context.tr(...)` extension) wired into `get_it` and `main.dart` (with reactive root `Directionality`) so switching between **English**, **Français**, and **عربي** in `PrivagateDrawer` translates the entire UI live and mirrors the layout to RTL for Arabic (including RTL-aware `CurvedBottomNavBar` notch coordinates and directional `PrivagateDrawer` corners) with zero restart.
 - **Base UseCase Contract:**
   - `lib/core/usecases/usecase.dart` — `UseCase<T, Params>` and `NoParams`.
 
@@ -105,7 +105,7 @@ Powers **Tab 4 (`Settings`)** and includes the reusable command overview dashboa
   - `test/governance_bloc_test.dart` — Telemetry load, master `On / Off` toggle, institution activation.
   - `test/curved_bottom_nav_bar_test.dart` — `CurvedBottomNavBar.privagate` rendering, active notch animation, and tap callbacks.
   - `test/localizations_test.dart` — Validates JSON syntax, 100% key parity across `en.json`, `fr.json`, and `ar.json`, `isRtl` resolution, and dot-notation lookups.
-  - `test/widget_test.dart` — End-to-end `LoginPage` -> `BNA-DZ` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` navigation, plus `PrivagateDrawer` open, live **English -> Français** UI translation across Drawer, `CurvedBottomNavBar`, Shield, and Policy & Audit at mobile viewport (`430x932`).
+  - `test/widget_test.dart` — End-to-end `LoginPage` -> `BNA-DZ` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` navigation, plus `PrivagateDrawer` open and live **English -> Français -> عربي (RTL)** UI translation & `TextDirection.rtl` verification across Drawer, `CurvedBottomNavBar`, Shield, and Policy & Audit at mobile viewport (`430x932`).
 
 ---
 

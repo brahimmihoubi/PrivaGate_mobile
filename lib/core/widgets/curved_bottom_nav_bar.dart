@@ -22,7 +22,7 @@ class CurvedNavItem {
 /// - Full-width crisp white bar with a smoothly sliding semicircular concave
 ///   cradle and rounded shoulder fillets beneath the active tab.
 /// - Floating crisp white circular emblem seated inside the concave cutout
-///   with a high-contrast Sovereign Navy (`#0B1F3A`) cradle rim & active icon.
+///   with a subtle elevation shadow & active Sovereign Navy (`#0B1F3A`) icon.
 /// - Clipped rise-from-bottom spring icon animation (`Curves.easeOutBack`) on
 ///   tab transitions, SafeArea bottom inset handling, and subtle haptics.
 class CurvedBottomNavBar extends StatefulWidget {
@@ -178,17 +178,21 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
           final itemCount = widget.items.length;
           final itemWidth = width / itemCount;
 
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+
           return AnimatedBuilder(
             animation: Listenable.merge([_slideController, _iconPopController]),
             builder: (context, _) {
               final animatedIndex = _positionAnim.value;
-              final notchCenterX = (animatedIndex + 0.5) * itemWidth;
+              final notchCenterX = isRtl
+                  ? width - ((animatedIndex + 0.5) * itemWidth)
+                  : (animatedIndex + 0.5) * itemWidth;
               final riseT = _iconRiseAnim.value;
 
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  // 1. Curved Notched Bar Surface with Sovereign Navy cradle backdrop
+                  // 1. Curved Notched Bar Surface
                   Positioned(
                     left: 0,
                     right: 0,
@@ -318,8 +322,8 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
   }
 }
 
-/// Paints the full-width bottom bar with a smooth semicircular concave cradle,
-/// subtle Sovereign Navy cutout ring contrast, and rounded shoulder fillets.
+/// Paints the full-width bottom bar with a smooth semicircular concave cradle
+/// and rounded shoulder fillets.
 class _CurvedNotchBarPainter extends CustomPainter {
   final double notchCenterX;
   final double notchRadius;
@@ -342,19 +346,9 @@ class _CurvedNotchBarPainter extends CustomPainter {
     // Subtle elevation shadow above the bar
     canvas.drawShadow(
       path,
-      notchRimColor.withValues(alpha: 0.16),
+      notchRimColor.withValues(alpha: 0.14),
       10,
       false,
-    );
-
-    // Subtle dark cradle ring behind the concave cutout to match reference contrast
-    final cradlePaint = Paint()
-      ..color = notchRimColor.withValues(alpha: 0.92)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(
-      Offset(notchCenterX, 6),
-      notchRadius,
-      cradlePaint,
     );
 
     final fillPaint = Paint()

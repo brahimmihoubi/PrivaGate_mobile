@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:privagate_mobile/core/config/runtime_config.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/core/widgets/curved_bottom_nav_bar.dart';
+import 'package:privagate_mobile/core/widgets/privagate_app_bar.dart';
 import 'package:privagate_mobile/core/widgets/privagate_drawer.dart';
 import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
 import 'package:privagate_mobile/features/evaluation/presentation/pages/audit_log_proof_page.dart';
 import 'package:privagate_mobile/features/evaluation/presentation/pages/evaluation_lab_page.dart';
 import 'package:privagate_mobile/features/governance/presentation/pages/gov_control_page.dart';
-import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:privagate_mobile/features/protection/presentation/pages/shield_input_page.dart';
 import 'package:privagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
-import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
-import 'package:privagate_mobile/injection_container.dart';
 
 /// 4-Tab Application Shell for PRIVAGATE with persistent shared [CurvedBottomNavBar],
 /// modern [PrivagateDrawer], streamlined AppBar, and per-tab nested [Navigator] stacks:
@@ -125,70 +122,47 @@ class _MainShellPageState extends State<MainShellPage> {
     );
   }
 
-  /// Streamlined AppBar: Drawer menu button + PRIVAGATE brand + compact engine status pill.
-  /// Language selector, Help, and Sign Out are organized cleanly inside [PrivagateDrawer].
-  PreferredSizeWidget _buildRootAppBar(BuildContext context) {
-    final runtimeConfig =
-        sl.isRegistered<RuntimeConfig>() ? sl<RuntimeConfig>() : null;
-
-    return AppBar(
+  void _showNotificationsSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
       backgroundColor: Colors.white,
-      foregroundColor: AppColors.sovereignNavy,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      leading: IconButton(
-        tooltip: 'Open navigation menu',
-        icon: const Icon(
-          Icons.menu_rounded,
-          color: AppColors.sovereignNavy,
-          size: 24,
-        ),
-        onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      bottom: const PreferredSize(
-        preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, color: AppColors.slateBorder),
-      ),
-      titleSpacing: 0,
-      title: const Row(
-        children: [
-          Icon(
-            Icons.shield_rounded,
-            size: 21,
-            color: AppColors.sovereignNavy,
-          ),
-          SizedBox(width: 7),
-          Flexible(
-            child: Text(
-              'PRIVAGATE',
-              style: TextStyle(
-                color: AppColors.sovereignNavy,
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.6,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Notifications',
+                style: TextStyle(
+                  color: AppColors.sovereignNavy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 14),
-          child: Center(
-            child: runtimeConfig != null
-                ? ListenableBuilder(
-                    listenable: runtimeConfig,
-                    builder: (context, _) => SourceStatusBadge(
-                      source: runtimeConfig.detectedSource,
-                    ),
-                  )
-                : const SourceStatusBadge(
-                    source: DataSourceType.mockFallback,
-                  ),
+              const SizedBox(height: 12),
+              _StepRow(
+                icon: Icons.verified_user_rounded,
+                title: 'Zero-PII Protection Active',
+                subtitle:
+                    '${widget.user.institutionCode} session is compliant with Law 18-07 & Law 25-11.',
+              ),
+              const SizedBox(height: 10),
+              const _StepRow(
+                icon: Icons.lock_clock_rounded,
+                title: 'Ephemeral Vault TTL',
+                subtitle:
+                    'Temporary pseudonym mappings auto-purge from memory after 15 minutes.',
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -202,7 +176,10 @@ class _MainShellPageState extends State<MainShellPage> {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (navContext) => Scaffold(
-            appBar: _buildRootAppBar(context),
+            appBar: PrivagateAppBar(
+              onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+              onNotificationPressed: () => _showNotificationsSheet(context),
+            ),
             body: rootBody,
           ),
         );
@@ -336,6 +313,70 @@ class _StepRow extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Custom staggered 3-bar menu glyph with an emerald accent dot for a modern BankTech feel.
+class _ModernMenuIcon extends StatelessWidget {
+  const _ModernMenuIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Container(
+            width: 18,
+            height: 2.2,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 11,
+                height: 2.2,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 3),
+              Container(
+                width: 3.5,
+                height: 3.5,
+                decoration: const BoxDecoration(
+                  color: AppColors.safeEmerald,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Container(
+            width: 15,
+            height: 2.2,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
         ),
       ],

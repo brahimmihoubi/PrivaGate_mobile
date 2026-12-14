@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:privagate_mobile/core/config/api_constants.dart';
 import 'package:privagate_mobile/core/config/runtime_config.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/injection_container.dart';
 import 'package:privagate_mobile/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -99,5 +100,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Politique & Audit'), findsOneWidget);
     expect(find.text('Conforme • Lois 18-07 & 25-11'), findsOneWidget);
+
+    // Open drawer and switch to Arabic (عربي) -> verify live Arabic + RTL!
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byTooltip('Open navigation menu'),
+            matching: find.byType(InkWell),
+          )
+          .hitTestable()
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Se déconnecter'), findsOneWidget);
+    final drawerScrollable = find.descendant(
+      of: find.byType(Drawer),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('عربي'),
+      120,
+      scrollable: drawerScrollable,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('عربي'));
+    await tester.pumpAndSettle();
+
+    expect(sl<RuntimeConfig>().languageCode, 'AR');
+    expect(sl<LocaleController>().isRtl, isTrue);
+    expect(find.text('تسجيل الخروج'), findsOneWidget);
+
+    // Navigate to Shield tab via Arabic drawer item and verify Arabic NavBar + RTL
+    await tester.scrollUntilVisible(
+      find.text('مساحة الحماية'),
+      -120,
+      scrollable: drawerScrollable,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مساحة الحماية'));
+    await tester.pumpAndSettle();
+
+    final shieldContext = tester.element(find.text('الحماية'));
+    expect(Directionality.of(shieldContext), TextDirection.rtl);
+    expect(find.text('الحماية'), findsOneWidget);
+    expect(find.text('الخزنة'), findsOneWidget);
+    expect(find.text('التدقيق'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('محاذاة الوثيقة عبر OpenCV'), findsOneWidget);
+
+    // Verify Policy & Audit tab is live-translated to Arabic
+    await tester.tap(find.text('التدقيق'));
+    await tester.pumpAndSettle();
+    expect(find.text('السياسة والتدقيق'), findsOneWidget);
+    expect(find.text('متوافق • القانون 18-07 و 25-11'), findsOneWidget);
   });
 }

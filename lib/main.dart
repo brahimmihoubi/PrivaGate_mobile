@@ -39,8 +39,10 @@ class _PrivaGateAppState extends State<PrivaGateApp> {
 
   @override
   Widget build(BuildContext context) {
+    final localeController = sl<LocaleController>();
+
     return LocaleScope(
-      controller: sl<LocaleController>(),
+      controller: localeController,
       child: MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>(
@@ -56,32 +58,47 @@ class _PrivaGateAppState extends State<PrivaGateApp> {
             create: (_) => sl<GovernanceBloc>(),
           ),
         ],
-        child: MaterialApp(
-          title: 'PRIVAGATE',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          home: !_splashDone
-              ? SplashPage(
-                  onFinished: () {
-                    if (mounted) setState(() => _splashDone = true);
-                  },
-                )
-              : BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, state) {
-                    if (state is AuthInitial) {
-                      return const Scaffold(
-                        backgroundColor: AppColors.sovereignNavy,
-                        body: Center(
-                          child: CircularProgressIndicator(color: Colors.white),
-                        ),
-                      );
-                    }
-                    if (state is AuthAuthenticated) {
-                      return MainShellPage(user: state.user);
-                    }
-                    return const LoginPage();
-                  },
-                ),
+        child: ListenableBuilder(
+          listenable: localeController,
+          builder: (context, _) {
+            return MaterialApp(
+              title: 'PRIVAGATE',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              builder: (context, child) {
+                return Directionality(
+                  textDirection: localeController.isRtl
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+              home: !_splashDone
+                  ? SplashPage(
+                      onFinished: () {
+                        if (mounted) setState(() => _splashDone = true);
+                      },
+                    )
+                  : BlocBuilder<AuthBloc, AuthState>(
+                      builder: (context, state) {
+                        if (state is AuthInitial) {
+                          return const Scaffold(
+                            backgroundColor: AppColors.sovereignNavy,
+                            body: Center(
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                              ),
+                            ),
+                          );
+                        }
+                        if (state is AuthAuthenticated) {
+                          return MainShellPage(user: state.user);
+                        }
+                        return const LoginPage();
+                      },
+                    ),
+            );
+          },
         ),
       ),
     );
