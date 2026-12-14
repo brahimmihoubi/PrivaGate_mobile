@@ -1,137 +1,130 @@
 # PRIVAGATE Mobile (`himayagate_mobile`)
 
 **PRIVAGATE — Protect Before You Share.**  
-Sovereign mobile application built with Flutter, Feature-First Clean Architecture (`Presentation -> Domain <- Data`), and BLoC (`flutter_bloc`).
+Sovereign Flutter mobile application built with Feature-First Clean Architecture (`Presentation -> Domain <- Data`), BLoC state management (`flutter_bloc`), Dependency Injection (`get_it`), and a Hybrid Live-First + Mock Fallback data layer.
 
-PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, and institutional data (names, addresses, Algerian phone numbers, emails, DOB, RIB/RIP, CCP, NIF, NIN, and payment cards) across pasted text, PDF/DOCX documents, and camera/image scans before sharing with external AI platforms or third-party services, aligned with **Algerian Law 18-07** and **Law 25-11** (Official Gazette No. 48, 24 July 2025).
-
----
-
-## 1. Architecture & Engineering Standards
-
-- **Feature-First Clean Architecture (`Presentation -> Domain <- Data`):** Features (`auth`, `protection`, `evaluation`, `governance`) isolate domain entities, repository interfaces, and use cases from Dio HTTP clients and JSON models.
-- **State Management (`flutter_bloc`):** Explicit `Event` / `State` BLoCs (`AuthBloc`, `ProtectionBloc`, `EvaluationBloc`, `GovernanceBloc`).
-- **Dependency Injection (`get_it`):** Centralized service registration in `lib/injection_container.dart`.
-- **Hybrid Live-First + Mock Fallback:** Repositories attempt the live `/api/v1` API first (`2000 ms` timeout in `hybrid` mode) and fall back gracefully to canonical synthetic payloads tagged with `source: mock_fallback` when offline. Explicit governance/validation responses (`422`, `403`, `503`, `401`) are surfaced directly as typed `Failure` objects.
-- **Zero-PII Client Hygiene:** HTTP bodies are never logged by `Dio`. Only the Sanctum Bearer token, non-PII institution profile, and connectivity/language preferences (`baseUrl`, `apiMode`, `languageCode`) are persisted locally. Ephemeral RAM vault tracking stores metadata only (token prefix, filename label, entity count, TTL timestamps).
+PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, and institutional data (names, addresses, Algerian phone numbers, emails, dates of birth, RIB/RIP, CCP, NIF, NIN, and payment cards) across pasted text, digital documents (`PDF`, `DOCX`, `JPG`, `PNG`), and camera scans before sharing with external AI platforms or third-party services, aligned with **Algerian Law 18-07** and **Law 25-11** (Official Gazette No. 48, 24 July 2025).
 
 ---
 
-## 2. Navigation & Views (4-Tab Shell + Shared Curved Bottom Navbar)
+## 1. Tech Stack & Included Packages (`pubspec.yaml`)
 
-The application uses a single shared animated navigation component, **`CurvedBottomNavBar`** (`lib/core/widgets/curved_bottom_nav_bar.dart`), wired to 4 persistent per-tab nested `Navigator` stacks inside `MainShellPage`:
-
-| Tab | Primary View & Sub-Flows | Key Implemented Capabilities |
+| Category | Package / Tool | Purpose |
 | :--- | :--- | :--- |
-| **1. Shield** | `ShieldInputPage` -> `ShieldResultPage` -> `DiffInspectorPage` | Top `Text \| File \| Scan` switcher; `PDF, DOCX, JPG, PNG` upload dropzone (`Max 10 MB • Local Processing`); interactive **OpenCV Document Alignment** viewfinder (`Align Document • كشف المستند`, flash/grid/shutter controls, live `NOM`/`CCP`/`RIB` overlays); 3 Protection Levels (`Personal`, `Financial`, `Strict`); `Protect Document` CTA; color-coded pseudonymized output, `Mask / See` diff inspector, and checksum verification badges. |
-| **2. Vault** | `VaultSessionPage` | **Ephemeral Vault (`الخزنة المؤقتة`)** tracking active in-memory token mapping sessions (`15m` auto-purge TTL countdown), per-session `Rehydrate` and `Purge` actions, and `Purge All Sessions` confirmation flow. |
-| **3. Policy** | `EvaluationLabPage` (`Policy & Audit`) -> `AuditLogProofPage` | `Compliant • Law 18-07 & 25-11` status banner, `Entities Masked` and `Utility Score` KPI cards, `Entity Breakdown` (`Names (NER)`, `RIB / CCP (Regex)`, `Phone Numbers`, `National ID (NIN)`, `Addresses`), `Leakage Check: 0 Leaks Detected (100% Secure)` linking to interactive Zero-PII log search, and **Digitally Certified** card (`Cert #PG-9F4A • SHA-256 Verified`). |
-| **4. Settings** | `GovControlPage` | Master `On / Off` Global Protection Gateway switch with confirmation dialog, connected Algerian institutions management (`Active` / `Suspended` toggles, `IP DZ` ranges, daily quota bars), and runtime **Demo & Connectivity Settings** (`Hybrid` / `Live` / `Mock`, editable `BASE_URL`, `/health` probe). |
-
-Authentication (`features/auth/`: `SplashPage` -> `LoginPage`) sits outside the bottom navbar. The root AppBar includes the `PRIVAGATE` shield header, live `EN | FR | عربي` language toggle, a "How PRIVAGATE Works" bottom sheet, and sign-out action.
-
----
-
-## 3. Shared Component: `CurvedBottomNavBar`
-
-Located at `lib/core/widgets/curved_bottom_nav_bar.dart` (`CurvedBottomNavBar`, `CurvedNavItem`, `CurvedBottomNavBar.privagate(...)`):
-
-- Crisp white full-width bar (`#FFFFFF`) painted with a `CustomPainter` semicircular concave cradle and rounded shoulder fillets that slide smoothly (`Curves.easeOutCubic`, `380 ms`) beneath the active tab.
-- High-contrast Sovereign Navy (`#0B1F3A`) cradle rim paired with a floating white circular emblem and clipped rise-from-bottom spring icon animation (`Curves.easeOutBack`).
-- SafeArea bottom inset handling, subtle haptic feedback, re-tap-to-root on active tabs, and Android hardware back handling via `PopScope`.
+| Framework | Flutter (`>= 3.32.8`, Dart `^3.8.1`) | Cross-platform mobile runtime (Android, iOS, Web, Desktop) |
+| State Management | `flutter_bloc ^9.1.0` | Predictable `Event -> Bloc -> State` flows across all 4 features |
+| Value Equality | `equatable ^2.0.7` | Structural equality for entities, states, events, and failures |
+| Functional Error Handling | `dartz ^0.10.1` | Typed `Either<Failure, T>` contracts between Domain and Data layers |
+| Dependency Injection | `get_it ^8.0.3` | Centralized service locator (`lib/injection_container.dart`) |
+| Networking | `dio ^5.8.0` | HTTP client with dynamic `BASE_URL`, `2000 ms` hybrid timeout, and Zero-PII interceptor |
+| Document Picker | `file_picker ^9.0.0` | Local `PDF`, `DOCX`, `JPG`, `PNG` selection (`Max 10 MB`) |
+| Local Preferences | `shared_preferences ^2.5.2` | Non-PII Sanctum session token, institution profile, and runtime settings persistence |
+| Testing | `flutter_test`, `bloc_test ^10.0.0`, `mocktail ^1.0.4` | Unit, BLoC, repository hybrid-fallback, and widget tests |
 
 ---
 
-## 4. Project Structure
+## 2. What Is Included in the Project
 
-```text
-lib/
-├── core/
-│   ├── config/
-│   │   ├── api_constants.dart              # --dart-define BASE_URL, API_MODE, 10 MB limit, /api/v1 paths
-│   │   └── runtime_config.dart             # Runtime BASE_URL, API_MODE, languageCode (EN/FR/AR), /health status
-│   ├── error/
-│   │   ├── exceptions.dart                 # Typed Data exceptions (422, 403, 503, 401, 413)
-│   │   └── failures.dart                   # Domain Equatable failures
-│   ├── navigation/
-│   │   └── main_shell_page.dart            # 4-tab persistent shell (Shield, Vault, Policy, Settings)
-│   ├── network/
-│   │   ├── auth_interceptor.dart           # Sanctum Bearer injection (Zero-PII hygiene)
-│   │   ├── dio_client.dart                 # Dynamic BASE_URL/timeout Dio client + /health probe
-│   │   └── token_storage.dart              # Non-PII session storage via SharedPreferences
-│   ├── theme/
-│   │   └── app_theme.dart                  # Sovereign Navy design system + Arabic RTL/LTR resolver
-│   ├── usecases/
-│   │   └── usecase.dart                    # Base UseCase<T, Params> & NoParams
-│   └── widgets/
-│       └── curved_bottom_nav_bar.dart      # Shared curved-notch floating-circle bottom navbar
-├── features/
-│   ├── auth/                               # SplashPage, LoginPage, AuthBloc, Sanctum + Hybrid repo
-│   ├── protection/                         # ShieldInputPage (Text/File/Scan), ShieldResultPage, DiffInspectorPage, VaultSessionPage, ProtectionBloc
-│   ├── evaluation/                         # EvaluationLabPage (Policy & Audit), AuditLogProofPage, EvaluationBloc
-│   └── governance/                         # GovControlPage (Settings & Oversight), HomeDashboardPage, GovernanceBloc
-├── injection_container.dart                # get_it DI wiring
-└── main.dart                               # MultiBlocProvider bootstrap
+### A. Core Infrastructure (`lib/core/`)
 
-test/
-├── curved_bottom_nav_bar_test.dart         # Shared CurvedBottomNavBar.privagate test
-├── evaluation_bloc_test.dart               # Policy/Evaluation hybrid fallback & Zero-PII search test
-├── governance_bloc_test.dart               # Telemetry, master kill-switch & institution toggle test
-├── protection_bloc_test.dart               # Financial protection fallback, 422 propagation & vault lifecycle test
-└── widget_test.dart                        # End-to-end Login -> 4-tab PRIVAGATE flow (Shield/Scan, Vault, Policy, Settings)
-```
+- **Configuration:**
+  - `lib/core/config/api_constants.dart` — Build-time `--dart-define` defaults (`BASE_URL`, `API_MODE`), timeouts (`2000 ms` hybrid, `1500 ms` health, `15 s` live), `10 MB` upload cap, and all `/api/v1` endpoint paths.
+  - `lib/core/config/runtime_config.dart` — Reactive `ChangeNotifier` singleton allowing live runtime updates to `baseUrl`, `apiMode` (`hybrid`, `live`, `mock`), `languageCode` (`EN`, `FR`, `AR`), and `/health` status without rebuilding the APK.
+- **Error Handling:**
+  - `lib/core/error/exceptions.dart` — Typed Data-layer exceptions (`ScannedPdfException` 422, `InstitutionSuspendedException` 403, `GatewayDisabledException` 503, `UnauthorizedException` 401, `FileTooLargeException` 413, `NetworkException`, `ServerException`).
+  - `lib/core/error/failures.dart` — Typed Domain-layer `Equatable` failures mapped cleanly from exceptions.
+- **Networking & Zero-PII Hygiene:**
+  - `lib/core/network/token_storage.dart` — Persists only the Sanctum token and non-PII user/institution profile.
+  - `lib/core/network/auth_interceptor.dart` — Injects `Authorization: Bearer <token>` and `X-Client-Channel: mobile`; intentionally omits body logging so raw PII never appears in device logs.
+  - `lib/core/network/dio_client.dart` — Applies `RuntimeConfig.baseUrl` and timeouts dynamically on each request and exposes `probeHealth()` (`GET /api/v1/health`).
+- **Design System & RTL Support:**
+  - `lib/core/theme/app_theme.dart` — Material 3 light theme using Sovereign Navy (`#0B1F3A`), Protection Cobalt (`#2563EB`), Safe Emerald (`#10B981`), Risk Crimson (`#EF4444`), Warning Amber (`#D97706`), and Slate Surface (`#F8FAFC`), plus `TextDirectionHelper` for automatic Arabic RTL / French-English LTR text alignment.
+- **Shared Navigation & Widgets:**
+  - `lib/core/widgets/curved_bottom_nav_bar.dart` — Reusable `CurvedBottomNavBar`, `CurvedNavItem`, and `CurvedBottomNavBar.privagate(...)` factory featuring a `CustomPainter` sliding semicircular concave cradle (`Curves.easeOutCubic`, `380 ms`), Sovereign Navy rim contrast, floating white circular emblem with clipped rise-from-bottom spring icon animation (`Curves.easeOutBack`), SafeArea handling, and haptic feedback.
+  - `lib/core/navigation/main_shell_page.dart` — 4-tab application shell hosting persistent per-tab nested `Navigator` stacks, `PRIVAGATE` root AppBar with `EN | FR | عربي` language toggle, "How PRIVAGATE Works" bottom sheet, re-tap-to-root, and `PopScope` back handling.
+- **Base UseCase Contract:**
+  - `lib/core/usecases/usecase.dart` — `UseCase<T, Params>` and `NoParams`.
 
 ---
 
-## 5. Getting Started & Running
+### B. Feature Modules (`lib/features/`)
 
-### Prerequisites
+#### 1. Authentication (`lib/features/auth/`)
+Sits outside the bottom navigation bar (`SplashPage -> LoginPage`).
+- **Domain:** `AuthUser`, `AuthRepository`, `LoginUseCase`, `LoginDemoUseCase`, `GetCurrentUserUseCase`, `LogoutUseCase`.
+- **Data:** `AuthUserModel`, `AuthRemoteDataSource` (`/auth/login`, `/auth/me`), `AuthMockDataSource` (synthetic `BNA-DZ`, `CPA-DZ`, `AGB-DZ` profiles), `AuthRepositoryImpl` (Hybrid live-first + mock fallback).
+- **Presentation:** `AuthBloc` (`AuthEvent`, `AuthState`), `SplashPage` (`1.2s` startup with silent `/health` probe), `LoginPage` (Sanctum email/password form + 1-tap Sandbox Bank Demo chips).
 
-- Flutter SDK `>= 3.32.8` (Dart `>= 3.8.1`)
+#### 2. Protection & Ephemeral Vault (`lib/features/protection/`)
+Powers **Tab 1 (`Shield`)** and **Tab 2 (`Vault`)**.
+- **Domain:** `ProtectionResult`, `ProtectionMode` (`personal`, `financial`, `strict`), `DataSourceType` (`live`, `mockFallback`), `DetectedSpan`, `SyntheticPreset` (4 FR/AR synthetic banking presets), `VaultSession`, `ProtectionRepository`, `ProtectTextUseCase`, `ProtectFileUseCase`, `RehydrateVaultUseCase`, `PurgeVaultUseCase`.
+- **Data:** `ProtectionResultModel`, `DetectedSpanModel`, `ProtectionRemoteDataSource` (`/protect/text`, `/protect/file`, `/vault/rehydrate`, `DELETE /vault/{token}`), `ProtectionMockDataSource` (canonical SRS payload + dynamic offline FR/AR pseudonymizer + in-memory demo vault), `ProtectionRepositoryImpl` (Hybrid live-first + mock fallback; never masks `422`/`403`/`503`/`401` errors).
+- **Presentation:**
+  - `ProtectionBloc` (`ProtectionEvent`, `ProtectionState`) with 15-minute ephemeral vault session tracking and purge actions.
+  - `ShieldInputPage` — Top `Text | File | Scan` switcher, `PDF, DOCX, JPG, PNG` dropzone (`Max 10 MB • Local Processing`), selected file preview card, **OpenCV Document Alignment** camera scan viewfinder (`Align Document • كشف المستند`, live `NOM`/`CCP`/`RIB` overlays, flash/grid/shutter controls), 3-way Protection Level selector (`Personal`, `Financial`, `Strict`), and `Protect Document` CTA.
+  - `ShieldResultPage` — Masked output with inline highlighted placeholders, `Live Engine` / `Simulated Demo Data` status pill, latency & entity metrics, Balanced vs. Strict comparison toggle, preserved context chips, one-tap copy, local Rehydrate, Purge Vault, and navigation to `DiffInspectorPage`.
+  - `DiffInspectorPage` — Segmented `Before (Raw)` / `After (Masked)` / `Entities` inspector with `AnimatedSwitcher`, span offsets, `Mod-97 Verified` / `Luhn Verified` badges, and over-masking warnings.
+  - `VaultSessionPage` — **Ephemeral Vault (`الخزنة المؤقتة`)** displaying active in-memory sessions (`Extrait_CCP_Benali.pdf`, `Virement_Dupont.txt`, `Cert_RIB_Algerie.png`, plus newly shielded documents) with live `15m` TTL countdown, per-session `Rehydrate` / `Purge`, and `Purge All Sessions`.
+  - **Shared Feature Widgets:** `EntityBadgeChip`, `HighlightedProtectedText`, `ModeSegmentedToggle`, `SourceStatusBadge`.
 
-### Commands
+#### 3. Policy, Evaluation & Zero-Leakage Audit (`lib/features/evaluation/`)
+Powers **Tab 3 (`Policy`)**.
+- **Domain:** `EvaluationReport`, `EntityMetric`, `UtilityLossMetrics`, `AuditLogEntry`, `AuditLogsResult`, `EvaluationRepository`, `RunEvaluationUseCase`, `GetAuditLogsUseCase`.
+- **Data:** `EvaluationReportModel`, `AuditLogEntryModel`, `EvaluationRemoteDataSource` (`/evaluation/run`, `/audit/logs`), `EvaluationMockDataSource` (canonical detection & audit datasets), `EvaluationRepositoryImpl`.
+- **Presentation:**
+  - `EvaluationBloc` (`EvaluationEvent`, `EvaluationState`) including live metadata-only Zero-PII search.
+  - `EvaluationLabPage` (**Policy & Audit**) — `Compliant • Law 18-07 & 25-11` banner, `12 Entities Masked` & `96% Utility Score` KPIs, `Entity Breakdown` (`Names (NER)`, `RIB / CCP (Regex)`, `Phone Numbers`, `National ID (NIN)`, `Addresses`), `Leakage Check: 0 Leaks Detected (100% Secure)`, and **Digitally Certified** (`Cert #PG-9F4A • SHA-256 Verified`).
+  - `AuditLogProofPage` — Sanitized metadata-only audit log feed (`raw_pii_stored: false`) with interactive "Verify Zero PII in Logs" search returning `0 Matches Found in Logs or Database — Zero Leakage Confirmed`.
+
+#### 4. Governance, Telemetry & Settings (`lib/features/governance/`)
+Powers **Tab 4 (`Settings`)** and includes the reusable command overview dashboard.
+- **Domain:** `Institution`, `TelemetrySummary`, `GovernanceTelemetry`, `GovernanceRepository`, `GetTelemetryUseCase`, `ToggleGatewayUseCase`, `UpdateInstitutionStatusUseCase`.
+- **Data:** `InstitutionModel`, `GovernanceTelemetryModel`, `GovernanceRemoteDataSource` (`/gov/telemetry`, `/gov/toggle`, `/gov/institutions/{id}/status`), `GovernanceMockDataSource`, `GovernanceRepositoryImpl`.
+- **Presentation:**
+  - `GovernanceBloc` (`GovernanceEvent`, `GovernanceState`).
+  - `GovControlPage` — Global Protection Gateway `On / Off` kill-switch (with confirmation dialog), connected Algerian institutions (`BNA-DZ`, `CPA-DZ`, `AGB-DZ`, `PIL-DZ`) with daily quota bars and `Active` / `Suspended` toggles, runtime **Demo & Connectivity Settings** (`Hybrid` / `Live` / `Mock`, editable `BASE_URL`, `Save & Test Connection (/health)`), and link to `VaultSessionPage`.
+  - `HomeDashboardPage` — Institution compliance header, 2x2 KPI grid, quick actions, and recent metadata-only activity view.
+
+---
+
+### C. IDE, Android Build & Test Suite
+
+- **IDE Launch Configuration (`.vscode/launch.json`):** Pre-configured debug profiles targeting `lib/main.dart`:
+  - `PRIVAGATE (Hybrid Mode)`
+  - `PRIVAGATE (Mock Demo)`
+  - `PRIVAGATE (Live Mode)`
+- **Android Gradle Alignment (`android/settings.gradle.kts`):** Includes a `gradle.beforeProject` resolution rule aligning `org.jetbrains.kotlin:kotlin-gradle-plugin` across all Flutter plugin subprojects (including `:shared_preferences_android`) to the project's cached Kotlin `2.1.0` plugin so offline/restricted-DNS Android builds succeed cleanly.
+- **Automated Test Suite (`test/`):**
+  - `test/protection_bloc_test.dart` — Hybrid fallback, strict `422 ScannedPdfFailure` propagation, Protect -> Rehydrate -> Purge lifecycle.
+  - `test/evaluation_bloc_test.dart` — Hybrid fallback and Zero-PII log search returning `0` matches.
+  - `test/governance_bloc_test.dart` — Telemetry load, master `On / Off` toggle, institution activation.
+  - `test/curved_bottom_nav_bar_test.dart` — `CurvedBottomNavBar.privagate` rendering, active notch animation, and tap callbacks.
+  - `test/widget_test.dart` — End-to-end `LoginPage` -> `BNA-DZ` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` navigation at mobile viewport (`430x932`).
+
+---
+
+## 3. Running & Verification
 
 ```bash
+# Install dependencies
 flutter pub get
 
-# Default Hybrid mode (live-first with 2000 ms timeout -> mock fallback)
-flutter run \
-  --dart-define=BASE_URL=http://10.0.2.2:8000/api/v1 \
-  --dart-define=API_MODE=hybrid
+# Run in Hybrid mode (live-first 2000 ms timeout -> mock fallback)
+flutter run --dart-define=BASE_URL=http://10.0.2.2:8000/api/v1 --dart-define=API_MODE=hybrid
 
-# Strict Live mode
-flutter run \
-  --dart-define=BASE_URL=http://<LAN_IP>:8000/api/v1 \
-  --dart-define=API_MODE=live
+# Run in Strict Live mode
+flutter run --dart-define=BASE_URL=http://<LAN_IP>:8000/api/v1 --dart-define=API_MODE=live
 
-# Offline Mock Demo mode
+# Run in Offline Mock Demo mode
 flutter run --dart-define=API_MODE=mock
-```
 
----
-
-## 6. Verification & Current Status
-
-```bash
+# Static analysis & automated tests
 dart analyze lib test
 flutter test
 ```
 
-| Check | Result | Coverage |
-| :--- | :--- | :--- |
-| `dart analyze lib test` | 0 issues | Full `lib/` and `test/` trees |
-| `protection_bloc_test.dart` | Passed | Hybrid fallback, strict 422 `ScannedPdfFailure` propagation, Protect -> Rehydrate -> Purge lifecycle |
-| `evaluation_bloc_test.dart` | Passed | Hybrid fallback to evaluation/audit payloads and Zero-PII search returning 0 matches |
-| `governance_bloc_test.dart` | Passed | Telemetry load, master On/Off toggle, institution status activation |
-| `curved_bottom_nav_bar_test.dart` | Passed | `CurvedBottomNavBar.privagate` rendering, active notch animation, and tap callbacks |
-| `widget_test.dart` | Passed | Full `LoginPage` -> `BNA-DZ` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` navigation at mobile viewport (`430x932`) with zero layout overflows |
+### Current Verification Status
 
----
-
-## 7. Changelog of Validated Milestones
-
-1. **Clean Architecture & BLoC Foundation:** Implemented core configuration, Zero-PII Dio networking, typed failure mapping, `get_it` DI, and `AuthBloc` / `ProtectionBloc`.
-2. **Evaluation & Governance Expansion:** Added `EvaluationBloc`, `GovernanceBloc`, `RuntimeConfig` (live `BASE_URL` / `API_MODE` switching + `/health` probe), `DiffInspectorPage`, `AuditLogProofPage`, and `GovControlPage`.
-3. **Shared Curved Bottom Navigation Bar:** Built reusable `CurvedBottomNavBar` with sliding concave notch, Sovereign Navy cradle rim, floating white circle, and spring-pop icon transition, wired to persistent per-tab nested navigators.
-4. **PRIVAGATE SRS & 4-Screen Alignment:** Realigned branding, compliance labels (`Law 18-07 & 25-11`), `EN | FR | عربي` header switcher, 3 protection levels (`Personal`, `Financial`, `Strict`), `Text | File | Scan` Shield workspace with OpenCV Document Alignment viewfinder, `Ephemeral Vault` session cards (`Rehydrate` / `Purge` / `Purge All Sessions`), and `Policy & Audit` view with `SHA-256` Digital Certificate (`Cert #PG-9F4A`) while preserving the shared `CurvedBottomNavBar` widget.
-5. **Android Build & Launch Stabilization:** Added `.vscode/launch.json` profiles targeting `lib/main.dart` (`Hybrid`, `Mock Demo`, `Live`) and aligned Flutter plugin subprojects (including `:shared_preferences_android`) to the cached Kotlin `2.1.0` Gradle plugin in `android/settings.gradle.kts` so Android builds succeed even offline.
+- `dart analyze lib test`: **0 issues**
+- `flutter test`: **7/7 tests passed**
+- `cd android && ./gradlew :app:tasks --offline`: **BUILD SUCCESSFUL**
