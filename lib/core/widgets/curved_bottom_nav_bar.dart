@@ -60,6 +60,11 @@ class CurvedBottomNavBar extends StatefulWidget {
   /// 4. Settings (`GovControlPage` — Gateway Controls & Runtime Connectivity)
   static const List<CurvedNavItem> privagateItems = [
     CurvedNavItem(
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      label: 'Home',
+    ),
+    CurvedNavItem(
       icon: Icons.shield_outlined,
       activeIcon: Icons.shield_rounded,
       label: 'Shield',

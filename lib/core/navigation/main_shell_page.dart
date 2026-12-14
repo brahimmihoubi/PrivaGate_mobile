@@ -10,6 +10,7 @@ import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluatio
 import 'package:privagate_mobile/features/evaluation/presentation/pages/audit_log_proof_page.dart';
 import 'package:privagate_mobile/features/evaluation/presentation/pages/evaluation_lab_page.dart';
 import 'package:privagate_mobile/features/governance/presentation/pages/gov_control_page.dart';
+import 'package:privagate_mobile/features/governance/presentation/pages/home_dashboard_page.dart';
 import 'package:privagate_mobile/features/protection/presentation/pages/shield_input_page.dart';
 import 'package:privagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
 
@@ -29,6 +30,31 @@ class MainShellPage extends StatefulWidget {
     this.initialIndex = 0,
   });
 
+  /// Opens the shared [PrivagateDrawer] from any nested route inside [MainShellPage].
+  static void openDrawer(BuildContext context) {
+    context
+        .findAncestorStateOfType<_MainShellPageState>()
+        ?._scaffoldKey
+        .currentState
+        ?.openDrawer();
+  }
+
+  /// Opens the shared Notifications bottom sheet from any nested route inside [MainShellPage].
+  static void openNotifications(BuildContext context) {
+    final state = context.findAncestorStateOfType<_MainShellPageState>();
+    if (state != null) {
+      state._showNotificationsSheet(state.context);
+    }
+  }
+
+  /// Reads the current unread notification state from the enclosing [MainShellPage].
+  static bool hasUnreadNotifications(BuildContext context) {
+    return context
+            .findAncestorStateOfType<_MainShellPageState>()
+            ?._hasUnreadNotifications ??
+        false;
+  }
+
   @override
   State<MainShellPage> createState() => _MainShellPageState();
 }
@@ -37,9 +63,10 @@ class _MainShellPageState extends State<MainShellPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late int _currentIndex;
   bool _hasUnreadNotifications = true;
+  final ValueNotifier<int> _shieldModeRequest = ValueNotifier<int>(1);
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
-    4,
+    5,
     (_) => GlobalKey<NavigatorState>(),
   );
 
@@ -47,6 +74,12 @@ class _MainShellPageState extends State<MainShellPage> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+  }
+
+  @override
+  void dispose() {
+    _shieldModeRequest.dispose();
+    super.dispose();
   }
 
   void _onSelectTab(int index) {
@@ -57,9 +90,15 @@ class _MainShellPageState extends State<MainShellPage> {
     setState(() => _currentIndex = index);
   }
 
+  void _openShieldWithMode(int modeIndex) {
+    _shieldModeRequest.value = modeIndex;
+    _navigatorKeys[1].currentState?.popUntil((route) => route.isFirst);
+    setState(() => _currentIndex = 1);
+  }
+
   void _openAuditProofFromDrawer() {
-    setState(() => _currentIndex = 2);
-    _navigatorKeys[2].currentState?.push(
+    setState(() => _currentIndex = 3);
+    _navigatorKeys[3].currentState?.push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
           value: context.read<EvaluationBloc>(),
@@ -243,21 +282,31 @@ class _MainShellPageState extends State<MainShellPage> {
           children: [
             _buildTabNavigator(
               tabIndex: 0,
-              rootBody: ShieldInputPage(
+              rootBody: HomeDashboardPage(
                 user: widget.user,
-                showAppBar: false,
+                onNavigateTab: _onSelectTab,
+                onOpenShieldMode: _openShieldWithMode,
+                onOpenAuditProof: _openAuditProofFromDrawer,
               ),
             ),
             _buildTabNavigator(
               tabIndex: 1,
-              rootBody: const VaultSessionPage(showAppBar: false),
+              rootBody: ShieldInputPage(
+                user: widget.user,
+                showAppBar: false,
+                requestedModeIndex: _shieldModeRequest,
+              ),
             ),
             _buildTabNavigator(
               tabIndex: 2,
-              rootBody: const EvaluationLabPage(),
+              rootBody: const VaultSessionPage(showAppBar: false),
             ),
             _buildTabNavigator(
               tabIndex: 3,
+              rootBody: const EvaluationLabPage(),
+            ),
+            _buildTabNavigator(
+              tabIndex: 4,
               rootBody: const GovControlPage(),
             ),
           ],
@@ -266,6 +315,11 @@ class _MainShellPageState extends State<MainShellPage> {
           currentIndex: _currentIndex,
           onTap: _onSelectTab,
           items: [
+            CurvedNavItem(
+              icon: Icons.home_outlined,
+              activeIcon: Icons.home_rounded,
+              label: context.tr('nav.home'),
+            ),
             CurvedNavItem(
               icon: Icons.shield_outlined,
               activeIcon: Icons.shield_rounded,

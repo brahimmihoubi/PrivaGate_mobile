@@ -34,6 +34,15 @@ void main() {
     await tester.tap(find.text('BNA-DZ'));
     await tester.pumpAndSettle();
 
+    // Tab 0: Home Overview (Default landing screen)
+    expect(find.text('QUICK ACTIONS'), findsOneWidget);
+    expect(find.text('OVERVIEW'), findsOneWidget);
+    expect(find.text('Protect a Document'), findsOneWidget);
+
+    // Navigate to Tab 1: Shield via the hero CTA
+    await tester.tap(find.text('Protect a Document'));
+    await tester.pumpAndSettle();
+
     // Tab 1: Shield (File view + 3 protection levels + Scan switcher)
     expect(find.text('Protect Document'), findsOneWidget);
     expect(find.text('Personal'), findsOneWidget);

@@ -20,11 +20,13 @@ enum _ShieldInputTab { text, file, scan }
 class ShieldInputPage extends StatefulWidget {
   final AuthUser user;
   final bool showAppBar;
+  final ValueNotifier<int>? requestedModeIndex;
 
   const ShieldInputPage({
     super.key,
     required this.user,
     this.showAppBar = true,
+    this.requestedModeIndex,
   });
 
   @override
@@ -33,6 +35,20 @@ class ShieldInputPage extends StatefulWidget {
 
 class _ShieldInputPageState extends State<ShieldInputPage> {
   _ShieldInputTab _activeTab = _ShieldInputTab.file;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.requestedModeIndex?.addListener(_onModeRequested);
+  }
+
+  void _onModeRequested() {
+    final idx = widget.requestedModeIndex?.value;
+    if (idx == null || idx < 0 || idx >= _ShieldInputTab.values.length) return;
+    if (mounted) {
+      setState(() => _activeTab = _ShieldInputTab.values[idx]);
+    }
+  }
 
   final _textController = TextEditingController(
     text: SyntheticPreset.presets.first.text,
@@ -51,6 +67,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
 
   @override
   void dispose() {
+    widget.requestedModeIndex?.removeListener(_onModeRequested);
     _textController.dispose();
     super.dispose();
   }

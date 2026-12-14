@@ -165,14 +165,25 @@ class PrivagateDrawer extends StatelessWidget {
                   _SectionLabel(context.tr('drawer.workspace')),
                   const SizedBox(height: 6),
                   _NavItem(
-                    icon: Icons.shield_outlined,
-                    activeIcon: Icons.shield_rounded,
-                    label: context.tr('drawer.shieldTitle'),
+                    icon: Icons.home_outlined,
+                    activeIcon: Icons.home_rounded,
+                    label: context.tr('drawer.homeTitle'),
                     selected: currentIndex == 0,
                     onTap: () {
                       HapticFeedback.selectionClick();
                       Navigator.of(context).pop();
                       onSelectTab(0);
+                    },
+                  ),
+                  _NavItem(
+                    icon: Icons.shield_outlined,
+                    activeIcon: Icons.shield_rounded,
+                    label: context.tr('drawer.shieldTitle'),
+                    selected: currentIndex == 1,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      Navigator.of(context).pop();
+                      onSelectTab(1);
                     },
                   ),
                   BlocBuilder<ProtectionBloc, ProtectionState>(
@@ -182,12 +193,12 @@ class PrivagateDrawer extends StatelessWidget {
                         icon: Icons.account_balance_wallet_outlined,
                         activeIcon: Icons.account_balance_wallet_rounded,
                         label: context.tr('drawer.vaultTitle'),
-                        selected: currentIndex == 1,
+                        selected: currentIndex == 2,
                         badge: count > 0 ? '$count' : null,
                         onTap: () {
                           HapticFeedback.selectionClick();
                           Navigator.of(context).pop();
-                          onSelectTab(1);
+                          onSelectTab(2);
                         },
                       );
                     },
@@ -196,22 +207,22 @@ class PrivagateDrawer extends StatelessWidget {
                     icon: Icons.verified_user_outlined,
                     activeIcon: Icons.verified_user_rounded,
                     label: context.tr('drawer.policyTitle'),
-                    selected: currentIndex == 2,
+                    selected: currentIndex == 3,
                     onTap: () {
                       HapticFeedback.selectionClick();
                       Navigator.of(context).pop();
-                      onSelectTab(2);
+                      onSelectTab(3);
                     },
                   ),
                   _NavItem(
                     icon: Icons.settings_outlined,
                     activeIcon: Icons.settings_rounded,
                     label: context.tr('drawer.settingsTitle'),
-                    selected: currentIndex == 3,
+                    selected: currentIndex == 4,
                     onTap: () {
                       HapticFeedback.selectionClick();
                       Navigator.of(context).pop();
-                      onSelectTab(3);
+                      onSelectTab(4);
                     },
                   ),
 

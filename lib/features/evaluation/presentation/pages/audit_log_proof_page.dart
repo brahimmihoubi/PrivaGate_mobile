@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/navigation/main_shell_page.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/core/widgets/privagate_app_bar.dart';
 import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
@@ -49,8 +50,9 @@ class _AuditLogProofPageState extends State<AuditLogProofPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: PrivagateAppBar(
-        showBackButton: true,
-        title: context.tr('audit.title'),
+        onMenuPressed: () => MainShellPage.openDrawer(context),
+        onNotificationPressed: () => MainShellPage.openNotifications(context),
+        hasUnreadNotifications: MainShellPage.hasUnreadNotifications(context),
       ),
       body: BlocBuilder<EvaluationBloc, EvaluationState>(
         builder: (context, state) {
