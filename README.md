@@ -90,9 +90,14 @@ test/
   - Sovereign Navy (`#0B1F3A`), Protection Cobalt (`#2563EB`), Safe Emerald (`#10B981`), Risk Crimson (`#EF4444`), Warning Amber (`#D97706`), and Slate Surface (`#F8FAFC`).
   - `TextDirectionHelper`: Automatic Arabic RTL / French-English LTR text direction detection across input editors, result cards, and diff views.
 - **Shared Curved Bottom Navigation Bar (`lib/core/widgets/curved_bottom_nav_bar.dart`):**
-  - Reusable `CurvedBottomNavBar` and `CurvedNavItem` component integrated in `MainShellPage`.
-  - Features a `CustomPainter` semicircular concave notch with rounded shoulder fillets that slides smoothly (`Curves.easeOutCubic`, `380 ms`) beneath the active tab.
-  - Renders a floating circular emblem inside the concave cutout with a clipped rise-from-bottom spring icon animation (`Curves.easeOutBack`), subtle haptic feedback, and SafeArea bottom inset handling.
+  - Reusable `CurvedBottomNavBar`, `CurvedNavItem`, and `CurvedBottomNavBar.himayaGate(...)` factory integrated in `MainShellPage` for the 4 main feature flows:
+    1. **Overview:** `HomeDashboardPage` (`features/governance/`)
+    2. **Shield:** `ShieldInputPage -> ShieldResultPage -> DiffInspectorPage` (`features/protection/`)
+    3. **Eval Lab:** `EvaluationLabPage -> AuditLogProofPage` (`features/evaluation/`)
+    4. **Governance:** `GovControlPage -> VaultSessionPage` (`features/governance/`, linking to `features/protection/` for active vaults)
+  - `features/auth/` (`SplashPage -> LoginPage`) sits outside the bottom navigation shell.
+  - Features a `CustomPainter` crisp white bar with a smoothly sliding semicircular concave cradle (`Curves.easeOutCubic`, `380 ms`), Sovereign Navy (`#0B1F3A`) cradle rim contrast, and a floating white circular emblem with a clipped rise-from-bottom spring icon animation (`Curves.easeOutBack`), haptic feedback, and SafeArea bottom inset handling.
+  - Per-tab nested `Navigator` stacks inside `MainShellPage` keep `CurvedBottomNavBar` persistently visible across all pushed sub-screens, support re-tap-to-root on the active tab, and handle Android back navigation via `PopScope`.
 - **Protection UI Widgets (`lib/features/protection/presentation/widgets/`):**
   - `SourceStatusBadge`: Explicit transparency pill (`Live Engine` vs. `Simulated Demo Data`).
   - `ModeSegmentedToggle`: `Balanced` vs. `Strict / Over-Mask` selector with utility trade-off guidance.
@@ -184,5 +189,5 @@ flutter test
 3. **Protection Engine UI & Vault Lifecycle:** Implemented text and in-memory PDF/DOCX shielding, 4 synthetic FR/AR banking presets, `ShieldResultPage`, `DiffInspectorPage` (`Mask / See` + Mod-97/Luhn badges), and `VaultSessionPage` (15m TTL countdown + Emergency Purge All).
 4. **Evaluation & Zero-Leakage Proof:** Implemented `EvaluationBloc`, `EvaluationLabPage` (Precision/Recall + 4-field utility retention comparison), and `AuditLogProofPage` (interactive Zero-PII log search).
 5. **Command Dashboard & Governance:** Implemented `GovernanceBloc`, `HomeDashboardPage`, and `GovControlPage` (global kill-switch, bank status/quota controls, runtime `BASE_URL`/`API_MODE` switcher).
-6. **Shared Curved Navigation Component:** Built and integrated `CurvedBottomNavBar` with animated sliding concave notch and floating spring-pop icon bubble.
+6. **Shared Curved Navigation Component & Persistent Tab Stacks:** Built `CurvedBottomNavBar` (`CurvedBottomNavBar.himayaGate`) with white floating circle, Sovereign Navy cradle rim, animated sliding concave notch, and rising spring-pop icon transition, wired to per-tab nested `Navigator` stacks in `MainShellPage` so the bar persists across all 4 main feature sub-flows.
 7. **Automated Verification:** Achieved 0 static analysis issues and 7/7 passing unit, BLoC, and widget tests.
