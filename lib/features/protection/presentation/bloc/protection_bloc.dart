@@ -20,7 +20,7 @@ class ProtectionBloc extends Bloc<ProtectionEvent, ProtectionState> {
     required this.protectFileUseCase,
     required this.rehydrateVaultUseCase,
     required this.purgeVaultUseCase,
-  }) : super(const ProtectionState()) {
+  }) : super(ProtectionState(activeVaults: _initialDemoVaults())) {
     on<ProtectionModeChanged>(_onModeChanged);
     on<ProtectionTextSubmitted>(_onTextSubmitted);
     on<ProtectionFileSubmitted>(_onFileSubmitted);
@@ -272,6 +272,42 @@ class ProtectionBloc extends Bloc<ProtectionEvent, ProtectionState> {
     );
   }
 
+  static List<VaultSession> _initialDemoVaults() {
+    final now = DateTime.now();
+    return [
+      VaultSession(
+        vaultToken: 'vlt-7c2b-9910-demo',
+        requestId: 'req-9f4a-8421',
+        documentName: 'Extrait_CCP_Benali.pdf',
+        entityCount: 5,
+        mode: ProtectionMode.financial,
+        source: DataSourceType.mockFallback,
+        createdAt: now.subtract(const Duration(seconds: 20)),
+        expiresAt: now.add(const Duration(minutes: 14, seconds: 40)),
+      ),
+      VaultSession(
+        vaultToken: 'vlt-4a1e-3201-demo',
+        requestId: 'req-8c1d-7704',
+        documentName: 'Virement_Dupont.txt',
+        entityCount: 3,
+        mode: ProtectionMode.financial,
+        source: DataSourceType.mockFallback,
+        createdAt: now.subtract(const Duration(minutes: 6, seconds: 48)),
+        expiresAt: now.add(const Duration(minutes: 8, seconds: 12)),
+      ),
+      VaultSession(
+        vaultToken: 'vlt-9d8c-5120-demo',
+        requestId: 'req-6a0b-4410',
+        documentName: 'Cert_RIB_Algerie.png',
+        entityCount: 4,
+        mode: ProtectionMode.strict,
+        source: DataSourceType.mockFallback,
+        createdAt: now.subtract(const Duration(minutes: 3, seconds: 5)),
+        expiresAt: now.add(const Duration(minutes: 11, seconds: 55)),
+      ),
+    ];
+  }
+
   List<VaultSession> _trackVaultSession(
     List<VaultSession> existing,
     ProtectionResult result,
@@ -284,6 +320,7 @@ class ProtectionBloc extends Bloc<ProtectionEvent, ProtectionState> {
       VaultSession(
         vaultToken: result.vaultToken,
         requestId: result.requestId,
+        documentName: result.sourceFileName ?? 'Protected_Document.txt',
         entityCount: result.totalEntitiesMasked,
         mode: result.mode,
         source: result.source,

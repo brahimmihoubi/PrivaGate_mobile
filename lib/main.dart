@@ -54,7 +54,7 @@ class _HimayaGateAppState extends State<HimayaGateApp> {
         ),
       ],
       child: MaterialApp(
-        title: 'HimayaGate',
+        title: 'PRIVAGATE',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         home: !_splashDone

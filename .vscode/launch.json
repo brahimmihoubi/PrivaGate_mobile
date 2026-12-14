@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PRIVAGATE (Hybrid Mode)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=API_MODE=hybrid"
+      ]
+    },
+    {
+      "name": "PRIVAGATE (Mock Demo)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=API_MODE=mock"
+      ]
+    },
+    {
+      "name": "PRIVAGATE (Live Mode)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=API_MODE=live"
+      ]
+    }
+  ]
+}

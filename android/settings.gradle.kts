@@ -22,4 +22,18 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.1.0" apply false
 }
 
+// Align all Flutter plugin subprojects (e.g. :shared_preferences_android) to
+// the project's Kotlin 2.1.0 gradle plugin so Gradle reuses the cached plugin
+// instead of failing to download newer Kotlin versions (e.g. 2.2.10).
+gradle.beforeProject {
+    buildscript.configurations.all {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "org.jetbrains.kotlin" &&
+                requested.name == "kotlin-gradle-plugin") {
+                useVersion("2.1.0")
+            }
+        }
+    }
+}
+
 include(":app")

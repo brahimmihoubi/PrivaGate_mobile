@@ -84,20 +84,19 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'HimayaGate',
+                    'PRIVAGATE',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
+                      letterSpacing: 0.6,
                     ),
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'البوابة الوطنية لحماية البيانات البنكية قبل الذكاء الاصطناعي',
+                    'Protect Before You Share • حماية البيانات قبل المشاركة',
                     textAlign: TextAlign.center,
-                    textDirection: TextDirection.rtl,
                     style: TextStyle(
                       color: Color(0xFF94A3B8),
                       fontSize: 13,
@@ -119,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       child: Text(
-                        'Law 18-07 (ANPDP) • ${ApiConstants.apiMode.name.toUpperCase()} MODE',
+                        'Law 18-07 & 25-11 • ${ApiConstants.apiMode.name.toUpperCase()} MODE',
                         style: const TextStyle(
                           color: AppColors.safeEmerald,
                           fontSize: 11,

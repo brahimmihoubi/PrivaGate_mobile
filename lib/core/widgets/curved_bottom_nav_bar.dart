@@ -53,43 +53,43 @@ class CurvedBottomNavBar extends StatefulWidget {
     this.animationDuration = const Duration(milliseconds: 380),
   }) : assert(items.length >= 2, 'CurvedBottomNavBar requires at least 2 items.');
 
-  /// Canonical 4-tab HimayaGate navigation items matching the app's main features:
-  /// 1. Overview (`HomeDashboardPage`)
-  /// 2. Shield (`ShieldInputPage -> ShieldResultPage -> DiffInspectorPage`)
-  /// 3. Eval Lab (`EvaluationLabPage -> AuditLogProofPage`)
-  /// 4. Governance (`GovControlPage -> VaultSessionPage`)
-  static const List<CurvedNavItem> himayaGateItems = [
-    CurvedNavItem(
-      icon: Icons.dashboard_outlined,
-      activeIcon: Icons.dashboard_rounded,
-      label: 'Overview',
-    ),
+  /// Canonical 4-tab PRIVAGATE navigation items matching the mobile views:
+  /// 1. Shield   (`ShieldInputPage` [Text | File | Scan] -> `ShieldResultPage` -> `DiffInspectorPage`)
+  /// 2. Vault    (`VaultSessionPage` — Ephemeral Vault TTL, Rehydrate & Purge)
+  /// 3. Policy   (`EvaluationLabPage` [Policy & Audit] -> `AuditLogProofPage`)
+  /// 4. Settings (`GovControlPage` — Gateway Controls & Runtime Connectivity)
+  static const List<CurvedNavItem> privagateItems = [
     CurvedNavItem(
       icon: Icons.shield_outlined,
       activeIcon: Icons.shield_rounded,
       label: 'Shield',
     ),
     CurvedNavItem(
-      icon: Icons.analytics_outlined,
-      activeIcon: Icons.analytics_rounded,
-      label: 'Eval Lab',
+      icon: Icons.account_balance_wallet_outlined,
+      activeIcon: Icons.account_balance_wallet_rounded,
+      label: 'Vault',
     ),
     CurvedNavItem(
-      icon: Icons.admin_panel_settings_outlined,
-      activeIcon: Icons.admin_panel_settings_rounded,
-      label: 'Governance',
+      icon: Icons.verified_user_outlined,
+      activeIcon: Icons.verified_user_rounded,
+      label: 'Policy',
+    ),
+    CurvedNavItem(
+      icon: Icons.settings_outlined,
+      activeIcon: Icons.settings_rounded,
+      label: 'Settings',
     ),
   ];
 
-  /// Shared factory pre-configured with HimayaGate's 4 main features and styling.
-  factory CurvedBottomNavBar.himayaGate({
+  /// Shared factory pre-configured with PRIVAGATE's 4 main tabs and styling.
+  factory CurvedBottomNavBar.privagate({
     Key? key,
     required int currentIndex,
     required ValueChanged<int> onTap,
   }) {
     return CurvedBottomNavBar(
       key: key,
-      items: himayaGateItems,
+      items: privagateItems,
       currentIndex: currentIndex,
       onTap: onTap,
     );

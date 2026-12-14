@@ -25,7 +25,7 @@ class SyntheticPreset extends Equatable {
       title: 'Plainte AR',
       subtitle: 'Arabic transfer dispute (Canonical Demo)',
       docCategory: 'text',
-      recommendedMode: ProtectionMode.balanced,
+      recommendedMode: ProtectionMode.financial,
       text:
           'شكوى من السيد كريم بن علي (RIB: 007 99999 0012345678 97، الهاتف: 0551 23 45 67) حول رفض تحويل بقيمة 450,000 دج من حساب كريم بن علي (00799999001234567897) بتاريخ 12/12/2026.',
     ),
@@ -34,7 +34,7 @@ class SyntheticPreset extends Equatable {
       title: 'Relevé FR',
       subtitle: 'French statement with RIB, NIF & Email',
       docCategory: 'releve',
-      recommendedMode: ProtectionMode.balanced,
+      recommendedMode: ProtectionMode.financial,
       text:
           'Relevé de compte — Titulaire: Mme Nadia Meziane, né(e) le 14/05/1988. RIB: 001 00605 0300001234 55, NIF: 099816012345678, Email: nadia.meziane@demo-dz.com, Tél: +213 661 88 99 10. Virement BNA reçu le 10/12/2026 pour 185,500 DZD.',
     ),
@@ -43,7 +43,7 @@ class SyntheticPreset extends Equatable {
       title: 'Litige Mixte FR/AR',
       subtitle: 'Bilingual CCP, CIB Card & repeated RIB',
       docCategory: 'cheque',
-      recommendedMode: ProtectionMode.balanced,
+      recommendedMode: ProtectionMode.financial,
       text:
           'Dossier litige chèque — Client: M. Walid Mansouri (CCP: 00123456/78, Carte CIB: 4532 1488 0343 6467). السيد وليد منصوري يطلب مراجعة اقتطاع 92,000 دج على حساب 007 99999 0012345678 97 (نفس الحساب 00799999001234567897) بتاريخ 11/12/2026.',
     ),

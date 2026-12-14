@@ -1,10 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:himayagate_mobile/features/protection/domain/entities/detected_span.dart';
 
-/// Sensitivity mode (SRS FR-4).
+/// Protection level (PRIVAGATE SRS Section 4.5).
 enum ProtectionMode {
-  balanced('balanced', 'Balanced'),
-  strict('strict', 'Strict / Over-Mask');
+  personal('personal', 'Personal'),
+  financial('financial', 'Financial'),
+  strict('strict', 'Strict');
 
   final String apiValue;
   final String label;
@@ -12,8 +13,16 @@ enum ProtectionMode {
   const ProtectionMode(this.apiValue, this.label);
 
   static ProtectionMode fromApi(String? raw) {
-    if (raw?.toLowerCase() == 'strict') return ProtectionMode.strict;
-    return ProtectionMode.balanced;
+    switch (raw?.toLowerCase()) {
+      case 'personal':
+        return ProtectionMode.personal;
+      case 'strict':
+        return ProtectionMode.strict;
+      case 'financial':
+      case 'balanced':
+      default:
+        return ProtectionMode.financial;
+    }
   }
 }
 

@@ -87,17 +87,17 @@ class _SplashPageState extends State<SplashPage>
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'HimayaGate',
+                  'PRIVAGATE',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
+                    letterSpacing: 0.6,
                   ),
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Sovereign Banking AI Protection',
+                  'Protect Before You Share',
                   style: TextStyle(
                     color: Color(0xFF94A3B8),
                     fontSize: 14,

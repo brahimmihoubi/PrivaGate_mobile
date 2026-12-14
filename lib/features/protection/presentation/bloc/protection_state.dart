@@ -25,7 +25,7 @@ class ProtectionState extends Equatable {
 
   const ProtectionState({
     this.status = ProtectionStatus.initial,
-    this.mode = ProtectionMode.balanced,
+    this.mode = ProtectionMode.financial,
     this.result,
     this.lastOriginalText,
     this.rehydrateResult,

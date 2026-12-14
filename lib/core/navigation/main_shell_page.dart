@@ -8,18 +8,16 @@ import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_bloc.dart
 import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_event.dart';
 import 'package:himayagate_mobile/features/evaluation/presentation/pages/evaluation_lab_page.dart';
 import 'package:himayagate_mobile/features/governance/presentation/pages/gov_control_page.dart';
-import 'package:himayagate_mobile/features/governance/presentation/pages/home_dashboard_page.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:himayagate_mobile/features/protection/presentation/pages/shield_input_page.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
+import 'package:himayagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
 import 'package:himayagate_mobile/injection_container.dart';
 
-/// 4-Tab Application Shell with persistent [CurvedBottomNavBar] and per-tab
-/// nested [Navigator] stacks:
-/// 1. Overview   -> `HomeDashboardPage`
-/// 2. Shield     -> `ShieldInputPage -> ShieldResultPage -> DiffInspectorPage`
-/// 3. Eval Lab   -> `EvaluationLabPage -> AuditLogProofPage`
-/// 4. Governance -> `GovControlPage -> VaultSessionPage`
+/// 4-Tab Application Shell for PRIVAGATE with persistent shared [CurvedBottomNavBar]
+/// and per-tab nested [Navigator] stacks:
+/// 1. Shield   -> `ShieldInputPage` [Text | File | Scan] -> `ShieldResultPage` -> `DiffInspectorPage`
+/// 2. Vault    -> `VaultSessionPage` (Ephemeral Vault TTL, Rehydrate & Purge)
+/// 3. Policy   -> `EvaluationLabPage` (Policy & Audit) -> `AuditLogProofPage`
+/// 4. Settings -> `GovControlPage` (Gateway Controls & Runtime Connectivity)
 class MainShellPage extends StatefulWidget {
   final AuthUser user;
   final int initialIndex;
@@ -42,13 +40,6 @@ class _MainShellPageState extends State<MainShellPage> {
     (_) => GlobalKey<NavigatorState>(),
   );
 
-  static const _titles = [
-    'HimayaGate',
-    'Shield Workspace',
-    'Evaluation Lab',
-    'Gov Oversight',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -57,7 +48,6 @@ class _MainShellPageState extends State<MainShellPage> {
 
   void _onSelectTab(int index) {
     if (index == _currentIndex) {
-      // Re-tapping the active tab pops back to that tab's root screen.
       _navigatorKeys[index].currentState?.popUntil((route) => route.isFirst);
       return;
     }
@@ -80,7 +70,7 @@ class _MainShellPageState extends State<MainShellPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'How HimayaGate Works',
+                'How PRIVAGATE Works',
                 style: TextStyle(
                   color: AppColors.sovereignNavy,
                   fontSize: 18,
@@ -89,29 +79,29 @@ class _MainShellPageState extends State<MainShellPage> {
               ),
               SizedBox(height: 6),
               Text(
-                'Sovereign Data Protection & Pseudonymization ("غربال ذكي") before AI use — Law 18-07 (ANPDP) compliant.',
+                'Protect Before You Share — Compliant with Algerian Law 18-07 & Law 25-11.',
                 style: TextStyle(color: AppColors.slateMuted, fontSize: 12.5),
               ),
               SizedBox(height: 16),
               _StepRow(
                 icon: Icons.document_scanner_rounded,
-                title: '1. Detect Algerian Banking PII (FR & AR)',
+                title: '1. Multi-Layer Detection (Regex + NER + OCR + OpenCV)',
                 subtitle:
-                    'Validates RIB/RIP (Mod-97), Card (Luhn), CCP, NIF, NIN, Phone DZ, DOB, and FR/AR names.',
+                    'Detects names, addresses, Algerian phones, RIB/RIP, CCP, NIF, NIN, and cards across text, PDF, DOCX, and camera scans.',
               ),
               SizedBox(height: 10),
               _StepRow(
                 icon: Icons.hub_rounded,
-                title: '2. Canonical Pseudonymization & Utility',
+                title: '2. Consistent Pseudonymization (3 Protection Levels)',
                 subtitle:
-                    'Repeated IDs share [RIB_1] / [PERSON_1] while Balanced mode preserves DZD amounts & dates.',
+                    'Choose Personal, Financial, or Strict protection while preserving operational utility for AI analysis.',
               ),
               SizedBox(height: 10),
               _StepRow(
-                icon: Icons.memory_rounded,
-                title: '3. Ephemeral RAM Vault & Zero-PII Logs',
+                icon: Icons.workspace_premium_outlined,
+                title: '3. Ephemeral Vault & Digital Certificate',
                 subtitle:
-                    'Mappings live only in Rust RAM (15m TTL) with instant purge. Zero raw PII ever hits SQL or logs.',
+                    'In-memory RAM mappings auto-purge in 15m with SHA-256 verification and zero raw PII in logs.',
               ),
             ],
           ),
@@ -120,18 +110,36 @@ class _MainShellPageState extends State<MainShellPage> {
     );
   }
 
-  PreferredSizeWidget _buildRootAppBar(BuildContext context, int tabIndex) {
+  PreferredSizeWidget _buildRootAppBar(BuildContext context) {
     final runtimeConfig =
         sl.isRegistered<RuntimeConfig>() ? sl<RuntimeConfig>() : null;
 
     return AppBar(
-      title: Row(
+      backgroundColor: Colors.white,
+      foregroundColor: AppColors.sovereignNavy,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, color: AppColors.slateBorder),
+      ),
+      title: const Row(
         children: [
-          const Icon(Icons.verified_user_rounded, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
+          Icon(
+            Icons.shield_rounded,
+            size: 22,
+            color: AppColors.sovereignNavy,
+          ),
+          SizedBox(width: 8),
+          Flexible(
             child: Text(
-              _titles[tabIndex],
+              'PRIVAGATE',
+              style: TextStyle(
+                color: AppColors.sovereignNavy,
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.6,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -141,22 +149,27 @@ class _MainShellPageState extends State<MainShellPage> {
         if (runtimeConfig != null)
           ListenableBuilder(
             listenable: runtimeConfig,
-            builder: (context, _) => Center(
-              child: SourceStatusBadge(source: runtimeConfig.detectedSource),
+            builder: (context, _) => _LanguageSwitcher(
+              activeCode: runtimeConfig.languageCode,
+              onSelected: runtimeConfig.updateLanguage,
             ),
-          )
-        else
-          const Center(
-            child: SourceStatusBadge(source: DataSourceType.mockFallback),
           ),
         IconButton(
-          tooltip: 'How HimayaGate Works',
-          icon: const Icon(Icons.help_outline_rounded, size: 21),
+          tooltip: 'How PRIVAGATE Works',
+          icon: const Icon(
+            Icons.help_outline_rounded,
+            size: 20,
+            color: AppColors.slateMuted,
+          ),
           onPressed: () => _showHowItWorksSheet(context),
         ),
         IconButton(
           tooltip: 'Sign out',
-          icon: const Icon(Icons.logout_rounded, size: 20),
+          icon: const Icon(
+            Icons.logout_rounded,
+            size: 19,
+            color: AppColors.slateMuted,
+          ),
           onPressed: () {
             context.read<AuthBloc>().add(const AuthLogoutRequested());
           },
@@ -175,7 +188,7 @@ class _MainShellPageState extends State<MainShellPage> {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (navContext) => Scaffold(
-            appBar: _buildRootAppBar(context, tabIndex),
+            appBar: _buildRootAppBar(context),
             body: rootBody,
           ),
         );
@@ -200,17 +213,14 @@ class _MainShellPageState extends State<MainShellPage> {
           children: [
             _buildTabNavigator(
               tabIndex: 0,
-              rootBody: HomeDashboardPage(
-                user: widget.user,
-                onNavigateTab: _onSelectTab,
-              ),
-            ),
-            _buildTabNavigator(
-              tabIndex: 1,
               rootBody: ShieldInputPage(
                 user: widget.user,
                 showAppBar: false,
               ),
+            ),
+            _buildTabNavigator(
+              tabIndex: 1,
+              rootBody: const VaultSessionPage(showAppBar: false),
             ),
             _buildTabNavigator(
               tabIndex: 2,
@@ -222,11 +232,62 @@ class _MainShellPageState extends State<MainShellPage> {
             ),
           ],
         ),
-        bottomNavigationBar: CurvedBottomNavBar.himayaGate(
+        bottomNavigationBar: CurvedBottomNavBar.privagate(
           currentIndex: _currentIndex,
           onTap: _onSelectTab,
         ),
       ),
+    );
+  }
+}
+
+/// Compact `EN | FR | عربي` language toggle matching Screen 1.
+class _LanguageSwitcher extends StatelessWidget {
+  final String activeCode;
+  final ValueChanged<String> onSelected;
+
+  const _LanguageSwitcher({
+    required this.activeCode,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const items = [('EN', 'EN'), ('FR', 'FR'), ('AR', 'عربي')];
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 2),
+              child: Text(
+                '|',
+                style: TextStyle(color: AppColors.slateBorder, fontSize: 11),
+              ),
+            ),
+          InkWell(
+            onTap: () => onSelected(items[i].$1),
+            borderRadius: BorderRadius.circular(6),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Text(
+                items[i].$2,
+                style: TextStyle(
+                  color: activeCode == items[i].$1
+                      ? AppColors.sovereignNavy
+                      : AppColors.slateMuted,
+                  fontSize: 11.5,
+                  fontWeight: activeCode == items[i].$1
+                      ? FontWeight.w800
+                      : FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

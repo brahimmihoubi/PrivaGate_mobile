@@ -3,11 +3,12 @@ import 'package:himayagate_mobile/features/protection/domain/entities/protection
 
 /// Metadata-only representation of an active ephemeral RAM vault session.
 ///
-/// Zero-PII Policy: stores only token metadata, entity counts, and TTL
-/// timestamps — never raw text or placeholder mappings.
+/// Zero-PII Policy: stores only token metadata, filename label, entity counts,
+/// and TTL timestamps — never raw text or placeholder mappings.
 class VaultSession extends Equatable {
   final String vaultToken;
   final String requestId;
+  final String documentName;
   final int entityCount;
   final ProtectionMode mode;
   final DataSourceType source;
@@ -17,6 +18,7 @@ class VaultSession extends Equatable {
   const VaultSession({
     required this.vaultToken,
     required this.requestId,
+    required this.documentName,
     required this.entityCount,
     required this.mode,
     required this.source,
@@ -44,6 +46,7 @@ class VaultSession extends Equatable {
   List<Object?> get props => [
         vaultToken,
         requestId,
+        documentName,
         entityCount,
         mode,
         source,

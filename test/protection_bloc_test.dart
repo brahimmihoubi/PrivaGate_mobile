@@ -25,7 +25,7 @@ void main() {
   late ProtectionRepositoryImpl repository;
 
   setUpAll(() {
-    registerFallbackValue(ProtectionMode.balanced);
+    registerFallbackValue(ProtectionMode.financial);
   });
 
   setUp(() {
@@ -52,7 +52,7 @@ void main() {
       final canonicalText = SyntheticPreset.presets.first.text;
       final either = await repository.protectText(
         text: canonicalText,
-        mode: ProtectionMode.balanced,
+        mode: ProtectionMode.financial,
       );
 
       expect(either.isRight(), isTrue);
@@ -83,7 +83,7 @@ void main() {
         filePath: '/tmp/scan.pdf',
         fileName: 'scan.pdf',
         fileSizeBytes: 1024,
-        mode: ProtectionMode.balanced,
+        mode: ProtectionMode.financial,
       );
 
       expect(either.isLeft(), isTrue);

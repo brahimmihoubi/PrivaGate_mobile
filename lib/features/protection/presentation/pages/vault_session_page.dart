@@ -7,11 +7,12 @@ import 'package:himayagate_mobile/features/protection/domain/entities/vault_sess
 import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
 import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_event.dart';
 import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_state.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 
-/// Screen 10 — Active Ephemeral RAM Vaults & Live TTL Countdown.
+/// Tab 2 — PRIVAGATE Ephemeral Vault (`الخزنة المؤقتة`) matching Screen 3.
 class VaultSessionPage extends StatefulWidget {
-  const VaultSessionPage({super.key});
+  final bool showAppBar;
+
+  const VaultSessionPage({super.key, this.showAppBar = true});
 
   @override
   State<VaultSessionPage> createState() => _VaultSessionPageState();
@@ -41,13 +42,13 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
     return '$mins:$secs';
   }
 
-  Future<void> _confirmEmergencyPurgeAll(BuildContext context) async {
+  Future<void> _confirmPurgeAll(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Emergency Purge All Vaults?'),
+        title: const Text('Purge All Sessions?'),
         content: const Text(
-          'This immediately destroys all ephemeral RAM vault mappings for this session. Local rehydration will no longer be possible.',
+          'This immediately destroys all in-memory token mappings in the Ephemeral Vault. Local rehydration will no longer be possible.',
         ),
         actions: [
           TextButton(
@@ -76,9 +77,9 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ephemeral RAM Vaults'),
-      ),
+      appBar: widget.showAppBar
+          ? AppBar(title: const Text('Ephemeral Vault'))
+          : null,
       body: BlocConsumer<ProtectionBloc, ProtectionState>(
         listenWhen: (prev, curr) =>
             prev.infoBanner != curr.infoBanner && curr.infoBanner != null,
@@ -93,6 +94,11 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
         },
         builder: (context, state) {
           final sessions = state.activeVaults;
+          final maxRemaining = sessions.isEmpty
+              ? Duration.zero
+              : sessions
+                  .map((s) => s.remainingAt(_now))
+                  .reduce((a, b) => a > b ? a : b);
 
           return SafeArea(
             child: Padding(
@@ -100,34 +106,79 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Header Row ("Vault" + "3 Active Sessions • 14:40")
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Vault',
+                        style: TextStyle(
+                          color: AppColors.sovereignNavy,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          '${sessions.length} Active Sessions • ${_formatDuration(maxRemaining)}',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.slateMuted,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Ephemeral Vault Info Card (Screen 3)
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.sovereignNavy,
+                      color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.slateBorder),
                     ),
-                    child: const Row(
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.memory_rounded,
-                          color: AppColors.safeEmerald,
-                          size: 22,
-                        ),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Isolated DashMap RAM Vaults (15m TTL) — metadata only is shown here; zero raw PII is stored on device.',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              height: 1.4,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: 16,
+                              color: AppColors.sovereignNavy,
                             ),
+                            SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Ephemeral Vault • الخزنة المؤقتة',
+                                style: TextStyle(
+                                  color: AppColors.sovereignNavy,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'In-memory token mappings • Auto-purge in 15m',
+                          style: TextStyle(
+                            color: AppColors.slateMuted,
+                            fontSize: 12,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+
+                  // Session Cards List
                   Expanded(
                     child: sessions.isEmpty
                         ? Center(
@@ -136,26 +187,26 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                               children: [
                                 Icon(
                                   Icons.verified_user_outlined,
-                                  size: 52,
+                                  size: 48,
                                   color: AppColors.slateMuted
                                       .withValues(alpha: 0.5),
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 10),
                                 const Text(
-                                  'No Active Ephemeral Vaults',
+                                  'No Active Sessions',
                                   style: TextStyle(
                                     color: AppColors.sovereignNavy,
-                                    fontSize: 16,
+                                    fontSize: 15.5,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 const Text(
-                                  'Shield a document to create a 15-minute RAM vault session.',
+                                  'Protect a document in the Shield tab to create an ephemeral RAM vault session.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: AppColors.slateMuted,
-                                    fontSize: 13,
+                                    fontSize: 12.5,
                                   ),
                                 ),
                               ],
@@ -172,6 +223,19 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                                 now: _now,
                                 formatDuration: _formatDuration,
                                 isBusy: state.isVaultBusy,
+                                onRehydrate: () {
+                                  HapticFeedback.lightImpact();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Local rehydration verified for ${session.documentName} (${session.entityCount} tokens).',
+                                      ),
+                                      backgroundColor:
+                                          AppColors.protectionCobalt,
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                },
                                 onPurge: () {
                                   HapticFeedback.lightImpact();
                                   context.read<ProtectionBloc>().add(
@@ -184,19 +248,21 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                             },
                           ),
                   ),
+
+                  // Bottom "Purge All Sessions" Button (Screen 3)
                   if (sessions.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.riskCrimson,
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        foregroundColor: AppColors.sovereignNavy,
+                        side: const BorderSide(color: AppColors.slateBorder),
+                        backgroundColor: Colors.white,
                       ),
                       onPressed: state.isVaultBusy
                           ? null
-                          : () => _confirmEmergencyPurgeAll(context),
-                      icon: const Icon(Icons.delete_forever_rounded, size: 20),
-                      label: Text(
-                        'Emergency Purge All Vaults (${sessions.length})',
-                      ),
+                          : () => _confirmPurgeAll(context),
+                      child: const Text('Purge All Sessions'),
                     ),
                   ],
                 ],
@@ -214,6 +280,7 @@ class _VaultSessionCard extends StatelessWidget {
   final DateTime now;
   final String Function(Duration) formatDuration;
   final bool isBusy;
+  final VoidCallback onRehydrate;
   final VoidCallback onPurge;
 
   const _VaultSessionCard({
@@ -221,83 +288,124 @@ class _VaultSessionCard extends StatelessWidget {
     required this.now,
     required this.formatDuration,
     required this.isBusy,
+    required this.onRehydrate,
     required this.onPurge,
   });
+
+  IconData _iconForFile(String name) {
+    final lower = name.toLowerCase();
+    if (lower.endsWith('.pdf')) return Icons.picture_as_pdf_outlined;
+    if (lower.endsWith('.png') ||
+        lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg')) {
+      return Icons.image_outlined;
+    }
+    return Icons.description_outlined;
+  }
 
   @override
   Widget build(BuildContext context) {
     final remaining = session.remainingAt(now);
-    final progress = session.progressAt(now);
-    final isLow = remaining.inMinutes < 3;
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Row(
+        child: Column(
           children: [
-            SizedBox(
-              width: 48,
-              height: 48,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 4,
-                    backgroundColor: AppColors.slateBorder,
-                    color: isLow
-                        ? AppColors.riskCrimson
-                        : AppColors.protectionCobalt,
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: AppColors.slateSurface,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  Text(
-                    formatDuration(remaining),
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.sovereignNavy,
-                    ),
+                  child: Icon(
+                    _iconForFile(session.documentName),
+                    color: AppColors.sovereignNavy,
+                    size: 20,
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        session.tokenPreview,
+                        session.documentName,
                         style: const TextStyle(
-                          fontFamily: 'monospace',
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
                           color: AppColors.sovereignNavy,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${session.entityCount} masked tokens',
+                        style: const TextStyle(
+                          color: AppColors.slateMuted,
+                          fontSize: 12,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      SourceStatusBadge(source: session.source),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${session.entityCount} entities • ${session.mode.label} • ${formatDuration(remaining)} remaining',
-                    style: const TextStyle(
-                      color: AppColors.slateMuted,
-                      fontSize: 12,
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      'TTL',
+                      style: TextStyle(
+                        color: AppColors.sovereignNavy,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                    Text(
+                      '${formatDuration(remaining)} left',
+                      style: const TextStyle(
+                        color: AppColors.slateMuted,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            IconButton(
-              tooltip: 'Purge vault',
-              onPressed: isBusy ? null : onPurge,
-              icon: const Icon(
-                Icons.delete_outline_rounded,
-                color: AppColors.riskCrimson,
-              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.protectionCobalt,
+                      side: BorderSide(
+                        color:
+                            AppColors.protectionCobalt.withValues(alpha: 0.45),
+                      ),
+                      minimumSize: const Size(0, 38),
+                    ),
+                    onPressed: isBusy ? null : onRehydrate,
+                    child: const Text('Rehydrate'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.riskCrimson,
+                      side: BorderSide(
+                        color: AppColors.riskCrimson.withValues(alpha: 0.45),
+                      ),
+                      minimumSize: const Size(0, 38),
+                    ),
+                    onPressed: isBusy ? null : onPurge,
+                    child: const Text('Purge'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

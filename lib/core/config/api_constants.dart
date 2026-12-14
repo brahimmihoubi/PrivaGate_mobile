@@ -62,8 +62,8 @@ class ApiConstants {
   /// Longer timeout when strictly in [ApiMode.live] (e.g. PDF/DOCX extraction).
   static const Duration liveTimeout = Duration(seconds: 15);
 
-  /// Max allowed upload size for in-memory PDF/DOCX extraction (5 MB).
-  static const int maxUploadBytes = 5 * 1024 * 1024;
+  /// Max allowed upload size for local PDF/DOCX/JPG/PNG processing (10 MB).
+  static const int maxUploadBytes = 10 * 1024 * 1024;
 
   // Health endpoint
   static const String health = '/health';

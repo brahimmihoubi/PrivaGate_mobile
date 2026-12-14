@@ -76,7 +76,7 @@ class ProtectionRepositoryImpl implements ProtectionRepository {
     if (fileSizeBytes > ApiConstants.maxUploadBytes) {
       return const Left(
         ValidationFailure(
-          'File exceeds the 5 MB in-memory limit (zero disk write policy).',
+          'File exceeds the 10 MB local processing limit.',
         ),
       );
     }

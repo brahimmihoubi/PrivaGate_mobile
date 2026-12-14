@@ -12,10 +12,14 @@ class RuntimeConfig extends ChangeNotifier {
   static const _kBaseUrlKey = 'himayagate_runtime_base_url';
   static const _kApiModeKey = 'himayagate_runtime_api_mode';
 
+  /// Language code (`EN`, `FR`, `AR`) for the PRIVAGATE top bar switcher.
+  static const _kLanguageKey = 'privagate_language_code';
+
   final SharedPreferences _prefs;
 
   String _baseUrl;
   ApiMode _apiMode;
+  String _languageCode;
   DataSourceType _detectedSource;
   String? _lastHealthMessage;
 
@@ -25,12 +29,20 @@ class RuntimeConfig extends ChangeNotifier {
                 _prefs.getString(_kApiModeKey) == null
             ? ApiConstants.apiMode
             : ApiMode.parse(_prefs.getString(_kApiModeKey)),
+        _languageCode = _prefs.getString(_kLanguageKey) ?? 'EN',
         _detectedSource = DataSourceType.mockFallback;
 
   String get baseUrl => _baseUrl;
   ApiMode get apiMode => _apiMode;
+  String get languageCode => _languageCode;
   DataSourceType get detectedSource => _detectedSource;
   String? get lastHealthMessage => _lastHealthMessage;
+
+  Future<void> updateLanguage(String code) async {
+    _languageCode = code;
+    await _prefs.setString(_kLanguageKey, code);
+    notifyListeners();
+  }
 
   Future<void> updateBaseUrl(String newUrl) async {
     final trimmed = newUrl.trim().replaceAll(RegExp(r'/+$'), '');

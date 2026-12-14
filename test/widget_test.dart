@@ -15,7 +15,7 @@ void main() {
   });
 
   testWidgets(
-      'HimayaGateApp boots to LoginPage, signs into BNA-DZ, and navigates all 4 MainShellPage tabs',
+      'PRIVAGATE boots to LoginPage, signs into BNA-DZ, and navigates all 4 tabs (Shield, Vault, Policy, Settings)',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1.0;
@@ -25,34 +25,40 @@ void main() {
     await tester.pumpWidget(const HimayaGateApp(skipSplash: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('HimayaGate'), findsOneWidget);
+    expect(find.text('PRIVAGATE'), findsOneWidget);
     expect(find.text('BNA-DZ'), findsOneWidget);
-    expect(find.text('CPA-DZ'), findsOneWidget);
-    expect(find.text('AGB-DZ'), findsOneWidget);
 
-    // Scroll to quick sandbox demo login chip for BNA-DZ -> navigates to MainShellPage
     await tester.ensureVisible(find.text('BNA-DZ'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('BNA-DZ'));
     await tester.pumpAndSettle();
 
-    // Tab 1: Overview (HomeDashboardPage)
-    expect(find.text('BNA — Sandbox Demo'), findsOneWidget);
-    expect(find.text('Quick Actions'), findsOneWidget);
+    // Tab 1: Shield (File view + 3 protection levels + Scan switcher)
+    expect(find.text('Protect Document'), findsOneWidget);
+    expect(find.text('Personal'), findsOneWidget);
+    expect(find.text('Financial'), findsOneWidget);
+    expect(find.text('Strict'), findsOneWidget);
 
-    // Tab 2: Shield (ShieldInputPage)
-    await tester.tap(find.text('Shield'));
+    // Switch to OpenCV Scan view inside Shield tab
+    await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    expect(find.text('Shield Text Before AI Use'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('OpenCV Document Alignment'), findsOneWidget);
 
-    // Tab 3: Eval Lab (EvaluationLabPage)
-    await tester.tap(find.text('Eval Lab'));
+    // Tab 2: Vault (Ephemeral Vault)
+    await tester.tap(find.text('Vault').last);
     await tester.pumpAndSettle();
-    expect(find.text('Detection & Utility Loss Lab'), findsOneWidget);
+    expect(find.text('Ephemeral Vault • الخزنة المؤقتة'), findsOneWidget);
+    expect(find.text('Extrait_CCP_Benali.pdf'), findsOneWidget);
 
-    // Tab 4: Governance (GovControlPage)
-    await tester.tap(find.text('Governance'));
+    // Tab 3: Policy (Policy & Audit)
+    await tester.tap(find.text('Policy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Policy & Audit'), findsOneWidget);
+    expect(find.text('Compliant • Law 18-07 & 25-11'), findsOneWidget);
+    expect(find.text('Digitally Certified'), findsOneWidget);
+
+    // Tab 4: Settings (Gateway Controls & Runtime Connectivity)
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Global Protection Gateway'), findsOneWidget);
     await tester.scrollUntilVisible(
