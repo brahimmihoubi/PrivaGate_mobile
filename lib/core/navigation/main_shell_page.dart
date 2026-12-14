@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:himayagate_mobile/core/config/runtime_config.dart';
 import 'package:himayagate_mobile/core/theme/app_theme.dart';
+import 'package:himayagate_mobile/core/widgets/curved_bottom_nav_bar.dart';
 import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_event.dart';
@@ -161,42 +162,28 @@ class _MainShellPageState extends State<MainShellPage> {
           const GovControlPage(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
-        backgroundColor: Colors.white,
-        indicatorColor: AppColors.protectionCobaltSoft,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(
-              Icons.dashboard_rounded,
-              color: AppColors.protectionCobalt,
-            ),
+      bottomNavigationBar: CurvedBottomNavBar(
+        currentIndex: _currentIndex,
+        onTap: (idx) => setState(() => _currentIndex = idx),
+        items: const [
+          CurvedNavItem(
+            icon: Icons.dashboard_outlined,
+            activeIcon: Icons.dashboard_rounded,
             label: 'Overview',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.shield_outlined),
-            selectedIcon: Icon(
-              Icons.shield_rounded,
-              color: AppColors.protectionCobalt,
-            ),
+          CurvedNavItem(
+            icon: Icons.shield_outlined,
+            activeIcon: Icons.shield_rounded,
             label: 'Shield',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.analytics_outlined),
-            selectedIcon: Icon(
-              Icons.analytics_rounded,
-              color: AppColors.protectionCobalt,
-            ),
+          CurvedNavItem(
+            icon: Icons.analytics_outlined,
+            activeIcon: Icons.analytics_rounded,
             label: 'Eval Lab',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.admin_panel_settings_outlined),
-            selectedIcon: Icon(
-              Icons.admin_panel_settings_rounded,
-              color: AppColors.protectionCobalt,
-            ),
+          CurvedNavItem(
+            icon: Icons.admin_panel_settings_outlined,
+            activeIcon: Icons.admin_panel_settings_rounded,
             label: 'Governance',
           ),
         ],
