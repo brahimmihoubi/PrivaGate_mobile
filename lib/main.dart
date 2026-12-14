@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/l10n/locale_controller.dart';
-import 'package:himayagate_mobile/core/navigation/main_shell_page.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_event.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_state.dart';
-import 'package:himayagate_mobile/features/auth/presentation/pages/login_page.dart';
-import 'package:himayagate_mobile/features/auth/presentation/pages/splash_page.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
-import 'package:himayagate_mobile/injection_container.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/navigation/main_shell_page.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:privagate_mobile/features/auth/presentation/bloc/auth_event.dart';
+import 'package:privagate_mobile/features/auth/presentation/bloc/auth_state.dart';
+import 'package:privagate_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:privagate_mobile/features/auth/presentation/pages/splash_page.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/injection_container.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
