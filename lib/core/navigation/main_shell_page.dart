@@ -14,7 +14,12 @@ import 'package:himayagate_mobile/features/protection/presentation/pages/shield_
 import 'package:himayagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 import 'package:himayagate_mobile/injection_container.dart';
 
-/// 4-Tab Material 3 Navigation Shell (Overview · Shield · Eval Lab · Governance).
+/// 4-Tab Application Shell with persistent [CurvedBottomNavBar] and per-tab
+/// nested [Navigator] stacks:
+/// 1. Overview   -> `HomeDashboardPage`
+/// 2. Shield     -> `ShieldInputPage -> ShieldResultPage -> DiffInspectorPage`
+/// 3. Eval Lab   -> `EvaluationLabPage -> AuditLogProofPage`
+/// 4. Governance -> `GovControlPage -> VaultSessionPage`
 class MainShellPage extends StatefulWidget {
   final AuthUser user;
   final int initialIndex;
@@ -32,6 +37,11 @@ class MainShellPage extends StatefulWidget {
 class _MainShellPageState extends State<MainShellPage> {
   late int _currentIndex;
 
+  final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
+    4,
+    (_) => GlobalKey<NavigatorState>(),
+  );
+
   static const _titles = [
     'HimayaGate',
     'Shield Workspace',
@@ -43,6 +53,15 @@ class _MainShellPageState extends State<MainShellPage> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+  }
+
+  void _onSelectTab(int index) {
+    if (index == _currentIndex) {
+      // Re-tapping the active tab pops back to that tab's root screen.
+      _navigatorKeys[index].currentState?.popUntil((route) => route.isFirst);
+      return;
+    }
+    setState(() => _currentIndex = index);
   }
 
   void _showHowItWorksSheet(BuildContext context) {
@@ -101,92 +120,112 @@ class _MainShellPageState extends State<MainShellPage> {
     );
   }
 
+  PreferredSizeWidget _buildRootAppBar(BuildContext context, int tabIndex) {
+    final runtimeConfig =
+        sl.isRegistered<RuntimeConfig>() ? sl<RuntimeConfig>() : null;
+
+    return AppBar(
+      title: Row(
+        children: [
+          const Icon(Icons.verified_user_rounded, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              _titles[tabIndex],
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        if (runtimeConfig != null)
+          ListenableBuilder(
+            listenable: runtimeConfig,
+            builder: (context, _) => Center(
+              child: SourceStatusBadge(source: runtimeConfig.detectedSource),
+            ),
+          )
+        else
+          const Center(
+            child: SourceStatusBadge(source: DataSourceType.mockFallback),
+          ),
+        IconButton(
+          tooltip: 'How HimayaGate Works',
+          icon: const Icon(Icons.help_outline_rounded, size: 21),
+          onPressed: () => _showHowItWorksSheet(context),
+        ),
+        IconButton(
+          tooltip: 'Sign out',
+          icon: const Icon(Icons.logout_rounded, size: 20),
+          onPressed: () {
+            context.read<AuthBloc>().add(const AuthLogoutRequested());
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTabNavigator({
+    required int tabIndex,
+    required Widget rootBody,
+  }) {
+    return Navigator(
+      key: _navigatorKeys[tabIndex],
+      onGenerateRoute: (settings) {
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (navContext) => Scaffold(
+            appBar: _buildRootAppBar(context, tabIndex),
+            body: rootBody,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final runtimeConfig = sl.isRegistered<RuntimeConfig>()
-        ? sl<RuntimeConfig>()
-        : null;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final currentNav = _navigatorKeys[_currentIndex].currentState;
+        if (currentNav != null && currentNav.canPop()) {
+          currentNav.pop();
+        }
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _currentIndex,
           children: [
-            const Icon(Icons.verified_user_rounded, size: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                _titles[_currentIndex],
-                overflow: TextOverflow.ellipsis,
+            _buildTabNavigator(
+              tabIndex: 0,
+              rootBody: HomeDashboardPage(
+                user: widget.user,
+                onNavigateTab: _onSelectTab,
               ),
+            ),
+            _buildTabNavigator(
+              tabIndex: 1,
+              rootBody: ShieldInputPage(
+                user: widget.user,
+                showAppBar: false,
+              ),
+            ),
+            _buildTabNavigator(
+              tabIndex: 2,
+              rootBody: const EvaluationLabPage(),
+            ),
+            _buildTabNavigator(
+              tabIndex: 3,
+              rootBody: const GovControlPage(),
             ),
           ],
         ),
-        actions: [
-          if (runtimeConfig != null)
-            ListenableBuilder(
-              listenable: runtimeConfig,
-              builder: (context, _) => Center(
-                child: SourceStatusBadge(source: runtimeConfig.detectedSource),
-              ),
-            )
-          else
-            const Center(
-              child: SourceStatusBadge(source: DataSourceType.mockFallback),
-            ),
-          IconButton(
-            tooltip: 'How HimayaGate Works',
-            icon: const Icon(Icons.help_outline_rounded, size: 21),
-            onPressed: () => _showHowItWorksSheet(context),
-          ),
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout_rounded, size: 20),
-            onPressed: () {
-              context.read<AuthBloc>().add(const AuthLogoutRequested());
-            },
-          ),
-        ],
-      ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: [
-          HomeDashboardPage(
-            user: widget.user,
-            onNavigateTab: (idx) => setState(() => _currentIndex = idx),
-          ),
-          ShieldInputPage(
-            user: widget.user,
-            showAppBar: false,
-          ),
-          const EvaluationLabPage(),
-          const GovControlPage(),
-        ],
-      ),
-      bottomNavigationBar: CurvedBottomNavBar(
-        currentIndex: _currentIndex,
-        onTap: (idx) => setState(() => _currentIndex = idx),
-        items: const [
-          CurvedNavItem(
-            icon: Icons.dashboard_outlined,
-            activeIcon: Icons.dashboard_rounded,
-            label: 'Overview',
-          ),
-          CurvedNavItem(
-            icon: Icons.shield_outlined,
-            activeIcon: Icons.shield_rounded,
-            label: 'Shield',
-          ),
-          CurvedNavItem(
-            icon: Icons.analytics_outlined,
-            activeIcon: Icons.analytics_rounded,
-            label: 'Eval Lab',
-          ),
-          CurvedNavItem(
-            icon: Icons.admin_panel_settings_outlined,
-            activeIcon: Icons.admin_panel_settings_rounded,
-            label: 'Governance',
-          ),
-        ],
+        bottomNavigationBar: CurvedBottomNavBar.himayaGate(
+          currentIndex: _currentIndex,
+          onTap: _onSelectTab,
+        ),
       ),
     );
   }

@@ -18,11 +18,13 @@ class CurvedNavItem {
 
 /// Shared, reusable Curved-Notch Floating-Circle Bottom Navigation Bar.
 ///
-/// Features:
-/// - Smoothly sliding concave circular notch (`CustomPainter`) under the active tab.
-/// - Floating circular emblem seated inside the notch with a uniform cutout gap.
-/// - Rising spring-pop icon transition (`ClipOval` + slide-up + scale) when switching tabs.
-/// - SafeArea bottom padding & subtle haptic feedback.
+/// Styled after the reference curved-notch animation:
+/// - Full-width crisp white bar with a smoothly sliding semicircular concave
+///   cradle and rounded shoulder fillets beneath the active tab.
+/// - Floating crisp white circular emblem seated inside the concave cutout
+///   with a high-contrast Sovereign Navy (`#0B1F3A`) cradle rim & active icon.
+/// - Clipped rise-from-bottom spring icon animation (`Curves.easeOutBack`) on
+///   tab transitions, SafeArea bottom inset handling, and subtle haptics.
 class CurvedBottomNavBar extends StatefulWidget {
   final List<CurvedNavItem> items;
   final int currentIndex;
@@ -32,6 +34,7 @@ class CurvedBottomNavBar extends StatefulWidget {
   final Color activeIconColor;
   final Color inactiveColor;
   final Color activeLabelColor;
+  final Color notchRimColor;
   final double barHeight;
   final Duration animationDuration;
 
@@ -41,13 +44,56 @@ class CurvedBottomNavBar extends StatefulWidget {
     required this.currentIndex,
     required this.onTap,
     this.barColor = Colors.white,
-    this.circleColor = AppColors.sovereignNavy,
-    this.activeIconColor = Colors.white,
+    this.circleColor = Colors.white,
+    this.activeIconColor = AppColors.sovereignNavy,
     this.inactiveColor = AppColors.slateMuted,
     this.activeLabelColor = AppColors.sovereignNavy,
+    this.notchRimColor = AppColors.sovereignNavy,
     this.barHeight = 68,
     this.animationDuration = const Duration(milliseconds: 380),
   }) : assert(items.length >= 2, 'CurvedBottomNavBar requires at least 2 items.');
+
+  /// Canonical 4-tab HimayaGate navigation items matching the app's main features:
+  /// 1. Overview (`HomeDashboardPage`)
+  /// 2. Shield (`ShieldInputPage -> ShieldResultPage -> DiffInspectorPage`)
+  /// 3. Eval Lab (`EvaluationLabPage -> AuditLogProofPage`)
+  /// 4. Governance (`GovControlPage -> VaultSessionPage`)
+  static const List<CurvedNavItem> himayaGateItems = [
+    CurvedNavItem(
+      icon: Icons.dashboard_outlined,
+      activeIcon: Icons.dashboard_rounded,
+      label: 'Overview',
+    ),
+    CurvedNavItem(
+      icon: Icons.shield_outlined,
+      activeIcon: Icons.shield_rounded,
+      label: 'Shield',
+    ),
+    CurvedNavItem(
+      icon: Icons.analytics_outlined,
+      activeIcon: Icons.analytics_rounded,
+      label: 'Eval Lab',
+    ),
+    CurvedNavItem(
+      icon: Icons.admin_panel_settings_outlined,
+      activeIcon: Icons.admin_panel_settings_rounded,
+      label: 'Governance',
+    ),
+  ];
+
+  /// Shared factory pre-configured with HimayaGate's 4 main features and styling.
+  factory CurvedBottomNavBar.himayaGate({
+    Key? key,
+    required int currentIndex,
+    required ValueChanged<int> onTap,
+  }) {
+    return CurvedBottomNavBar(
+      key: key,
+      items: himayaGateItems,
+      currentIndex: currentIndex,
+      onTap: onTap,
+    );
+  }
 
   @override
   State<CurvedBottomNavBar> createState() => _CurvedBottomNavBarState();
@@ -142,7 +188,7 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  // 1. Curved Notched Bar Surface
+                  // 1. Curved Notched Bar Surface with Sovereign Navy cradle backdrop
                   Positioned(
                     left: 0,
                     right: 0,
@@ -154,11 +200,12 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
                         notchRadius: (circleDiameter / 2) + 7,
                         barColor: widget.barColor,
                         borderColor: AppColors.slateBorder,
+                        notchRimColor: widget.notchRimColor,
                       ),
                     ),
                   ),
 
-                  // 2. Floating Circular Emblem inside the Concave Notch
+                  // 2. Floating Crisp White Circular Emblem inside the Concave Notch
                   Positioned(
                     left: notchCenterX - (circleDiameter / 2),
                     top: 0,
@@ -169,18 +216,21 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
                         decoration: BoxDecoration(
                           color: widget.circleColor,
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: widget.notchRimColor.withValues(alpha: 0.14),
+                            width: 1.2,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: widget.circleColor.withValues(alpha: 0.28),
+                              color: widget.notchRimColor.withValues(alpha: 0.22),
                               blurRadius: 12,
-                              offset: const Offset(0, 5),
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
                         child: ClipOval(
                           child: Center(
                             child: Transform.translate(
-                              // Iconic rise-from-bottom animation (frames 0:05 -> 0:06)
                               offset: Offset(0, (1.0 - riseT) * 26),
                               child: Opacity(
                                 opacity: riseT.clamp(0.0, 1.0),
@@ -211,17 +261,14 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
                         return Expanded(
                           child: InkWell(
                             onTap: () {
-                              if (!isSelected) {
-                                HapticFeedback.selectionClick();
-                                widget.onTap(index);
-                              }
+                              HapticFeedback.selectionClick();
+                              widget.onTap(index);
                             },
                             splashColor: Colors.transparent,
                             highlightColor: Colors.transparent,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                // Inactive icon fades & drops out smoothly when active
                                 AnimatedOpacity(
                                   duration: const Duration(milliseconds: 180),
                                   opacity: isSelected ? 0.0 : 1.0,
@@ -271,19 +318,21 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
   }
 }
 
-/// Paints the full-width bottom bar with a smooth semicircular concave cradle
-/// and rounded shoulder fillets centered at [notchCenterX].
+/// Paints the full-width bottom bar with a smooth semicircular concave cradle,
+/// subtle Sovereign Navy cutout ring contrast, and rounded shoulder fillets.
 class _CurvedNotchBarPainter extends CustomPainter {
   final double notchCenterX;
   final double notchRadius;
   final Color barColor;
   final Color borderColor;
+  final Color notchRimColor;
 
   _CurvedNotchBarPainter({
     required this.notchCenterX,
     required this.notchRadius,
     required this.barColor,
     required this.borderColor,
+    required this.notchRimColor,
   });
 
   @override
@@ -293,9 +342,19 @@ class _CurvedNotchBarPainter extends CustomPainter {
     // Subtle elevation shadow above the bar
     canvas.drawShadow(
       path,
-      AppColors.sovereignNavy.withValues(alpha: 0.14),
+      notchRimColor.withValues(alpha: 0.16),
       10,
       false,
+    );
+
+    // Subtle dark cradle ring behind the concave cutout to match reference contrast
+    final cradlePaint = Paint()
+      ..color = notchRimColor.withValues(alpha: 0.92)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(
+      Offset(notchCenterX, 6),
+      notchRadius,
+      cradlePaint,
     );
 
     final fillPaint = Paint()
@@ -303,7 +362,7 @@ class _CurvedNotchBarPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawPath(path, fillPaint);
 
-    // Crisp hairline top edge along the bar + notch contour
+    // Crisp hairline contour along the bar + notch
     final borderPaint = Paint()
       ..color = borderColor
       ..style = PaintingStyle.stroke
@@ -319,34 +378,29 @@ class _CurvedNotchBarPainter extends CustomPainter {
       math.max(r + shoulderRadius + 4, size.width - r - shoulderRadius - 4),
     );
 
-    // Geometry: smooth tangent join between top edge (y=0),
-    // convex shoulder fillet (radius = shoulderRadius), and concave notch arc (radius = r).
-    final double notchDepth = r * 0.88;
+    final double notchDepth = r * 0.92;
     final double leftEdge = cx - r - shoulderRadius;
     final double rightEdge = cx + r + shoulderRadius;
 
-    final path = Path()
+    return Path()
       ..moveTo(0, 0)
       ..lineTo(math.max(0, leftEdge), 0)
-      // Left rounded shoulder into the concave cradle
       ..cubicTo(
         cx - r - (shoulderRadius * 0.25),
         0,
         cx - r,
         notchDepth * 0.22,
         cx - r * 0.92,
-        notchDepth * 0.52,
+        notchDepth * 0.54,
       )
-      // Semicircular concave cradle beneath the floating circle
       ..cubicTo(
         cx - r * 0.78,
-        notchDepth * 1.05,
+        notchDepth * 1.08,
         cx + r * 0.78,
-        notchDepth * 1.05,
+        notchDepth * 1.08,
         cx + r * 0.92,
-        notchDepth * 0.52,
+        notchDepth * 0.54,
       )
-      // Right rounded shoulder back to the top edge
       ..cubicTo(
         cx + r,
         notchDepth * 0.22,
@@ -359,8 +413,6 @@ class _CurvedNotchBarPainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-
-    return path;
   }
 
   @override
@@ -368,6 +420,7 @@ class _CurvedNotchBarPainter extends CustomPainter {
     return oldDelegate.notchCenterX != notchCenterX ||
         oldDelegate.notchRadius != notchRadius ||
         oldDelegate.barColor != barColor ||
-        oldDelegate.borderColor != borderColor;
+        oldDelegate.borderColor != borderColor ||
+        oldDelegate.notchRimColor != notchRimColor;
   }
 }
