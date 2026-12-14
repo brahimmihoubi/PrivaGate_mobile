@@ -6,6 +6,7 @@
     "version": "PRIVAGATE v1.0 • تطبيق محمول بدون تخزين PII"
   },
   "nav": {
+    "home": "الرئيسية",
     "shield": "الحماية",
     "vault": "الخزنة",
     "policy": "التدقيق",
@@ -15,6 +16,7 @@
     "workspace": "مساحة العمل",
     "complianceHelp": "الامتثال والمساعدة",
     "language": "اللغة / LANGUAGE",
+    "homeTitle": "الرئيسية",
     "shieldTitle": "مساحة الحماية",
     "shieldSubtitle": "نص • ملف • مسح OpenCV",
     "vaultTitle": "الخزنة المؤقتة",
@@ -150,5 +152,21 @@
     "zeroPiiBody": "الجلسة متوافقة مع القانون الجزائري 18-07 و 25-11.",
     "vaultTtlTitle": "مدة بقاء الخزنة المؤقتة",
     "vaultTtlBody": "تُحذف الروابط المستعارة المؤقتة من الذاكرة تلقائياً بعد 15 دقيقة."
+  },
+  "home": {
+    "welcomeBack": "مرحباً بعودتك",
+    "statusActive": "الحماية مفعّلة",
+    "statusPaused": "البوابة متوقفة",
+    "primaryCta": "حماية وثيقة",
+    "quickActions": "إجراءات سريعة",
+    "overview": "نظرة عامة",
+    "recentActivity": "النشاط الأخير",
+    "viewAll": "عرض الكل",
+    "kpiShielded": "البيانات المحمية",
+    "kpiVaults": "الخزنات النشطة",
+    "kpiUtility": "فائدة البيانات",
+    "kpiLeakage": "تسرب PII",
+    "piiMaskedUnit": "بيانات",
+    "emptyActivity": "لا توجد عمليات حماية حديثة بعد."
   }
 }

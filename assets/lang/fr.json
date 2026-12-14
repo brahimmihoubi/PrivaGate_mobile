@@ -6,6 +6,7 @@
     "version": "PRIVAGATE v1.0 • Client Mobile Zéro-PII"
   },
   "nav": {
+    "home": "Accueil",
     "shield": "Protection",
     "vault": "Coffre",
     "policy": "Audit",
@@ -15,6 +16,7 @@
     "workspace": "ESPACE DE TRAVAIL",
     "complianceHelp": "CONFORMITÉ & AIDE",
     "language": "LANGUE / اللغة",
+    "homeTitle": "Accueil",
     "shieldTitle": "Espace de protection",
     "shieldSubtitle": "Texte • Fichier • Scan OpenCV",
     "vaultTitle": "Coffre éphémère",
@@ -150,5 +152,21 @@
     "zeroPiiBody": "La session est conforme aux lois algériennes 18-07 et 25-11.",
     "vaultTtlTitle": "TTL du coffre éphémère",
     "vaultTtlBody": "Les correspondances pseudonymisées en mémoire s'auto-purgent après 15 minutes."
+  },
+  "home": {
+    "welcomeBack": "Bon retour",
+    "statusActive": "Protection active",
+    "statusPaused": "Passerelle en pause",
+    "primaryCta": "Protéger un document",
+    "quickActions": "ACTIONS RAPIDES",
+    "overview": "APERÇU",
+    "recentActivity": "ACTIVITÉ RÉCENTE",
+    "viewAll": "Voir tout",
+    "kpiShielded": "Entités protégées",
+    "kpiVaults": "Coffres actifs",
+    "kpiUtility": "Utilité des données",
+    "kpiLeakage": "Fuite PII",
+    "piiMaskedUnit": "PII",
+    "emptyActivity": "Aucun événement de protection récent."
   }
 }

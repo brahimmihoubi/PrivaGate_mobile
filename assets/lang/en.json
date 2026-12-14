@@ -6,6 +6,7 @@
     "version": "PRIVAGATE v1.0 • Zero-PII Mobile Client"
   },
   "nav": {
+    "home": "Home",
     "shield": "Shield",
     "vault": "Vault",
     "policy": "Policy",
@@ -15,6 +16,7 @@
     "workspace": "WORKSPACE",
     "complianceHelp": "COMPLIANCE & HELP",
     "language": "LANGUAGE / اللغة",
+    "homeTitle": "Home Overview",
     "shieldTitle": "Shield Workspace",
     "shieldSubtitle": "Text • File • OpenCV Scan",
     "vaultTitle": "Ephemeral Vault",
@@ -150,5 +152,21 @@
     "zeroPiiBody": "Session is compliant with Algerian Law 18-07 & Law 25-11.",
     "vaultTtlTitle": "Ephemeral Vault TTL",
     "vaultTtlBody": "Temporary pseudonym mappings auto-purge from memory after 15 minutes."
+  },
+  "home": {
+    "welcomeBack": "Welcome back",
+    "statusActive": "Protection Active",
+    "statusPaused": "Gateway Paused",
+    "primaryCta": "Protect a Document",
+    "quickActions": "QUICK ACTIONS",
+    "overview": "OVERVIEW",
+    "recentActivity": "RECENT ACTIVITY",
+    "viewAll": "View All",
+    "kpiShielded": "Entities Shielded",
+    "kpiVaults": "Active Vaults",
+    "kpiUtility": "Data Utility",
+    "kpiLeakage": "PII Leakage",
+    "piiMaskedUnit": "PII",
+    "emptyActivity": "No recent protection events yet."
   }
 }
