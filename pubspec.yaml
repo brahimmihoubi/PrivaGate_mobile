@@ -1,0 +1,29 @@
+name: himayagate_mobile
+description: "HimayaGate — Sovereign Algerian Banking Data Protection & Pseudonymization Mobile Client."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_bloc: ^9.1.0
+  equatable: ^2.0.7
+  dio: ^5.8.0
+  get_it: ^8.0.3
+  dartz: ^0.10.1
+  file_picker: ^9.0.0
+  shared_preferences: ^2.5.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  bloc_test: ^10.0.0
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:himayagate_mobile/core/navigation/main_shell_page.dart';
+import 'package:himayagate_mobile/core/theme/app_theme.dart';
+import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_event.dart';
+import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_state.dart';
+import 'package:himayagate_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:himayagate_mobile/features/auth/presentation/pages/splash_page.dart';
+import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
+import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
+import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:himayagate_mobile/injection_container.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initDependencies();
+  runApp(const HimayaGateApp());
+}
+
+class HimayaGateApp extends StatefulWidget {
+  final bool skipSplash;
+
+  const HimayaGateApp({super.key, this.skipSplash = false});
+
+  @override
+  State<HimayaGateApp> createState() => _HimayaGateAppState();
+}
+
+class _HimayaGateAppState extends State<HimayaGateApp> {
+  late bool _splashDone;
+
+  @override
+  void initState() {
+    super.initState();
+    _splashDone = widget.skipSplash;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>(
+          create: (_) => sl<AuthBloc>()..add(const AuthCheckRequested()),
+        ),
+        BlocProvider<ProtectionBloc>(
+          create: (_) => sl<ProtectionBloc>(),
+        ),
+        BlocProvider<EvaluationBloc>(
+          create: (_) => sl<EvaluationBloc>(),
+        ),
+        BlocProvider<GovernanceBloc>(
+          create: (_) => sl<GovernanceBloc>(),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'HimayaGate',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        home: !_splashDone
+            ? SplashPage(
+                onFinished: () {
+                  if (mounted) setState(() => _splashDone = true);
+                },
+              )
+            : BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, state) {
+                  if (state is AuthInitial) {
+                    return const Scaffold(
+                      backgroundColor: AppColors.sovereignNavy,
+                      body: Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      ),
+                    );
+                  }
+                  if (state is AuthAuthenticated) {
+                    return MainShellPage(user: state.user);
+                  }
+                  return const LoginPage();
+                },
+              ),
+      ),
+    );
+  }
+}

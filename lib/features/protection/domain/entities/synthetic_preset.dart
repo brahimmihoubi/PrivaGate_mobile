@@ -1,0 +1,63 @@
+import 'package:equatable/equatable.dart';
+import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+
+/// 4 one-click 100% synthetic Algerian banking presets (SRS FR-1).
+class SyntheticPreset extends Equatable {
+  final String id;
+  final String title;
+  final String subtitle;
+  final String docCategory;
+  final ProtectionMode recommendedMode;
+  final String text;
+
+  const SyntheticPreset({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.docCategory,
+    required this.recommendedMode,
+    required this.text,
+  });
+
+  static const List<SyntheticPreset> presets = [
+    SyntheticPreset(
+      id: 'plainte_ar',
+      title: 'Plainte AR',
+      subtitle: 'Arabic transfer dispute (Canonical Demo)',
+      docCategory: 'text',
+      recommendedMode: ProtectionMode.balanced,
+      text:
+          'شكوى من السيد كريم بن علي (RIB: 007 99999 0012345678 97، الهاتف: 0551 23 45 67) حول رفض تحويل بقيمة 450,000 دج من حساب كريم بن علي (00799999001234567897) بتاريخ 12/12/2026.',
+    ),
+    SyntheticPreset(
+      id: 'releve_fr',
+      title: 'Relevé FR',
+      subtitle: 'French statement with RIB, NIF & Email',
+      docCategory: 'releve',
+      recommendedMode: ProtectionMode.balanced,
+      text:
+          'Relevé de compte — Titulaire: Mme Nadia Meziane, né(e) le 14/05/1988. RIB: 001 00605 0300001234 55, NIF: 099816012345678, Email: nadia.meziane@demo-dz.com, Tél: +213 661 88 99 10. Virement BNA reçu le 10/12/2026 pour 185,500 DZD.',
+    ),
+    SyntheticPreset(
+      id: 'litige_mixte',
+      title: 'Litige Mixte FR/AR',
+      subtitle: 'Bilingual CCP, CIB Card & repeated RIB',
+      docCategory: 'cheque',
+      recommendedMode: ProtectionMode.balanced,
+      text:
+          'Dossier litige chèque — Client: M. Walid Mansouri (CCP: 00123456/78, Carte CIB: 4532 1488 0343 6467). السيد وليد منصوري يطلب مراجعة اقتطاع 92,000 دج على حساب 007 99999 0012345678 97 (نفس الحساب 00799999001234567897) بتاريخ 11/12/2026.',
+    ),
+    SyntheticPreset(
+      id: 'overmask_stress',
+      title: 'Over-Mask Stress Test',
+      subtitle: 'Compare Balanced vs. Strict utility loss',
+      docCategory: 'versement',
+      recommendedMode: ProtectionMode.strict,
+      text:
+          'Bon de versement urgent — Client: SARL Atlas Import (NIF: 001916098765432), gérant M. Samir Haddad, NIN: 109850123456789012, Tél: 0770 11 22 33. Montant: 1,250,000 DZD déposé le 13/12/2026 à l\'agence CPA Constantine.',
+    ),
+  ];
+
+  @override
+  List<Object?> get props => [id, title, subtitle, docCategory, recommendedMode, text];
+}
