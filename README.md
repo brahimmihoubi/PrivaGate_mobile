@@ -64,7 +64,7 @@ PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, a
 Sits outside the bottom navigation bar (`SplashPage -> LoginPage`).
 - **Domain:** `AuthUser`, `AuthRepository`, `LoginUseCase`, `LoginDemoUseCase`, `GetCurrentUserUseCase`, `LogoutUseCase`.
 - **Data:** `AuthUserModel`, `AuthRemoteDataSource` (`/auth/login`, `/auth/me`), `AuthMockDataSource` (synthetic `BNA-DZ`, `CPA-DZ`, `AGB-DZ` profiles), `AuthRepositoryImpl` (Hybrid live-first + mock fallback).
-- **Presentation:** `AuthBloc` (`AuthEvent`, `AuthState`), `SplashPage` (`750 ms` startup with non-blocking background `/health` probe), `LoginPage` (Sanctum email/password form + 1-tap Sandbox Bank Demo chips).
+- **Presentation:** `AuthBloc` (`AuthEvent`, `AuthState`), `SplashPage` (`750 ms` startup with non-blocking background `/health` probe), `LoginPage` (high-contrast Cool Pearl canvas with elevated dark `PrivagateLogoBadge`, minimal copy, `AppTypography` + `PrivagateBodyKit` form card, and single-row horizontal sandbox bank demo buttons).
 
 #### 2. Protection & Ephemeral Vault (`lib/features/protection/`)
 Powers **Tab 1 (`Shield`)** and **Tab 2 (`Vault`)**.
