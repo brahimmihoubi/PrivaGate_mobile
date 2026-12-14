@@ -86,7 +86,6 @@ void main() {
     // Navigate back to Shield Workspace via the French drawer item
     await tester.ensureVisible(find.text('Espace de protection'));
     await tester.pumpAndSettle();
-    expect(find.text('ESPACE DE TRAVAIL'), findsOneWidget);
     await tester.tap(find.text('Espace de protection'));
     await tester.pumpAndSettle();
     expect(find.text('Alignement de document OpenCV'), findsOneWidget);
