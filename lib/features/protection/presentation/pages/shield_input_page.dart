@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
 import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/synthetic_preset.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
@@ -156,7 +157,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
               : null,
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.screenPadding,
               children: [
                 // Top 3-Segment Input Switcher: Text | File | Scan (Screen 1)
                 Container(
@@ -199,9 +200,8 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
 
                 // PROTECTION LEVEL (Personal | Financial | Strict)
                 if (_activeTab != _ShieldInputTab.scan) ...[
-                  Text(
-                    context.tr('shield.protectionLevel'),
-                    style: AppTypography.sectionOverline,
+                  PrivagateSectionHeader(
+                    title: context.tr('shield.protectionLevel'),
                   ),
                   const SizedBox(height: 8),
                   ModeSegmentedToggle(
@@ -212,40 +212,18 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                           .add(ProtectionModeChanged(mode));
                     },
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: AppSpacing.sectionGap),
 
                   // Primary Obsidian CTA (Thumb Zone)
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.sovereignNavy,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(52),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: isLoading ? null : _runProtection,
-                    icon: isLoading
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(
-                            Icons.shield_outlined,
-                            size: 20,
-                            color: AppColors.protectionCobalt,
-                          ),
-                    label: Text(
-                      isLoading
-                          ? context.tr('shield.scanning')
-                          : (_activeTab == _ShieldInputTab.text
-                              ? context.tr('shield.protectText')
-                              : context.tr('shield.protectDocument')),
-                    ),
+                  PrivagatePrimaryCta(
+                    label: isLoading
+                        ? context.tr('shield.scanning')
+                        : (_activeTab == _ShieldInputTab.text
+                            ? context.tr('shield.protectText')
+                            : context.tr('shield.protectDocument')),
+                    icon: Icons.shield_outlined,
+                    isLoading: isLoading,
+                    onPressed: _runProtection,
                   ),
                 ],
               ],
@@ -332,135 +310,121 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Upload Dropzone matching Screen 1
-            InkWell(
+            PrivagateSurfaceCard(
               onTap: isLoading ? null : _pickFile,
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppColors.slateBorder,
-                    width: 1.5,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.protectionCobaltSoft,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color:
+                            AppColors.protectionCobalt.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.upload_file_rounded,
+                      size: 30,
+                      color: AppColors.protectionCobalt,
+                    ),
                   ),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.protectionCobaltSoft,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppColors.protectionCobalt
-                              .withValues(alpha: 0.25),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.upload_file_rounded,
-                        size: 30,
-                        color: AppColors.protectionCobalt,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      context.tr('shield.selectDocument'),
-                      textAlign: TextAlign.center,
-                      style: AppTypography.cardTitle.copyWith(fontSize: 15),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      context.tr('shield.maxSizeLocal'),
-                      style: AppTypography.caption,
-                    ),
-                  ],
-                ),
+                  const SizedBox(height: 14),
+                  Text(
+                    context.tr('shield.selectDocument'),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.cardTitle.copyWith(fontSize: 15),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    context.tr('shield.maxSizeLocal'),
+                    style: AppTypography.caption,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.cardGap),
 
             // Selected File Preview Card (Screen 1)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: AppColors.protectionCobaltSoft,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.picture_as_pdf_outlined,
-                            color: AppColors.protectionCobalt,
-                            size: 20,
-                          ),
+            PrivagateSurfaceCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: AppColors.protectionCobaltSoft,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _selectedFileName,
-                                style: AppTypography.cardTitle,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _formatBytes(_selectedFileSizeBytes),
-                                style: AppTypography.tabularMeta,
-                              ),
-                            ],
+                        child: const Icon(
+                          Icons.picture_as_pdf_outlined,
+                          color: AppColors.protectionCobalt,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _selectedFileName,
+                              style: AppTypography.cardTitle,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _formatBytes(_selectedFileSizeBytes),
+                              style: AppTypography.tabularMeta,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.protectionCobaltSoft,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color:
+                            AppColors.protectionCobalt.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.circle,
+                          size: 7,
+                          color: AppColors.protectionCobalt,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            context.tr('shield.readyToScan'),
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.sovereignNavy,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.protectionCobaltSoft,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.protectionCobalt
-                              .withValues(alpha: 0.25),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.circle,
-                            size: 7,
-                            color: AppColors.protectionCobalt,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              context.tr('shield.readyToScan'),
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.sovereignNavy,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

@@ -6,14 +6,16 @@ import 'package:privagate_mobile/core/theme/app_theme.dart';
 ///
 /// Ergonomic mobile proportions aligned with the app's 16dp content grid and
 /// 68dp CurvedBottomNavBar:
-/// - `toolbarHeight: 72` — balanced visual weight without crowding viewport content
-/// - `16dp` start/end insets — pixel-aligned with page cards & inputs
-/// - `44×44dp` touch surfaces (`12px` radius) — matches Material/HIG & AppTheme
+/// - Root tabs: navigation menu button (start) + notification button (end)
+/// - Sub-pages (`showBackButton: true`): back button (start) + concise title + optional trailing widget
 /// - Original palette only: `sovereignNavy`, `sovereignNavyLight`, `safeEmerald`
 class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onMenuPressed;
   final VoidCallback? onNotificationPressed;
   final bool hasUnreadNotifications;
+  final bool showBackButton;
+  final String? title;
+  final Widget? trailing;
   final double toolbarHeight;
 
   const PrivagateAppBar({
@@ -21,6 +23,9 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onMenuPressed,
     this.onNotificationPressed,
     this.hasUnreadNotifications = true,
+    this.showBackButton = false,
+    this.title,
+    this.trailing,
     this.toolbarHeight = 72,
   });
 
@@ -59,11 +64,27 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Leading: Navigation Menu Button (16dp start-aligned with page grid)
-              if (onMenuPressed != null)
+              // Leading: Back button (sub-pages) or Navigation Menu button (root tabs)
+              if (showBackButton)
+                Tooltip(
+                  message: MaterialLocalizations.of(context).backButtonTooltip,
+                  child: _AppBarIconSurface(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      Navigator.of(context).maybePop();
+                    },
+                    child: const Center(
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white,
+                        size: 19,
+                      ),
+                    ),
+                  ),
+                )
+              else if (onMenuPressed != null)
                 Tooltip(
                   message: 'Open navigation menu',
                   child: _AppBarIconSurface(
@@ -77,45 +98,68 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
               else
                 const SizedBox(width: 44, height: 44),
 
-              // Trailing: Notification Button (16dp end-aligned with page grid)
-              Tooltip(
-                message: 'Notifications',
-                child: _AppBarIconSurface(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onNotificationPressed?.call();
-                  },
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Center(
-                        child: Icon(
-                          Icons.notifications_none_rounded,
-                          color: Colors.white,
-                          size: 22,
+              // Center: Optional concise sub-page title (omitted on minimalist root tabs)
+              if (title != null) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title!,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ] else
+                const Spacer(),
+
+              // Trailing: Custom sub-page widget or Notification button
+              if (trailing != null) ...[
+                const SizedBox(width: 8),
+                trailing!,
+              ] else if (!showBackButton)
+                Tooltip(
+                  message: 'Notifications',
+                  child: _AppBarIconSurface(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onNotificationPressed?.call();
+                    },
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        const Center(
+                          child: Icon(
+                            Icons.notifications_none_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
                         ),
-                      ),
-                      if (hasUnreadNotifications)
-                        Positioned(
-                          top: 9,
-                          right: 10,
-                          child: Container(
-                            width: 8.5,
-                            height: 8.5,
-                            decoration: BoxDecoration(
-                              color: AppColors.safeEmerald,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.sovereignNavy,
-                                width: 1.5,
+                        if (hasUnreadNotifications)
+                          Positioned(
+                            top: 9,
+                            right: 10,
+                            child: Container(
+                              width: 8.5,
+                              height: 8.5,
+                              decoration: BoxDecoration(
+                                color: AppColors.safeEmerald,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.sovereignNavy,
+                                  width: 1.5,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

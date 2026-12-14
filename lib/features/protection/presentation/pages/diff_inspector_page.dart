@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/privagate_app_bar.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/detected_span.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:privagate_mobile/features/protection/presentation/widgets/entity_badge_chip.dart';
@@ -31,14 +32,10 @@ class _DiffInspectorPageState extends State<DiffInspectorPage> {
     final result = widget.result;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mask / See Diff Inspector'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Center(child: SourceStatusBadge(source: result.source)),
-          ),
-        ],
+      appBar: PrivagateAppBar(
+        showBackButton: true,
+        title: 'Mask / See Diff Inspector',
+        trailing: SourceStatusBadge(source: result.source),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

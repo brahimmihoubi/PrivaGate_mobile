@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
 import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
 import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
 import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
@@ -51,7 +52,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
             context.read<EvaluationBloc>().add(const AuditLogsLoadRequested());
           },
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.screenPadding,
             children: [
               // Header Row ("Policy & Audit" + "Cert #PG-9F4A")
               Row(
@@ -70,59 +71,30 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.cardGap),
 
               // Compliance Banner
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 11,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.safeEmeraldSoft,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.safeEmerald.withValues(alpha: 0.45),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.check_rounded,
-                      color: AppColors.safeEmerald,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        context.tr('policy.compliantBanner'),
-                        style: const TextStyle(
-                          color: AppColors.safeEmerald,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+              PrivagateTrustBanner(
+                tone: PrivagateBannerTone.verified,
+                icon: Icons.check_rounded,
+                title: context.tr('policy.compliantBanner'),
+                centered: true,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.cardGap),
 
               // 2-Column KPI Cards
               Row(
                 children: [
                   Expanded(
-                    child: _PolicyKpiCard(
+                    child: PrivagateKpiTile(
                       value: '12',
                       label: context.tr('policy.entitiesMasked'),
                       valueColor: AppColors.sovereignNavy,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.cardGap),
                   Expanded(
-                    child: _PolicyKpiCard(
+                    child: PrivagateKpiTile(
                       value: '$utilityPct%',
                       label: context.tr('policy.utilityScore'),
                       valueColor: AppColors.protectionCobalt,
@@ -130,68 +102,61 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.cardGap),
 
               // Entity Breakdown Card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              context.tr('policy.entityBreakdown'),
-                              style: const TextStyle(
-                                color: AppColors.sovereignNavy,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
+              PrivagateSurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.tr('policy.entityBreakdown'),
+                            style: AppTypography.cardTitle,
                           ),
-                          Text(
-                            'P $precisionPct% • R $recallPct%',
-                            style: const TextStyle(
-                              color: AppColors.protectionCobalt,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        ),
+                        Text(
+                          'P $precisionPct% • R $recallPct%',
+                          style: const TextStyle(
+                            color: AppColors.protectionCobalt,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _BreakdownRow(
-                        label: context.tr('policy.namesNer'),
-                        value: '4 ${context.tr('policy.maskedUnit')}',
-                      ),
-                      _BreakdownRow(
-                        label: context.tr('policy.ribCcpRegex'),
-                        value: '3 ${context.tr('policy.maskedUnit')}',
-                      ),
-                      _BreakdownRow(
-                        label: context.tr('policy.phoneNumbers'),
-                        value: '2 ${context.tr('policy.maskedUnit')}',
-                      ),
-                      _BreakdownRow(
-                        label: context.tr('policy.nationalId'),
-                        value: '2 ${context.tr('policy.maskedUnit')}',
-                      ),
-                      _BreakdownRow(
-                        label: context.tr('policy.addresses'),
-                        value: '1 ${context.tr('policy.maskedUnit')}',
-                        isLast: true,
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    _BreakdownRow(
+                      label: context.tr('policy.namesNer'),
+                      value: '4 ${context.tr('policy.maskedUnit')}',
+                    ),
+                    _BreakdownRow(
+                      label: context.tr('policy.ribCcpRegex'),
+                      value: '3 ${context.tr('policy.maskedUnit')}',
+                    ),
+                    _BreakdownRow(
+                      label: context.tr('policy.phoneNumbers'),
+                      value: '2 ${context.tr('policy.maskedUnit')}',
+                    ),
+                    _BreakdownRow(
+                      label: context.tr('policy.nationalId'),
+                      value: '2 ${context.tr('policy.maskedUnit')}',
+                    ),
+                    _BreakdownRow(
+                      label: context.tr('policy.addresses'),
+                      value: '1 ${context.tr('policy.maskedUnit')}',
+                      isLast: true,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.cardGap),
 
               // Leakage Check Card
-              InkWell(
+              PrivagateSurfaceCard(
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -202,138 +167,92 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                     ),
                   );
                 },
-                borderRadius: BorderRadius.circular(14),
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: AppColors.safeEmeraldSoft,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.verified_user_outlined,
-                            color: AppColors.safeEmerald,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.tr('policy.leakageCheck'),
-                                style: AppTypography.cardTitle,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                context.tr('policy.zeroLeaks'),
-                                style: const TextStyle(
-                                  color: AppColors.safeEmerald,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                          color: AppColors.slateMuted,
-                        ),
-                      ],
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: AppColors.safeEmeraldSoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.verified_user_outlined,
+                        color: AppColors.safeEmerald,
+                        size: 20,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.tr('policy.leakageCheck'),
+                            style: AppTypography.cardTitle,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            context.tr('policy.zeroLeaks'),
+                            style: const TextStyle(
+                              color: AppColors.safeEmerald,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.slateMuted,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.cardGap),
 
               // Digitally Certified Card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.protectionCobaltSoft,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.workspace_premium_outlined,
-                          color: AppColors.protectionCobalt,
-                          size: 24,
-                        ),
+              PrivagateSurfaceCard(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.protectionCobaltSoft,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.tr('policy.digitallyCertified'),
-                              style: AppTypography.cardTitle,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              context.tr('policy.certSubtitle'),
-                              style: AppTypography.monoCode.copyWith(
-                                fontSize: 11.5,
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: const Icon(
+                        Icons.workspace_premium_outlined,
+                        color: AppColors.protectionCobalt,
+                        size: 24,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.tr('policy.digitallyCertified'),
+                            style: AppTypography.cardTitle,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            context.tr('policy.certSubtitle'),
+                            style: AppTypography.monoCode.copyWith(
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _PolicyKpiCard extends StatelessWidget {
-  final String value;
-  final String label;
-  final Color valueColor;
-
-  const _PolicyKpiCard({
-    required this.value,
-    required this.label,
-    this.valueColor = AppColors.sovereignNavy,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: AppTypography.heroKpi.copyWith(color: valueColor),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

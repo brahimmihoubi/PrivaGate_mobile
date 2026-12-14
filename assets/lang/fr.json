@@ -143,5 +143,12 @@
     "step2Body": "Choisissez Personnel, Financier ou Strict tout en préservant l'utilité opérationnelle pour l'analyse IA.",
     "step3Title": "3. Coffre éphémère & Certificat numérique",
     "step3Body": "Les correspondances en RAM s'auto-purgent en 15 min avec vérification SHA-256 et zéro PII brute dans les journaux."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "zeroPiiTitle": "Protection Zéro-PII active",
+    "zeroPiiBody": "La session est conforme aux lois algériennes 18-07 et 25-11.",
+    "vaultTtlTitle": "TTL du coffre éphémère",
+    "vaultTtlBody": "Les correspondances pseudonymisées en mémoire s'auto-purgent après 15 minutes."
   }
 }

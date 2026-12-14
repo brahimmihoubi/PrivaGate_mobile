@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/privagate_app_bar.dart';
 import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
@@ -46,7 +47,10 @@ class ShieldResultPage extends StatelessWidget {
         final result = state.result;
         if (result == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Shield Result')),
+            appBar: PrivagateAppBar(
+              showBackButton: true,
+              title: context.tr('result.title'),
+            ),
             body: const Center(child: Text('No protection result available.')),
           );
         }
@@ -62,16 +66,10 @@ class ShieldResultPage extends StatelessWidget {
         };
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(context.tr('result.title')),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Center(
-                  child: SourceStatusBadge(source: result.source),
-                ),
-              ),
-            ],
+          appBar: PrivagateAppBar(
+            showBackButton: true,
+            title: context.tr('result.title'),
+            trailing: SourceStatusBadge(source: result.source),
           ),
           body: SafeArea(
             child: SingleChildScrollView(

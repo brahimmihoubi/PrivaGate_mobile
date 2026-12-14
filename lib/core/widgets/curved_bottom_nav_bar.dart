@@ -263,49 +263,64 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
                         final isSelected = index == widget.currentIndex;
 
                         return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              widget.onTap(index);
-                            },
-                            splashColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                AnimatedOpacity(
-                                  duration: const Duration(milliseconds: 180),
-                                  opacity: isSelected ? 0.0 : 1.0,
-                                  child: AnimatedScale(
+                          child: Semantics(
+                            selected: isSelected,
+                            button: true,
+                            label: item.label,
+                            child: InkWell(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                widget.onTap(index);
+                              },
+                              splashColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  AnimatedOpacity(
                                     duration: const Duration(milliseconds: 180),
-                                    scale: isSelected ? 0.6 : 1.0,
-                                    child: Icon(
-                                      item.icon,
-                                      size: 23,
-                                      color: widget.inactiveColor,
+                                    opacity: isSelected ? 0.0 : 1.0,
+                                    child: AnimatedScale(
+                                      duration: const Duration(milliseconds: 180),
+                                      scale: isSelected ? 0.6 : 1.0,
+                                      child: Icon(
+                                        item.icon,
+                                        size: 23,
+                                        color: widget.inactiveColor,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 5),
-                                AnimatedDefaultTextStyle(
-                                  duration: const Duration(milliseconds: 200),
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: isSelected
-                                        ? widget.activeLabelColor
-                                        : widget.inactiveColor,
+                                  const SizedBox(height: 5),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: AnimatedDefaultTextStyle(
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          color: isSelected
+                                              ? widget.activeLabelColor
+                                              : widget.inactiveColor,
+                                        ),
+                                        child: Text(
+                                          item.label,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  child: Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                              ],
+                                  const SizedBox(height: 10),
+                                ],
+                              ),
                             ),
                           ),
                         );

@@ -97,6 +97,20 @@ class AppTypography {
   );
 }
 
+/// Strict 4pt / 8pt spatial rhythm & radius tokens for PRIVAGATE body layouts.
+class AppSpacing {
+  AppSpacing._();
+
+  static const EdgeInsets screenPadding = EdgeInsets.fromLTRB(16, 16, 16, 24);
+  static const EdgeInsets cardPadding = EdgeInsets.all(16);
+  static const double sectionGap = 18;
+  static const double cardGap = 12;
+  static const double innerGap = 10;
+  static const double cardRadius = 16;
+  static const double controlRadius = 12;
+  static const double pillRadius = 20;
+}
+
 /// Detects whether a UTF-8 string should render Right-to-Left (Arabic)
 /// or Left-to-Right (French / English).
 class TextDirectionHelper {
@@ -133,6 +147,59 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: baseScheme,
       scaffoldBackgroundColor: AppColors.slateSurface,
+      textTheme: const TextTheme(
+        headlineMedium: TextStyle(
+          color: AppColors.sovereignNavy,
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          height: 1.25,
+        ),
+        titleLarge: TextStyle(
+          color: AppColors.sovereignNavy,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          height: 1.3,
+        ),
+        titleMedium: TextStyle(
+          color: AppColors.sovereignNavy,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          height: 1.35,
+        ),
+        bodyLarge: TextStyle(
+          color: AppColors.slateInk,
+          fontSize: 14.5,
+          fontWeight: FontWeight.w400,
+          height: 1.55,
+        ),
+        bodyMedium: TextStyle(
+          color: AppColors.slateInk,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w400,
+          height: 1.5,
+        ),
+        bodySmall: TextStyle(
+          color: AppColors.slateMuted,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          height: 1.4,
+        ),
+        labelLarge: TextStyle(
+          color: AppColors.sovereignNavy,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+        labelMedium: TextStyle(
+          color: AppColors.slateMuted,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+        labelSmall: TextStyle(
+          color: AppColors.slateMuted,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.sovereignNavy,
         foregroundColor: Colors.white,

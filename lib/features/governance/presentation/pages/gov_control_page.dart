@@ -6,6 +6,7 @@ import 'package:privagate_mobile/core/config/runtime_config.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/network/dio_client.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
 import 'package:privagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
 import 'package:privagate_mobile/features/governance/presentation/bloc/governance_event.dart';
 import 'package:privagate_mobile/features/governance/presentation/bloc/governance_state.dart';
@@ -142,13 +143,11 @@ class _GovControlPageState extends State<GovControlPage> {
                 .add(const GovernanceTelemetryRequested());
           },
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.screenPadding,
             children: [
               // Master Global Protection Kill-Switch
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
+              PrivagateSurfaceCard(
+                child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(10),
@@ -205,25 +204,15 @@ class _GovControlPageState extends State<GovControlPage> {
                       ),
                     ],
                   ),
-                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sectionGap),
 
               // Connected Algerian Institutions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.tr('settings.connectedInstitutions').toUpperCase(),
-                      style: AppTypography.sectionOverline,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (telemetry != null)
-                    SourceStatusBadge(source: telemetry.source),
-                ],
+              PrivagateSectionHeader(
+                title: context.tr('settings.connectedInstitutions').toUpperCase(),
+                trailing: telemetry != null
+                    ? SourceStatusBadge(source: telemetry.source)
+                    : null,
               ),
               const SizedBox(height: 8),
               if (state.isLoading && institutions.isEmpty)
@@ -390,32 +379,13 @@ class _GovControlPageState extends State<GovControlPage> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.sovereignNavy,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size.fromHeight(48),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: _testingHealth ? null : _testConnection,
-                            icon: _testingHealth
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Icon(Icons.wifi_tethering_rounded,
-                                    size: 18),
-                            label: Text(
-                              _testingHealth
-                                  ? context.tr('settings.probingHealth')
-                                  : context.tr('settings.saveAndTest'),
-                            ),
+                          PrivagatePrimaryCta(
+                            label: _testingHealth
+                                ? context.tr('settings.probingHealth')
+                                : context.tr('settings.saveAndTest'),
+                            icon: Icons.wifi_tethering_rounded,
+                            isLoading: _testingHealth,
+                            onPressed: _testConnection,
                           ),
                         ],
                       ),

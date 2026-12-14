@@ -23,11 +23,11 @@ class EntityBadgeChip extends StatelessWidget {
       case 'NIF':
       case 'NIN':
       case 'CARD':
-        return const Color(0xFF7C3AED);
+        return AppColors.sovereignNavyLight;
       case 'PHONE_DZ':
       case 'EMAIL':
       case 'DOB':
-        return const Color(0xFF0D9488);
+        return AppColors.safeEmerald;
       case 'PERSON':
       case 'ADDRESS':
       case 'ORG':

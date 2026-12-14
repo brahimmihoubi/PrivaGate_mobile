@@ -36,6 +36,7 @@ class MainShellPage extends StatefulWidget {
 class _MainShellPageState extends State<MainShellPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late int _currentIndex;
+  bool _hasUnreadNotifications = true;
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
     4,
@@ -71,98 +72,123 @@ class _MainShellPageState extends State<MainShellPage> {
   void _showHowItWorksSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                ctx.tr('howItWorks.title'),
-                style: const TextStyle(
-                  color: AppColors.sovereignNavy,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
+      builder: (ctx) {
+        final maxHeight = MediaQuery.of(ctx).size.height * 0.82;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    ctx.tr('howItWorks.title'),
+                    style: const TextStyle(
+                      color: AppColors.sovereignNavy,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    ctx.tr('howItWorks.subtitle'),
+                    style: const TextStyle(
+                      color: AppColors.slateMuted,
+                      fontSize: 12.5,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _StepRow(
+                    icon: Icons.document_scanner_rounded,
+                    title: ctx.tr('howItWorks.step1Title'),
+                    subtitle: ctx.tr('howItWorks.step1Body'),
+                  ),
+                  const SizedBox(height: 10),
+                  _StepRow(
+                    icon: Icons.hub_rounded,
+                    title: ctx.tr('howItWorks.step2Title'),
+                    subtitle: ctx.tr('howItWorks.step2Body'),
+                  ),
+                  const SizedBox(height: 10),
+                  _StepRow(
+                    icon: Icons.workspace_premium_outlined,
+                    title: ctx.tr('howItWorks.step3Title'),
+                    subtitle: ctx.tr('howItWorks.step3Body'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                ctx.tr('howItWorks.subtitle'),
-                style:
-                    const TextStyle(color: AppColors.slateMuted, fontSize: 12.5),
-              ),
-              const SizedBox(height: 16),
-              _StepRow(
-                icon: Icons.document_scanner_rounded,
-                title: ctx.tr('howItWorks.step1Title'),
-                subtitle: ctx.tr('howItWorks.step1Body'),
-              ),
-              const SizedBox(height: 10),
-              _StepRow(
-                icon: Icons.hub_rounded,
-                title: ctx.tr('howItWorks.step2Title'),
-                subtitle: ctx.tr('howItWorks.step2Body'),
-              ),
-              const SizedBox(height: 10),
-              _StepRow(
-                icon: Icons.workspace_premium_outlined,
-                title: ctx.tr('howItWorks.step3Title'),
-                subtitle: ctx.tr('howItWorks.step3Body'),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   void _showNotificationsSheet(BuildContext context) {
+    if (_hasUnreadNotifications) {
+      setState(() => _hasUnreadNotifications = false);
+    }
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Notifications',
-                style: TextStyle(
-                  color: AppColors.sovereignNavy,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
+      builder: (ctx) {
+        final maxHeight = MediaQuery.of(ctx).size.height * 0.75;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    ctx.tr('notifications.title'),
+                    style: const TextStyle(
+                      color: AppColors.sovereignNavy,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _StepRow(
+                    icon: Icons.verified_user_rounded,
+                    title: ctx.tr('notifications.zeroPiiTitle'),
+                    subtitle:
+                        '${widget.user.institutionCode} • ${ctx.tr('notifications.zeroPiiBody')}',
+                  ),
+                  const SizedBox(height: 10),
+                  _StepRow(
+                    icon: Icons.lock_clock_rounded,
+                    title: ctx.tr('notifications.vaultTtlTitle'),
+                    subtitle: ctx.tr('notifications.vaultTtlBody'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              _StepRow(
-                icon: Icons.verified_user_rounded,
-                title: 'Zero-PII Protection Active',
-                subtitle:
-                    '${widget.user.institutionCode} session is compliant with Law 18-07 & Law 25-11.',
-              ),
-              const SizedBox(height: 10),
-              const _StepRow(
-                icon: Icons.lock_clock_rounded,
-                title: 'Ephemeral Vault TTL',
-                subtitle:
-                    'Temporary pseudonym mappings auto-purge from memory after 15 minutes.',
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -179,6 +205,7 @@ class _MainShellPageState extends State<MainShellPage> {
             appBar: PrivagateAppBar(
               onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
               onNotificationPressed: () => _showNotificationsSheet(context),
+              hasUnreadNotifications: _hasUnreadNotifications,
             ),
             body: rootBody,
           ),
@@ -279,43 +306,53 @@ class _StepRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.protectionCobaltSoft,
-            borderRadius: BorderRadius.circular(10),
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.slateSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.slateBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.protectionCobaltSoft,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 18, color: AppColors.protectionCobalt),
           ),
-          child: Icon(icon, size: 18, color: AppColors.protectionCobalt),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.sovereignNavy,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.sovereignNavy,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: AppColors.slateMuted,
-                  fontSize: 12,
-                  height: 1.35,
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: AppColors.slateMuted,
+                    fontSize: 12.5,
+                    height: 1.45,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -73,30 +73,39 @@ class _PrivaGateAppState extends State<PrivaGateApp> {
                   child: child ?? const SizedBox.shrink(),
                 );
               },
-              home: !_splashDone
-                  ? SplashPage(
-                      onFinished: () {
-                        if (mounted) setState(() => _splashDone = true);
-                      },
-                    )
-                  : BlocBuilder<AuthBloc, AuthState>(
-                      builder: (context, state) {
-                        if (state is AuthInitial) {
-                          return const Scaffold(
-                            backgroundColor: AppColors.sovereignNavy,
-                            body: Center(
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                              ),
-                            ),
-                          );
-                        }
-                        if (state is AuthAuthenticated) {
-                          return MainShellPage(user: state.user);
-                        }
-                        return const LoginPage();
-                      },
-                    ),
+              home: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 320),
+                switchInCurve: Curves.easeOut,
+                switchOutCurve: Curves.easeIn,
+                child: !_splashDone
+                    ? SplashPage(
+                        key: const ValueKey('splash'),
+                        onFinished: () {
+                          if (mounted) setState(() => _splashDone = true);
+                        },
+                      )
+                    : KeyedSubtree(
+                        key: const ValueKey('app_root'),
+                        child: BlocBuilder<AuthBloc, AuthState>(
+                          builder: (context, state) {
+                            if (state is AuthInitial) {
+                              return const Scaffold(
+                                backgroundColor: AppColors.sovereignNavy,
+                                body: Center(
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              );
+                            }
+                            if (state is AuthAuthenticated) {
+                              return MainShellPage(user: state.user);
+                            }
+                            return const LoginPage();
+                          },
+                        ),
+                      ),
+              ),
             );
           },
         ),

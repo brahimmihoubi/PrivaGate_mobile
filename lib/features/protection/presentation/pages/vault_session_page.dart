@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/vault_session.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
@@ -125,49 +126,13 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                   const SizedBox(height: 12),
 
                   // Ephemeral Vault Info Card (Screen 3)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEDF2F7),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.slateBorder),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.lock_outline_rounded,
-                              size: 16,
-                              color: AppColors.sovereignNavy,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                context.tr('vault.bannerTitle'),
-                                style: const TextStyle(
-                                  color: AppColors.sovereignNavy,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          context.tr('vault.bannerSubtitle'),
-                          style: const TextStyle(
-                            color: AppColors.slateMuted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
+                  PrivagateTrustBanner(
+                    tone: PrivagateBannerTone.info,
+                    icon: Icons.lock_outline_rounded,
+                    title: context.tr('vault.bannerTitle'),
+                    subtitle: context.tr('vault.bannerSubtitle'),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.cardGap),
 
                   // Session Cards List
                   Expanded(
@@ -299,11 +264,10 @@ class _VaultSessionCard extends StatelessWidget {
     final remaining = session.remainingAt(now);
     final isLowTtl = remaining.inMinutes < 3;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          children: [
+    return PrivagateSurfaceCard(
+      padding: const EdgeInsets.all(15),
+      child: Column(
+        children: [
             Row(
               children: [
                 Container(
@@ -395,7 +359,6 @@ class _VaultSessionCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

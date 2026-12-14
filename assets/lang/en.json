@@ -143,5 +143,12 @@
     "step2Body": "Choose Personal, Financial, or Strict protection while preserving operational utility for AI analysis.",
     "step3Title": "3. Ephemeral Vault & Digital Certificate",
     "step3Body": "In-memory RAM mappings auto-purge in 15m with SHA-256 verification and zero raw PII in logs."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "zeroPiiTitle": "Zero-PII Protection Active",
+    "zeroPiiBody": "Session is compliant with Algerian Law 18-07 & Law 25-11.",
+    "vaultTtlTitle": "Ephemeral Vault TTL",
+    "vaultTtlBody": "Temporary pseudonym mappings auto-purge from memory after 15 minutes."
   }
 }

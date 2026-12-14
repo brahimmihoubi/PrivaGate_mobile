@@ -308,15 +308,16 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = context.l10n.isRtl;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.slateMuted,
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.7,
+          letterSpacing: isRtl ? 0 : 0.7,
         ),
       ),
     );
