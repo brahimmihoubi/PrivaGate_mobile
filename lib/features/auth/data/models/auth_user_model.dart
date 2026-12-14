@@ -1,4 +1,4 @@
-import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
 
 class AuthUserModel extends AuthUser {
   const AuthUserModel({

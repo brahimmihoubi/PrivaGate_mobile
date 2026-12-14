@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/detected_span.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/entity_badge_chip.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/highlighted_protected_text.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/detected_span.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/entity_badge_chip.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/highlighted_protected_text.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 
 enum _DiffViewTab { beforeRaw, afterMasked, entityBreakdown }
 

@@ -1,4 +1,4 @@
-import 'package:himayagate_mobile/features/evaluation/domain/entities/audit_log_entry.dart';
+import 'package:privagate_mobile/features/evaluation/domain/entities/audit_log_entry.dart';
 
 class AuditLogEntryModel extends AuditLogEntry {
   const AuditLogEntryModel({

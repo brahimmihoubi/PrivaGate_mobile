@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:himayagate_mobile/core/l10n/locale_controller.dart';
 import 'package:himayagate_mobile/core/navigation/main_shell_page.dart';
 import 'package:himayagate_mobile/core/theme/app_theme.dart';
 import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
@@ -15,19 +16,19 @@ import 'package:himayagate_mobile/injection_container.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initDependencies();
-  runApp(const HimayaGateApp());
+  runApp(const PrivaGateApp());
 }
 
-class HimayaGateApp extends StatefulWidget {
+class PrivaGateApp extends StatefulWidget {
   final bool skipSplash;
 
-  const HimayaGateApp({super.key, this.skipSplash = false});
+  const PrivaGateApp({super.key, this.skipSplash = false});
 
   @override
-  State<HimayaGateApp> createState() => _HimayaGateAppState();
+  State<PrivaGateApp> createState() => _PrivaGateAppState();
 }
 
-class _HimayaGateAppState extends State<HimayaGateApp> {
+class _PrivaGateAppState extends State<PrivaGateApp> {
   late bool _splashDone;
 
   @override
@@ -38,47 +39,50 @@ class _HimayaGateAppState extends State<HimayaGateApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<AuthBloc>(
-          create: (_) => sl<AuthBloc>()..add(const AuthCheckRequested()),
+    return LocaleScope(
+      controller: sl<LocaleController>(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>(
+            create: (_) => sl<AuthBloc>()..add(const AuthCheckRequested()),
+          ),
+          BlocProvider<ProtectionBloc>(
+            create: (_) => sl<ProtectionBloc>(),
+          ),
+          BlocProvider<EvaluationBloc>(
+            create: (_) => sl<EvaluationBloc>(),
+          ),
+          BlocProvider<GovernanceBloc>(
+            create: (_) => sl<GovernanceBloc>(),
+          ),
+        ],
+        child: MaterialApp(
+          title: 'PRIVAGATE',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          home: !_splashDone
+              ? SplashPage(
+                  onFinished: () {
+                    if (mounted) setState(() => _splashDone = true);
+                  },
+                )
+              : BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, state) {
+                    if (state is AuthInitial) {
+                      return const Scaffold(
+                        backgroundColor: AppColors.sovereignNavy,
+                        body: Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        ),
+                      );
+                    }
+                    if (state is AuthAuthenticated) {
+                      return MainShellPage(user: state.user);
+                    }
+                    return const LoginPage();
+                  },
+                ),
         ),
-        BlocProvider<ProtectionBloc>(
-          create: (_) => sl<ProtectionBloc>(),
-        ),
-        BlocProvider<EvaluationBloc>(
-          create: (_) => sl<EvaluationBloc>(),
-        ),
-        BlocProvider<GovernanceBloc>(
-          create: (_) => sl<GovernanceBloc>(),
-        ),
-      ],
-      child: MaterialApp(
-        title: 'PRIVAGATE',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: !_splashDone
-            ? SplashPage(
-                onFinished: () {
-                  if (mounted) setState(() => _splashDone = true);
-                },
-              )
-            : BlocBuilder<AuthBloc, AuthState>(
-                builder: (context, state) {
-                  if (state is AuthInitial) {
-                    return const Scaffold(
-                      backgroundColor: AppColors.sovereignNavy,
-                      body: Center(
-                        child: CircularProgressIndicator(color: Colors.white),
-                      ),
-                    );
-                  }
-                  if (state is AuthAuthenticated) {
-                    return MainShellPage(user: state.user);
-                  }
-                  return const LoginPage();
-                },
-              ),
       ),
     );
   }

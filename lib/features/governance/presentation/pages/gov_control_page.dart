@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/config/runtime_config.dart';
-import 'package:himayagate_mobile/core/network/dio_client.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_event.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_state.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
-import 'package:himayagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
-import 'package:himayagate_mobile/injection_container.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/network/dio_client.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_event.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_state.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
+import 'package:privagate_mobile/injection_container.dart';
 
 /// Screen 9 — National Oversight Controls, Institutions CRUD, & Runtime Demo Settings (Tab 4).
 class GovControlPage extends StatefulWidget {
@@ -171,9 +172,9 @@ class _GovControlPageState extends State<GovControlPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Global Protection Gateway',
-                              style: TextStyle(
+                            Text(
+                              context.tr('settings.globalGateway'),
+                              style: const TextStyle(
                                 color: AppColors.sovereignNavy,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
@@ -182,8 +183,8 @@ class _GovControlPageState extends State<GovControlPage> {
                             const SizedBox(height: 2),
                             Text(
                               enabled
-                                  ? 'Master switch ON • Protecting DZ traffic'
-                                  : 'Master switch OFF • Protection suspended',
+                                  ? context.tr('settings.gatewayOn')
+                                  : context.tr('settings.gatewayOff'),
                               style: TextStyle(
                                 color: enabled
                                     ? AppColors.safeEmerald
@@ -212,10 +213,10 @@ class _GovControlPageState extends State<GovControlPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Connected Algerian Institutions',
-                      style: TextStyle(
+                      context.tr('settings.connectedInstitutions'),
+                      style: const TextStyle(
                         color: AppColors.sovereignNavy,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -345,18 +346,18 @@ class _GovControlPageState extends State<GovControlPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Text(
-                            'Demo & Connectivity Settings',
-                            style: TextStyle(
+                          Text(
+                            context.tr('settings.demoConnectivity'),
+                            style: const TextStyle(
                               color: AppColors.sovereignNavy,
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
-                            'Switch API mode or gateway IP at runtime without rebuilding the app.',
-                            style: TextStyle(
+                          Text(
+                            context.tr('settings.demoConnectivityDesc'),
+                            style: const TextStyle(
                               color: AppColors.slateMuted,
                               fontSize: 12,
                             ),
@@ -386,10 +387,10 @@ class _GovControlPageState extends State<GovControlPage> {
                           TextField(
                             controller: _baseUrlController,
                             keyboardType: TextInputType.url,
-                            decoration: const InputDecoration(
-                              labelText: 'Laravel Gateway BASE_URL',
+                            decoration: InputDecoration(
+                              labelText: context.tr('settings.baseUrlLabel'),
                               hintText: 'http://10.0.2.2:8000/api/v1',
-                              prefixIcon: Icon(Icons.dns_outlined),
+                              prefixIcon: const Icon(Icons.dns_outlined),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -408,8 +409,8 @@ class _GovControlPageState extends State<GovControlPage> {
                                     size: 18),
                             label: Text(
                               _testingHealth
-                                  ? 'Probing /health...'
-                                  : 'Save & Test Connection (/health)',
+                                  ? context.tr('settings.probingHealth')
+                                  : context.tr('settings.saveAndTest'),
                             ),
                           ),
                         ],
@@ -433,7 +434,7 @@ class _GovControlPageState extends State<GovControlPage> {
                   );
                 },
                 icon: const Icon(Icons.memory_rounded, size: 18),
-                label: const Text('Manage Active Ephemeral RAM Vaults'),
+                label: Text(context.tr('settings.manageVaults')),
               ),
               const SizedBox(height: 8),
             ],

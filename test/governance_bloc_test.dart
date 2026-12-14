@@ -1,15 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/features/governance/data/datasources/governance_mock_datasource.dart';
-import 'package:himayagate_mobile/features/governance/data/datasources/governance_remote_datasource.dart';
-import 'package:himayagate_mobile/features/governance/data/repositories/governance_repository_impl.dart';
-import 'package:himayagate_mobile/features/governance/domain/usecases/governance_usecases.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_event.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_state.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/features/governance/data/datasources/governance_mock_datasource.dart';
+import 'package:privagate_mobile/features/governance/data/datasources/governance_remote_datasource.dart';
+import 'package:privagate_mobile/features/governance/data/repositories/governance_repository_impl.dart';
+import 'package:privagate_mobile/features/governance/domain/usecases/governance_usecases.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_event.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_state.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockGovernanceRemoteDataSource extends Mock

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
 
 class GovernanceState extends Equatable {
   final bool isLoading;

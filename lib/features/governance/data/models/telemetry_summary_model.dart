@@ -1,6 +1,6 @@
-import 'package:himayagate_mobile/features/governance/data/models/institution_model.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/governance/data/models/institution_model.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 class GovernanceTelemetryModel extends GovernanceTelemetry {
   const GovernanceTelemetryModel({

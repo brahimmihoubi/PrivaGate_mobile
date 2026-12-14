@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
-import 'package:himayagate_mobile/core/usecases/usecase.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/institution.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
-import 'package:himayagate_mobile/features/governance/domain/repositories/governance_repository.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/core/usecases/usecase.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/institution.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
+import 'package:privagate_mobile/features/governance/domain/repositories/governance_repository.dart';
 
 class GetTelemetryUseCase implements UseCase<GovernanceTelemetry, NoParams> {
   final GovernanceRepository repository;

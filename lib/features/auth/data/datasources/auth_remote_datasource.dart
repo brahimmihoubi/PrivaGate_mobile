@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/features/auth/data/models/auth_user_model.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/features/auth/data/models/auth_user_model.dart';
 
 class AuthRemoteLoginResult {
   final String token;
@@ -35,7 +35,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         data: {
           'email': email.trim(),
           'password': password,
-          'device_name': 'himayagate-mobile-flutter',
+          'device_name': 'privagate-mobile-flutter',
         },
       );
 
@@ -91,7 +91,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
     if (status == 503) {
       return GatewayDisabledException(
-        serverMsg ?? 'HimayaGate gateway is disabled.',
+        serverMsg ?? 'PrivaGate gateway is disabled.',
       );
     }
     if (e.type == DioExceptionType.connectionTimeout ||

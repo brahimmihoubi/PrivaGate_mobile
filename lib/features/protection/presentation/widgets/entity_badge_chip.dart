@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
 
 /// Color-coded entity chip displaying entity type, count, and optional checksum badge.
 class EntityBadgeChip extends StatelessWidget {

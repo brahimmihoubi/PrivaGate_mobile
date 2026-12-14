@@ -1,14 +1,14 @@
 import 'package:dartz/dartz.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/config/runtime_config.dart';
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
-import 'package:himayagate_mobile/core/network/token_storage.dart';
-import 'package:himayagate_mobile/features/auth/data/datasources/auth_mock_datasource.dart';
-import 'package:himayagate_mobile/features/auth/data/datasources/auth_remote_datasource.dart';
-import 'package:himayagate_mobile/features/auth/data/models/auth_user_model.dart';
-import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
-import 'package:himayagate_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/core/network/token_storage.dart';
+import 'package:privagate_mobile/features/auth/data/datasources/auth_mock_datasource.dart';
+import 'package:privagate_mobile/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:privagate_mobile/features/auth/data/models/auth_user_model.dart';
+import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/features/auth/domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;

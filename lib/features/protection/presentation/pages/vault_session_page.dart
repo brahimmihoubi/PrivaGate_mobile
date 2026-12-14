@@ -2,11 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/vault_session.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_event.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_state.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/vault_session.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
 
 /// Tab 2 — PRIVAGATE Ephemeral Vault (`الخزنة المؤقتة`) matching Screen 3.
 class VaultSessionPage extends StatefulWidget {
@@ -46,21 +47,19 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Purge All Sessions?'),
-        content: const Text(
-          'This immediately destroys all in-memory token mappings in the Ephemeral Vault. Local rehydration will no longer be possible.',
-        ),
+        title: Text(ctx.tr('vault.purgeAllTitle')),
+        content: Text(ctx.tr('vault.purgeAllBody')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(ctx.tr('vault.cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.riskCrimson,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Purge All'),
+            child: Text(ctx.tr('vault.purgeAll')),
           ),
         ],
       ),
@@ -106,13 +105,13 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Header Row ("Vault" + "3 Active Sessions • 14:40")
+                  // Header Row
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Vault',
-                        style: TextStyle(
+                      Text(
+                        context.tr('vault.title'),
+                        style: const TextStyle(
                           color: AppColors.sovereignNavy,
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
@@ -120,7 +119,7 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                       ),
                       Flexible(
                         child: Text(
-                          '${sessions.length} Active Sessions • ${_formatDuration(maxRemaining)}',
+                          '${sessions.length} ${context.tr('vault.activeSessions')} • ${_formatDuration(maxRemaining)}',
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.slateMuted,
@@ -141,21 +140,21 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.lock_outline_rounded,
                               size: 16,
                               color: AppColors.sovereignNavy,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Ephemeral Vault • الخزنة المؤقتة',
-                                style: TextStyle(
+                                context.tr('vault.bannerTitle'),
+                                style: const TextStyle(
                                   color: AppColors.sovereignNavy,
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
@@ -165,10 +164,10 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'In-memory token mappings • Auto-purge in 15m',
-                          style: TextStyle(
+                          context.tr('vault.bannerSubtitle'),
+                          style: const TextStyle(
                             color: AppColors.slateMuted,
                             fontSize: 12,
                           ),
@@ -262,7 +261,7 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                       onPressed: state.isVaultBusy
                           ? null
                           : () => _confirmPurgeAll(context),
-                      child: const Text('Purge All Sessions'),
+                      child: Text(context.tr('vault.purgeAll')),
                     ),
                   ],
                 ],
@@ -342,7 +341,7 @@ class _VaultSessionCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${session.entityCount} masked tokens',
+                        '${session.entityCount} ${context.tr('vault.maskedTokens')}',
                         style: const TextStyle(
                           color: AppColors.slateMuted,
                           fontSize: 12,
@@ -355,16 +354,16 @@ class _VaultSessionCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
-                      'TTL',
-                      style: TextStyle(
+                    Text(
+                      context.tr('vault.ttl'),
+                      style: const TextStyle(
                         color: AppColors.sovereignNavy,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     Text(
-                      '${formatDuration(remaining)} left',
+                      '${formatDuration(remaining)} ${context.tr('vault.left')}',
                       style: const TextStyle(
                         color: AppColors.slateMuted,
                         fontSize: 11.5,
@@ -388,7 +387,7 @@ class _VaultSessionCard extends StatelessWidget {
                       minimumSize: const Size(0, 38),
                     ),
                     onPressed: isBusy ? null : onRehydrate,
-                    child: const Text('Rehydrate'),
+                    child: Text(context.tr('vault.rehydrate')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -402,7 +401,7 @@ class _VaultSessionCard extends StatelessWidget {
                       minimumSize: const Size(0, 38),
                     ),
                     onPressed: isBusy ? null : onPurge,
-                    child: const Text('Purge'),
+                    child: Text(context.tr('vault.purge')),
                   ),
                 ),
               ],

@@ -1,5 +1,5 @@
-import 'package:himayagate_mobile/features/evaluation/domain/entities/evaluation_report.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/evaluation/domain/entities/evaluation_report.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 class EvaluationReportModel extends EvaluationReport {
   const EvaluationReportModel({

@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/usecases/usecase.dart';
-import 'package:himayagate_mobile/features/governance/domain/usecases/governance_usecases.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_event.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_state.dart';
+import 'package:privagate_mobile/core/usecases/usecase.dart';
+import 'package:privagate_mobile/features/governance/domain/usecases/governance_usecases.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_event.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_state.dart';
 
 class GovernanceBloc extends Bloc<GovernanceEvent, GovernanceState> {
   final GetTelemetryUseCase getTelemetryUseCase;

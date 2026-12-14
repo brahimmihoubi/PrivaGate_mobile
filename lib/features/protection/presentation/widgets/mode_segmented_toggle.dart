@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 /// 3-way Protection Level selector matching PRIVAGATE SRS Section 4.5 & Screen 1:
 /// `Personal` | `Financial` | `Strict`.
@@ -22,21 +23,21 @@ class ModeSegmentedToggle extends StatelessWidget {
         Row(
           children: [
             _LevelButton(
-              mode: ProtectionMode.personal,
+              label: context.tr('shield.levelPersonal'),
               icon: Icons.person_outline_rounded,
               selected: selectedMode == ProtectionMode.personal,
               onTap: () => onChanged(ProtectionMode.personal),
             ),
             const SizedBox(width: 8),
             _LevelButton(
-              mode: ProtectionMode.financial,
+              label: context.tr('shield.levelFinancial'),
               icon: Icons.account_balance_outlined,
               selected: selectedMode == ProtectionMode.financial,
               onTap: () => onChanged(ProtectionMode.financial),
             ),
             const SizedBox(width: 8),
             _LevelButton(
-              mode: ProtectionMode.strict,
+              label: context.tr('shield.levelStrict'),
               icon: Icons.shield_outlined,
               selected: selectedMode == ProtectionMode.strict,
               onTap: () => onChanged(ProtectionMode.strict),
@@ -45,7 +46,7 @@ class ModeSegmentedToggle extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          _descriptionFor(selectedMode),
+          _descriptionFor(context, selectedMode),
           style: const TextStyle(
             color: AppColors.slateMuted,
             fontSize: 12,
@@ -56,26 +57,26 @@ class ModeSegmentedToggle extends StatelessWidget {
     );
   }
 
-  String _descriptionFor(ProtectionMode mode) {
+  String _descriptionFor(BuildContext context, ProtectionMode mode) {
     switch (mode) {
       case ProtectionMode.personal:
-        return 'Protects names, addresses, Algerian phone numbers, emails, and DOB.';
+        return context.tr('shield.descPersonal');
       case ProtectionMode.financial:
-        return 'Protects personal PII plus RIB/RIP, CCP, NIF, NIN, and payment cards while preserving DZD amounts & dates.';
+        return context.tr('shield.descFinancial');
       case ProtectionMode.strict:
-        return 'Extended protection masking indirect identifiers, amounts, and dates — flags over-masking utility warnings.';
+        return context.tr('shield.descStrict');
     }
   }
 }
 
 class _LevelButton extends StatelessWidget {
-  final ProtectionMode mode;
+  final String label;
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
 
   const _LevelButton({
-    required this.mode,
+    required this.label,
     required this.icon,
     required this.selected,
     required this.onTap,
@@ -108,7 +109,7 @@ class _LevelButton extends StatelessWidget {
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
-                  mode.label,
+                  label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: selected ? Colors.white : AppColors.sovereignNavy,

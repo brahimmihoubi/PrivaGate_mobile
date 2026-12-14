@@ -28,7 +28,7 @@ class InstitutionSuspendedFailure extends Failure {
 class GatewayDisabledFailure extends Failure {
   const GatewayDisabledFailure([
     super.message =
-        'HimayaGate protection is globally turned OFF by the Oversight Console.',
+        'PrivaGate protection is globally turned OFF by the Oversight Console.',
   ]) : super(code: 'GATEWAY_DISABLED');
 }
 
@@ -44,7 +44,7 @@ class ValidationFailure extends Failure {
 
 class NetworkFailure extends Failure {
   const NetworkFailure([
-    super.message = 'Cannot connect to HimayaGate gateway. Check network or switch to Hybrid mode.',
+    super.message = 'Cannot connect to PrivaGate gateway. Check network or switch to Hybrid mode.',
   ]) : super(code: 'NETWORK_ERROR');
 }
 

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/auth/data/datasources/auth_mock_datasource.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_event.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_state.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/auth/data/datasources/auth_mock_datasource.dart';
+import 'package:privagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:privagate_mobile/features/auth/presentation/bloc/auth_event.dart';
+import 'package:privagate_mobile/features/auth/presentation/bloc/auth_state.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -142,18 +143,18 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Text(
-                            'Bank Staff Sign-In',
-                            style: TextStyle(
+                          Text(
+                            context.tr('auth.signInTitle'),
+                            style: const TextStyle(
                               color: AppColors.sovereignNavy,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
-                            'Authenticated via Laravel Sanctum • Zero-PII session',
-                            style: TextStyle(
+                          Text(
+                            context.tr('auth.signInSubtitle'),
+                            style: const TextStyle(
                               color: AppColors.slateMuted,
                               fontSize: 12.5,
                             ),
@@ -162,9 +163,10 @@ class _LoginPageState extends State<LoginPage> {
                           TextFormField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
-                            decoration: const InputDecoration(
-                              labelText: 'Institutional Email',
-                              prefixIcon: Icon(Icons.alternate_email_rounded),
+                            decoration: InputDecoration(
+                              labelText: context.tr('auth.emailLabel'),
+                              prefixIcon:
+                                  const Icon(Icons.alternate_email_rounded),
                             ),
                             validator: (v) {
                               if (v == null || v.trim().isEmpty) {
@@ -178,7 +180,7 @@ class _LoginPageState extends State<LoginPage> {
                             controller: _passwordController,
                             obscureText: _obscurePassword,
                             decoration: InputDecoration(
-                              labelText: 'Password',
+                              labelText: context.tr('auth.passwordLabel'),
                               prefixIcon: const Icon(Icons.lock_outline_rounded),
                               suffixIcon: IconButton(
                                 icon: Icon(
@@ -213,26 +215,27 @@ class _LoginPageState extends State<LoginPage> {
                                 : const Icon(Icons.shield_rounded, size: 18),
                             label: Text(
                               isLoading
-                                  ? 'Authenticating...'
-                                  : 'Sign In to Workspace',
+                                  ? context.tr('auth.authenticating')
+                                  : context.tr('auth.signInCta'),
                             ),
                           ),
                           const SizedBox(height: 20),
-                          const Row(
+                          Row(
                             children: [
-                              Expanded(child: Divider()),
+                              const Expanded(child: Divider()),
                               Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 10),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 10),
                                 child: Text(
-                                  'Quick Sandbox Bank Demo',
-                                  style: TextStyle(
+                                  context.tr('auth.quickDemoDivider'),
+                                  style: const TextStyle(
                                     color: AppColors.slateMuted,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
-                              Expanded(child: Divider()),
+                              const Expanded(child: Divider()),
                             ],
                           ),
                           const SizedBox(height: 12),

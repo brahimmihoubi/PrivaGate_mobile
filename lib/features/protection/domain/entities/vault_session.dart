@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 /// Metadata-only representation of an active ephemeral RAM vault session.
 ///

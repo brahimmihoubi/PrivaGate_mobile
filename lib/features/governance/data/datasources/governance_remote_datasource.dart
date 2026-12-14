@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/features/governance/data/models/institution_model.dart';
-import 'package:himayagate_mobile/features/governance/data/models/telemetry_summary_model.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/features/governance/data/models/institution_model.dart';
+import 'package:privagate_mobile/features/governance/data/models/telemetry_summary_model.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 abstract class GovernanceRemoteDataSource {
   Future<GovernanceTelemetryModel> getTelemetry();

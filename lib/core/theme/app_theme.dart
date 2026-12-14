@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// HimayaGate Sovereign Banking Design System (SRS Section 9).
+/// PrivaGate Sovereign Banking Design System (SRS Section 9).
 class AppColors {
   AppColors._();
 

@@ -1,4 +1,4 @@
-/// API configuration for HimayaGate Mobile.
+/// API configuration for PrivaGate Mobile.
 ///
 /// Supports `--dart-define` build-time overrides:
 /// ```bash
@@ -38,7 +38,7 @@ enum ApiMode {
 class ApiConstants {
   ApiConstants._();
 
-  /// Base URL for the `himayagate-web-laravel` versioned REST API.
+  /// Base URL for the `privagate-web-laravel` versioned REST API.
   static const String baseUrl = String.fromEnvironment(
     'BASE_URL',
     defaultValue: 'http://10.0.2.2:8000/api/v1',

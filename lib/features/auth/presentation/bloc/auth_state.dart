@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
 
 abstract class AuthState extends Equatable {
   const AuthState();

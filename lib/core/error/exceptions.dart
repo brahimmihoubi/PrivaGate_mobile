@@ -29,7 +29,7 @@ class InstitutionSuspendedException extends AppException {
 class GatewayDisabledException extends AppException {
   const GatewayDisabledException([
     super.message =
-        'HimayaGate global protection gateway is currently disabled by Government Oversight.',
+        'PrivaGate global protection gateway is currently disabled by Government Oversight.',
   ]) : super(statusCode: 503);
 }
 
@@ -50,7 +50,7 @@ class FileTooLargeException extends AppException {
 /// Network unreachable, connection refused, DNS failure, or timeout.
 class NetworkException extends AppException {
   const NetworkException([
-    super.message = 'Unable to reach HimayaGate API gateway.',
+    super.message = 'Unable to reach PrivaGate API gateway.',
   ]);
 }
 

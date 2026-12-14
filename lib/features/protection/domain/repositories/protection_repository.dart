@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 abstract class ProtectionRepository {
   Future<Either<Failure, ProtectionResult>> protectText({

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
 
 /// Data model for a single destination in [CurvedBottomNavBar].
 class CurvedNavItem {

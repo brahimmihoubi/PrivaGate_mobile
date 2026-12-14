@@ -1,5 +1,5 @@
-import 'package:himayagate_mobile/features/protection/data/models/detected_span_model.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/data/models/detected_span_model.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 class ProtectionResultModel extends ProtectionResult {
   const ProtectionResultModel({

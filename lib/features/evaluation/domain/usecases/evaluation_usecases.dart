@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
-import 'package:himayagate_mobile/core/usecases/usecase.dart';
-import 'package:himayagate_mobile/features/evaluation/domain/entities/audit_log_entry.dart';
-import 'package:himayagate_mobile/features/evaluation/domain/entities/evaluation_report.dart';
-import 'package:himayagate_mobile/features/evaluation/domain/repositories/evaluation_repository.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/core/usecases/usecase.dart';
+import 'package:privagate_mobile/features/evaluation/domain/entities/audit_log_entry.dart';
+import 'package:privagate_mobile/features/evaluation/domain/entities/evaluation_report.dart';
+import 'package:privagate_mobile/features/evaluation/domain/repositories/evaluation_repository.dart';
 
 class RunEvaluationUseCase implements UseCase<EvaluationReport, NoParams> {
   final EvaluationRepository repository;

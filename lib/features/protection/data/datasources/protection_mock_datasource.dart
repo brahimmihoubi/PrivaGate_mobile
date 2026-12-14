@@ -1,7 +1,7 @@
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/features/protection/data/models/detected_span_model.dart';
-import 'package:himayagate_mobile/features/protection/data/models/protection_result_model.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/features/protection/data/models/detected_span_model.dart';
+import 'package:privagate_mobile/features/protection/data/models/protection_result_model.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 /// Canonical Mock Fallback DataSource (SRS Section 3 & Section 8.A).
 ///

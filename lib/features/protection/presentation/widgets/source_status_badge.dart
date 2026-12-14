@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 /// Explicit UI Transparency Badge (SRS Section 3 — C4 Honesty Rule).
 ///
@@ -37,12 +38,17 @@ class SourceStatusBadge extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          Text(
-            source.label,
-            style: TextStyle(
-              color: fg,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              isLive
+                  ? context.tr('result.liveEngine')
+                  : context.tr('result.simulatedDemo'),
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: fg,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

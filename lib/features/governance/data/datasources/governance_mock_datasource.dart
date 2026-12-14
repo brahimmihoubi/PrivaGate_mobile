@@ -1,8 +1,8 @@
-import 'package:himayagate_mobile/features/governance/data/models/institution_model.dart';
-import 'package:himayagate_mobile/features/governance/data/models/telemetry_summary_model.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/institution.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/governance/data/models/institution_model.dart';
+import 'package:privagate_mobile/features/governance/data/models/telemetry_summary_model.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/institution.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 /// Canonical Mock Fallback DataSource matching SRS Section 8.B 1:1.
 class GovernanceMockDataSource {

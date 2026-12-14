@@ -2,14 +2,15 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/synthetic_preset.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_event.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_state.dart';
-import 'package:himayagate_mobile/features/protection/presentation/pages/shield_result_page.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/mode_segmented_toggle.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/synthetic_preset.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
+import 'package:privagate_mobile/features/protection/presentation/pages/shield_result_page.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/mode_segmented_toggle.dart';
 
 enum _ShieldInputTab { text, file, scan }
 
@@ -167,19 +168,19 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                   child: Row(
                     children: [
                       _TopModePill(
-                        label: 'Text',
+                        label: context.tr('shield.tabText'),
                         selected: _activeTab == _ShieldInputTab.text,
                         onTap: () =>
                             setState(() => _activeTab = _ShieldInputTab.text),
                       ),
                       _TopModePill(
-                        label: 'File',
+                        label: context.tr('shield.tabFile'),
                         selected: _activeTab == _ShieldInputTab.file,
                         onTap: () =>
                             setState(() => _activeTab = _ShieldInputTab.file),
                       ),
                       _TopModePill(
-                        label: 'Scan',
+                        label: context.tr('shield.tabScan'),
                         selected: _activeTab == _ShieldInputTab.scan,
                         onTap: () =>
                             setState(() => _activeTab = _ShieldInputTab.scan),
@@ -198,9 +199,9 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
 
                 // PROTECTION LEVEL (Personal | Financial | Strict)
                 if (_activeTab != _ShieldInputTab.scan) ...[
-                  const Text(
-                    'PROTECTION LEVEL',
-                    style: TextStyle(
+                  Text(
+                    context.tr('shield.protectionLevel'),
+                    style: const TextStyle(
                       color: AppColors.slateMuted,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
@@ -238,10 +239,10 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                         : const Icon(Icons.shield_outlined, size: 20),
                     label: Text(
                       isLoading
-                          ? 'Scanning & Pseudonymizing...'
+                          ? context.tr('shield.scanning')
                           : (_activeTab == _ShieldInputTab.text
-                              ? 'Protect Text'
-                              : 'Protect Document'),
+                              ? context.tr('shield.protectText')
+                              : context.tr('shield.protectDocument')),
                     ),
                   ),
                 ],
@@ -281,10 +282,10 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Document / Prompt Text (AR / FR / EN)',
-                    style: TextStyle(
+                    context.tr('shield.documentPromptTitle'),
+                    style: const TextStyle(
                       color: AppColors.sovereignNavy,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -300,7 +301,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                             _textController.clear();
                           }),
                   icon: const Icon(Icons.clear_rounded, size: 16),
-                  label: const Text('Clear'),
+                  label: Text(context.tr('shield.clear')),
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                   ),
@@ -319,9 +320,8 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                     ? TextAlign.right
                     : TextAlign.left,
                 style: const TextStyle(fontSize: 14, height: 1.5),
-                decoration: const InputDecoration(
-                  hintText:
-                      'Paste Arabic, French, or English text containing RIB, CCP, NIF, NIN, Card, or Phone...',
+                decoration: InputDecoration(
+                  hintText: context.tr('shield.inputHint'),
                 ),
               ),
             ),
@@ -363,10 +363,10 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Select Document\n(PDF, DOCX, JPG, PNG)',
+                    Text(
+                      context.tr('shield.selectDocument'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.sovereignNavy,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -374,9 +374,9 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Max 10 MB • Local Processing',
-                      style: TextStyle(
+                    Text(
+                      context.tr('shield.maxSizeLocal'),
+                      style: const TextStyle(
                         color: AppColors.slateMuted,
                         fontSize: 12,
                       ),
@@ -445,9 +445,9 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                         color: AppColors.slateSurface,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text(
-                        'Ready to Scan - 5 PII detected',
-                        style: TextStyle(
+                      child: Text(
+                        context.tr('shield.readyToScan'),
+                        style: const TextStyle(
                           color: AppColors.slateInk,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -472,7 +472,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              // Top Alignment Pill ("Align Document • كشف المستند")
+              // Top Alignment Pill
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -480,20 +480,20 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.circle,
                       size: 9,
                       color: AppColors.safeEmerald,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Align Document • كشف المستند',
+                        context.tr('shield.alignDocument'),
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: AppColors.sovereignNavy,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -579,9 +579,9 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'OpenCV Document Alignment',
-                style: TextStyle(
+              Text(
+                context.tr('shield.opencvCaption'),
+                style: const TextStyle(
                   color: Color(0xFFCBD5E1),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -645,9 +645,9 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Text(
-                  'Hold steady • Auto-detecting edges',
-                  style: TextStyle(
+                child: Text(
+                  context.tr('shield.holdSteady'),
+                  style: const TextStyle(
                     color: AppColors.sovereignNavy,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,

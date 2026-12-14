@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/features/evaluation/domain/entities/audit_log_entry.dart';
-import 'package:himayagate_mobile/features/evaluation/domain/entities/evaluation_report.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/evaluation/domain/entities/audit_log_entry.dart';
+import 'package:privagate_mobile/features/evaluation/domain/entities/evaluation_report.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 class EvaluationState extends Equatable {
   final bool isLoadingReport;

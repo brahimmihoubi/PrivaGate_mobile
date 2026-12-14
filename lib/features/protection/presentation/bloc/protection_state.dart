@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/vault_session.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/vault_session.dart';
 
 enum ProtectionStatus {
   initial,

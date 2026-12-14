@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_event.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_state.dart';
-import 'package:himayagate_mobile/features/protection/presentation/pages/diff_inspector_page.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/entity_badge_chip.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/highlighted_protected_text.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
+import 'package:privagate_mobile/features/protection/presentation/pages/diff_inspector_page.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/entity_badge_chip.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/highlighted_protected_text.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 
 class ShieldResultPage extends StatelessWidget {
   final AuthUser user;
@@ -62,7 +63,7 @@ class ShieldResultPage extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Protected Output'),
+            title: Text(context.tr('result.title')),
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: 12),
@@ -227,8 +228,8 @@ class ShieldResultPage extends StatelessWidget {
                             children: [
                               Text(
                                 state.showStrictPreview
-                                    ? 'Strict Over-Masked Diff'
-                                    : 'Safe Text Ready for AI',
+                                    ? context.tr('result.strictDiffTitle')
+                                    : context.tr('result.safeTextTitle'),
                                 style: const TextStyle(
                                   color: AppColors.sovereignNavy,
                                   fontSize: 14,
@@ -251,8 +252,8 @@ class ShieldResultPage extends StatelessWidget {
                                   ),
                                   child: Text(
                                     state.showStrictPreview
-                                        ? 'Show Balanced'
-                                        : 'Compare Strict',
+                                        ? context.tr('result.showBalanced')
+                                        : context.tr('result.compareStrict'),
                                     style: const TextStyle(fontSize: 12),
                                   ),
                                 ),
@@ -286,7 +287,7 @@ class ShieldResultPage extends StatelessWidget {
                               }
                             },
                             icon: const Icon(Icons.copy_rounded, size: 18),
-                            label: const Text('Copy Protected Text for AI'),
+                            label: Text(context.tr('result.copyForAi')),
                           ),
                           const SizedBox(height: 10),
                           OutlinedButton.icon(
@@ -304,7 +305,7 @@ class ShieldResultPage extends StatelessWidget {
                               Icons.compare_arrows_rounded,
                               size: 18,
                             ),
-                            label: const Text('Inspect Diff (Mask / See)'),
+                            label: Text(context.tr('result.inspectDiff')),
                           ),
                         ],
                       ),

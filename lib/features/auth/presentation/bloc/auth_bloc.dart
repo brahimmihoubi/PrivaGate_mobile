@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/usecases/usecase.dart';
-import 'package:himayagate_mobile/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_event.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_state.dart';
+import 'package:privagate_mobile/core/usecases/usecase.dart';
+import 'package:privagate_mobile/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:privagate_mobile/features/auth/presentation/bloc/auth_event.dart';
+import 'package:privagate_mobile/features/auth/presentation/bloc/auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LoginUseCase loginUseCase;

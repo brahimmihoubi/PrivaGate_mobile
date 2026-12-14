@@ -22,7 +22,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const HimayaGateApp(skipSplash: true));
+    await tester.pumpWidget(const PrivaGateApp(skipSplash: true));
     await tester.pumpAndSettle();
 
     expect(find.text('PRIVAGATE'), findsOneWidget);
@@ -47,7 +47,7 @@ void main() {
     // Tab 2: Vault (Ephemeral Vault)
     await tester.tap(find.text('Vault').last);
     await tester.pumpAndSettle();
-    expect(find.text('Ephemeral Vault • الخزنة المؤقتة'), findsOneWidget);
+    expect(find.text('Ephemeral Vault'), findsOneWidget);
     expect(find.text('Extrait_CCP_Benali.pdf'), findsOneWidget);
 
     // Tab 3: Policy (Policy & Audit)
@@ -67,5 +67,38 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Demo & Connectivity Settings'), findsOneWidget);
+
+    // Open modern PrivagateDrawer from the streamlined AppBar menu button
+    await tester.tap(find.byTooltip('Open navigation menu').last);
+    await tester.pumpAndSettle();
+    expect(find.text('WORKSPACE'), findsOneWidget);
+    expect(find.text('LANGUAGE / اللغة'), findsOneWidget);
+    expect(find.text('Sign Out'), findsOneWidget);
+
+    // Switch language to FR inside the drawer -> verify live French UI updates!
+    await tester.ensureVisible(find.text('Français'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Français'));
+    await tester.pumpAndSettle();
+    expect(sl<RuntimeConfig>().languageCode, 'FR');
+    expect(find.text('Se déconnecter'), findsOneWidget);
+
+    // Navigate back to Shield Workspace via the French drawer item
+    await tester.ensureVisible(find.text('Espace de protection'));
+    await tester.pumpAndSettle();
+    expect(find.text('ESPACE DE TRAVAIL'), findsOneWidget);
+    await tester.tap(find.text('Espace de protection'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alignement de document OpenCV'), findsOneWidget);
+    expect(find.text('Protection'), findsOneWidget);
+    expect(find.text('Coffre'), findsOneWidget);
+    expect(find.text('Audit'), findsOneWidget);
+    expect(find.text('Paramètres'), findsOneWidget);
+
+    // Verify Policy & Audit tab is also live-translated to French
+    await tester.tap(find.text('Audit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Politique & Audit'), findsOneWidget);
+    expect(find.text('Conforme • Lois 18-07 & 25-11'), findsOneWidget);
   });
 }

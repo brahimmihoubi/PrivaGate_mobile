@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
-import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
 
 abstract class AuthRepository {
   Future<Either<Failure, AuthUser>> login({

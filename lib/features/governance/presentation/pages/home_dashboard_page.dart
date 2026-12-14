@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/pages/audit_log_proof_page.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_event.dart';
-import 'package:himayagate_mobile/features/governance/presentation/bloc/governance_state.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_state.dart';
-import 'package:himayagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/pages/audit_log_proof_page.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_event.dart';
+import 'package:privagate_mobile/features/governance/presentation/bloc/governance_state.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
+import 'package:privagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 
 /// Screen 3 — Command Overview Dashboard (Tab 1 of MainShellPage).
 class HomeDashboardPage extends StatefulWidget {

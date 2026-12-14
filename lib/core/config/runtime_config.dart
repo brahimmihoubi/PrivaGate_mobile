@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Mutable runtime configuration singleton registered in `get_it`.
@@ -9,8 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// live inside `GovControlPage` without rebuilding the APK during judging.
 /// Persists only non-PII connectivity settings.
 class RuntimeConfig extends ChangeNotifier {
-  static const _kBaseUrlKey = 'himayagate_runtime_base_url';
-  static const _kApiModeKey = 'himayagate_runtime_api_mode';
+  static const _kBaseUrlKey = 'privagate_runtime_base_url';
+  static const _kApiModeKey = 'privagate_runtime_api_mode';
 
   /// Language code (`EN`, `FR`, `AR`) for the PRIVAGATE top bar switcher.
   static const _kLanguageKey = 'privagate_language_code';

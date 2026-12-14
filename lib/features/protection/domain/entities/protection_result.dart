@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/detected_span.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/detected_span.dart';
 
 /// Protection level (PRIVAGATE SRS Section 4.5).
 enum ProtectionMode {

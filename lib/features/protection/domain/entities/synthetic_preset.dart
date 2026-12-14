@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 /// 4 one-click 100% synthetic Algerian banking presets (SRS FR-1).
 class SyntheticPreset extends Equatable {

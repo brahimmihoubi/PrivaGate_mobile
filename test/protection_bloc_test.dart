@@ -1,19 +1,19 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
-import 'package:himayagate_mobile/features/protection/data/datasources/protection_mock_datasource.dart';
-import 'package:himayagate_mobile/features/protection/data/datasources/protection_remote_datasource.dart';
-import 'package:himayagate_mobile/features/protection/data/repositories/protection_repository_impl.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/synthetic_preset.dart';
-import 'package:himayagate_mobile/features/protection/domain/usecases/protect_file_usecase.dart';
-import 'package:himayagate_mobile/features/protection/domain/usecases/protect_text_usecase.dart';
-import 'package:himayagate_mobile/features/protection/domain/usecases/vault_usecases.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_event.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_state.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/features/protection/data/datasources/protection_mock_datasource.dart';
+import 'package:privagate_mobile/features/protection/data/datasources/protection_remote_datasource.dart';
+import 'package:privagate_mobile/features/protection/data/repositories/protection_repository_impl.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/synthetic_preset.dart';
+import 'package:privagate_mobile/features/protection/domain/usecases/protect_file_usecase.dart';
+import 'package:privagate_mobile/features/protection/domain/usecases/protect_text_usecase.dart';
+import 'package:privagate_mobile/features/protection/domain/usecases/vault_usecases.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockProtectionRemoteDataSource extends Mock

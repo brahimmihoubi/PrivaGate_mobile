@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/config/runtime_config.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/core/widgets/curved_bottom_nav_bar.dart';
-import 'package:himayagate_mobile/features/auth/domain/entities/auth_user.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:himayagate_mobile/features/auth/presentation/bloc/auth_event.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/pages/evaluation_lab_page.dart';
-import 'package:himayagate_mobile/features/governance/presentation/pages/gov_control_page.dart';
-import 'package:himayagate_mobile/features/protection/presentation/pages/shield_input_page.dart';
-import 'package:himayagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
-import 'package:himayagate_mobile/injection_container.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/curved_bottom_nav_bar.dart';
+import 'package:privagate_mobile/core/widgets/privagate_drawer.dart';
+import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/pages/audit_log_proof_page.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/pages/evaluation_lab_page.dart';
+import 'package:privagate_mobile/features/governance/presentation/pages/gov_control_page.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/presentation/pages/shield_input_page.dart';
+import 'package:privagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
+import 'package:privagate_mobile/injection_container.dart';
 
-/// 4-Tab Application Shell for PRIVAGATE with persistent shared [CurvedBottomNavBar]
-/// and per-tab nested [Navigator] stacks:
+/// 4-Tab Application Shell for PRIVAGATE with persistent shared [CurvedBottomNavBar],
+/// modern [PrivagateDrawer], streamlined AppBar, and per-tab nested [Navigator] stacks:
 /// 1. Shield   -> `ShieldInputPage` [Text | File | Scan] -> `ShieldResultPage` -> `DiffInspectorPage`
 /// 2. Vault    -> `VaultSessionPage` (Ephemeral Vault TTL, Rehydrate & Purge)
 /// 3. Policy   -> `EvaluationLabPage` (Policy & Audit) -> `AuditLogProofPage`
@@ -33,6 +37,7 @@ class MainShellPage extends StatefulWidget {
 }
 
 class _MainShellPageState extends State<MainShellPage> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late int _currentIndex;
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
@@ -54,6 +59,18 @@ class _MainShellPageState extends State<MainShellPage> {
     setState(() => _currentIndex = index);
   }
 
+  void _openAuditProofFromDrawer() {
+    setState(() => _currentIndex = 2);
+    _navigatorKeys[2].currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: context.read<EvaluationBloc>(),
+          child: const AuditLogProofPage(),
+        ),
+      ),
+    );
+  }
+
   void _showHowItWorksSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
@@ -62,46 +79,44 @@ class _MainShellPageState extends State<MainShellPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => const SafeArea(
+      builder: (ctx) => SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'How PRIVAGATE Works',
-                style: TextStyle(
+                ctx.tr('howItWorks.title'),
+                style: const TextStyle(
                   color: AppColors.sovereignNavy,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
               Text(
-                'Protect Before You Share — Compliant with Algerian Law 18-07 & Law 25-11.',
-                style: TextStyle(color: AppColors.slateMuted, fontSize: 12.5),
+                ctx.tr('howItWorks.subtitle'),
+                style:
+                    const TextStyle(color: AppColors.slateMuted, fontSize: 12.5),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               _StepRow(
                 icon: Icons.document_scanner_rounded,
-                title: '1. Multi-Layer Detection (Regex + NER + OCR + OpenCV)',
-                subtitle:
-                    'Detects names, addresses, Algerian phones, RIB/RIP, CCP, NIF, NIN, and cards across text, PDF, DOCX, and camera scans.',
+                title: ctx.tr('howItWorks.step1Title'),
+                subtitle: ctx.tr('howItWorks.step1Body'),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               _StepRow(
                 icon: Icons.hub_rounded,
-                title: '2. Consistent Pseudonymization (3 Protection Levels)',
-                subtitle:
-                    'Choose Personal, Financial, or Strict protection while preserving operational utility for AI analysis.',
+                title: ctx.tr('howItWorks.step2Title'),
+                subtitle: ctx.tr('howItWorks.step2Body'),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               _StepRow(
                 icon: Icons.workspace_premium_outlined,
-                title: '3. Ephemeral Vault & Digital Certificate',
-                subtitle:
-                    'In-memory RAM mappings auto-purge in 15m with SHA-256 verification and zero raw PII in logs.',
+                title: ctx.tr('howItWorks.step3Title'),
+                subtitle: ctx.tr('howItWorks.step3Body'),
               ),
             ],
           ),
@@ -110,6 +125,8 @@ class _MainShellPageState extends State<MainShellPage> {
     );
   }
 
+  /// Streamlined AppBar: Drawer menu button + PRIVAGATE brand + compact engine status pill.
+  /// Language selector, Help, and Sign Out are organized cleanly inside [PrivagateDrawer].
   PreferredSizeWidget _buildRootAppBar(BuildContext context) {
     final runtimeConfig =
         sl.isRegistered<RuntimeConfig>() ? sl<RuntimeConfig>() : null;
@@ -119,18 +136,28 @@ class _MainShellPageState extends State<MainShellPage> {
       foregroundColor: AppColors.sovereignNavy,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      leading: IconButton(
+        tooltip: 'Open navigation menu',
+        icon: const Icon(
+          Icons.menu_rounded,
+          color: AppColors.sovereignNavy,
+          size: 24,
+        ),
+        onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+      ),
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),
         child: Divider(height: 1, color: AppColors.slateBorder),
       ),
+      titleSpacing: 0,
       title: const Row(
         children: [
           Icon(
             Icons.shield_rounded,
-            size: 22,
+            size: 21,
             color: AppColors.sovereignNavy,
           ),
-          SizedBox(width: 8),
+          SizedBox(width: 7),
           Flexible(
             child: Text(
               'PRIVAGATE',
@@ -146,33 +173,20 @@ class _MainShellPageState extends State<MainShellPage> {
         ],
       ),
       actions: [
-        if (runtimeConfig != null)
-          ListenableBuilder(
-            listenable: runtimeConfig,
-            builder: (context, _) => _LanguageSwitcher(
-              activeCode: runtimeConfig.languageCode,
-              onSelected: runtimeConfig.updateLanguage,
-            ),
+        Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: Center(
+            child: runtimeConfig != null
+                ? ListenableBuilder(
+                    listenable: runtimeConfig,
+                    builder: (context, _) => SourceStatusBadge(
+                      source: runtimeConfig.detectedSource,
+                    ),
+                  )
+                : const SourceStatusBadge(
+                    source: DataSourceType.mockFallback,
+                  ),
           ),
-        IconButton(
-          tooltip: 'How PRIVAGATE Works',
-          icon: const Icon(
-            Icons.help_outline_rounded,
-            size: 20,
-            color: AppColors.slateMuted,
-          ),
-          onPressed: () => _showHowItWorksSheet(context),
-        ),
-        IconButton(
-          tooltip: 'Sign out',
-          icon: const Icon(
-            Icons.logout_rounded,
-            size: 19,
-            color: AppColors.slateMuted,
-          ),
-          onPressed: () {
-            context.read<AuthBloc>().add(const AuthLogoutRequested());
-          },
         ),
       ],
     );
@@ -202,12 +216,24 @@ class _MainShellPageState extends State<MainShellPage> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
+        if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+          _scaffoldKey.currentState?.closeDrawer();
+          return;
+        }
         final currentNav = _navigatorKeys[_currentIndex].currentState;
         if (currentNav != null && currentNav.canPop()) {
           currentNav.pop();
         }
       },
       child: Scaffold(
+        key: _scaffoldKey,
+        drawer: PrivagateDrawer(
+          user: widget.user,
+          currentIndex: _currentIndex,
+          onSelectTab: _onSelectTab,
+          onOpenAuditProof: _openAuditProofFromDrawer,
+          onShowHowItWorks: () => _showHowItWorksSheet(context),
+        ),
         body: IndexedStack(
           index: _currentIndex,
           children: [
@@ -232,62 +258,33 @@ class _MainShellPageState extends State<MainShellPage> {
             ),
           ],
         ),
-        bottomNavigationBar: CurvedBottomNavBar.privagate(
+        bottomNavigationBar: CurvedBottomNavBar(
           currentIndex: _currentIndex,
           onTap: _onSelectTab,
+          items: [
+            CurvedNavItem(
+              icon: Icons.shield_outlined,
+              activeIcon: Icons.shield_rounded,
+              label: context.tr('nav.shield'),
+            ),
+            CurvedNavItem(
+              icon: Icons.account_balance_wallet_outlined,
+              activeIcon: Icons.account_balance_wallet_rounded,
+              label: context.tr('nav.vault'),
+            ),
+            CurvedNavItem(
+              icon: Icons.verified_user_outlined,
+              activeIcon: Icons.verified_user_rounded,
+              label: context.tr('nav.policy'),
+            ),
+            CurvedNavItem(
+              icon: Icons.settings_outlined,
+              activeIcon: Icons.settings_rounded,
+              label: context.tr('nav.settings'),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-/// Compact `EN | FR | عربي` language toggle matching Screen 1.
-class _LanguageSwitcher extends StatelessWidget {
-  final String activeCode;
-  final ValueChanged<String> onSelected;
-
-  const _LanguageSwitcher({
-    required this.activeCode,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const items = [('EN', 'EN'), ('FR', 'FR'), ('AR', 'عربي')];
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 2),
-              child: Text(
-                '|',
-                style: TextStyle(color: AppColors.slateBorder, fontSize: 11),
-              ),
-            ),
-          InkWell(
-            onTap: () => onSelected(items[i].$1),
-            borderRadius: BorderRadius.circular(6),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: Text(
-                items[i].$2,
-                style: TextStyle(
-                  color: activeCode == items[i].$1
-                      ? AppColors.sovereignNavy
-                      : AppColors.slateMuted,
-                  fontSize: 11.5,
-                  fontWeight: activeCode == items[i].$1
-                      ? FontWeight.w800
-                      : FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

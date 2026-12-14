@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "dz.himayagate" "\0"
-            VALUE "FileDescription", "himayagate_mobile" "\0"
+            VALUE "CompanyName", "dz.privagate" "\0"
+            VALUE "FileDescription", "privagate_mobile" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "himayagate_mobile" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 dz.himayagate. All rights reserved." "\0"
-            VALUE "OriginalFilename", "himayagate_mobile.exe" "\0"
-            VALUE "ProductName", "himayagate_mobile" "\0"
+            VALUE "InternalName", "privagate_mobile" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 dz.privagate. All rights reserved." "\0"
+            VALUE "OriginalFilename", "privagate_mobile.exe" "\0"
+            VALUE "ProductName", "PrivaGate" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

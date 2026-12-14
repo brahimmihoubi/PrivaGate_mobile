@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/usecases/usecase.dart';
-import 'package:himayagate_mobile/features/evaluation/domain/usecases/evaluation_usecases.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
+import 'package:privagate_mobile/core/usecases/usecase.dart';
+import 'package:privagate_mobile/features/evaluation/domain/usecases/evaluation_usecases.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
 
 class EvaluationBloc extends Bloc<EvaluationEvent, EvaluationState> {
   final RunEvaluationUseCase runEvaluationUseCase;

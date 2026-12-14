@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/vault_session.dart';
-import 'package:himayagate_mobile/features/protection/domain/usecases/protect_file_usecase.dart';
-import 'package:himayagate_mobile/features/protection/domain/usecases/protect_text_usecase.dart';
-import 'package:himayagate_mobile/features/protection/domain/usecases/vault_usecases.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_event.dart';
-import 'package:himayagate_mobile/features/protection/presentation/bloc/protection_state.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/vault_session.dart';
+import 'package:privagate_mobile/features/protection/domain/usecases/protect_file_usecase.dart';
+import 'package:privagate_mobile/features/protection/domain/usecases/protect_text_usecase.dart';
+import 'package:privagate_mobile/features/protection/domain/usecases/vault_usecases.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
 
 class ProtectionBloc extends Bloc<ProtectionEvent, ProtectionState> {
   static const Duration defaultVaultTtl = Duration(minutes: 15);

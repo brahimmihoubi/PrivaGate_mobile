@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:himayagate_mobile/core/network/token_storage.dart';
+import 'package:privagate_mobile/core/network/token_storage.dart';
 
 /// Injects the Laravel Sanctum Bearer token and enforces Zero-PII HTTP hygiene.
 ///

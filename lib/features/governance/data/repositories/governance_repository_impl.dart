@@ -1,13 +1,13 @@
 import 'package:dartz/dartz.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/config/runtime_config.dart';
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
-import 'package:himayagate_mobile/features/governance/data/datasources/governance_mock_datasource.dart';
-import 'package:himayagate_mobile/features/governance/data/datasources/governance_remote_datasource.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/institution.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
-import 'package:himayagate_mobile/features/governance/domain/repositories/governance_repository.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/features/governance/data/datasources/governance_mock_datasource.dart';
+import 'package:privagate_mobile/features/governance/data/datasources/governance_remote_datasource.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/institution.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/telemetry_summary.dart';
+import 'package:privagate_mobile/features/governance/domain/repositories/governance_repository.dart';
 
 class GovernanceRepositoryImpl implements GovernanceRepository {
   final GovernanceRemoteDataSource remoteDataSource;

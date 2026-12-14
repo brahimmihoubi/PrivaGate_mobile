@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
-import 'package:himayagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 
 /// Screen 8 — Zero-Leakage Audit Logs & Interactive "Verify Zero PII" Search.
 class AuditLogProofPage extends StatefulWidget {
@@ -36,7 +37,7 @@ class _AuditLogProofPageState extends State<AuditLogProofPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Zero-Leakage Audit Proof'),
+        title: Text(context.tr('audit.title')),
         actions: [
           BlocBuilder<EvaluationBloc, EvaluationState>(
             builder: (context, state) => Padding(
@@ -62,18 +63,18 @@ class _AuditLogProofPageState extends State<AuditLogProofPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'Verify Zero PII in Logs & Database',
-                          style: TextStyle(
+                        Text(
+                          context.tr('audit.verifyTitle'),
+                          style: const TextStyle(
                             color: AppColors.sovereignNavy,
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
-                          'Search any masked synthetic name, RIB, or phone (e.g. كريم بن علي or 00799999) across all audit payloads.',
-                          style: TextStyle(
+                        Text(
+                          context.tr('audit.verifySubtitle'),
+                          style: const TextStyle(
                             color: AppColors.slateMuted,
                             fontSize: 12,
                           ),
@@ -85,7 +86,7 @@ class _AuditLogProofPageState extends State<AuditLogProofPage> {
                               .read<EvaluationBloc>()
                               .add(ZeroPiiSearchChanged(val)),
                           decoration: InputDecoration(
-                            hintText: 'Type a masked name or RIB to verify…',
+                            hintText: context.tr('audit.searchHint'),
                             prefixIcon: const Icon(Icons.search_rounded),
                             suffixIcon: hasQuery
                                 ? IconButton(
@@ -155,7 +156,7 @@ class _AuditLogProofPageState extends State<AuditLogProofPage> {
                                 Expanded(
                                   child: Text(
                                     zeroMatches
-                                        ? '0 Matches Found in Logs or Database — Zero Leakage Confirmed'
+                                        ? context.tr('audit.zeroMatchesConfirmed')
                                         : '${state.piiSearchMatches} metadata match(es) found (non-PII fields such as bank code or IP).',
                                     style: TextStyle(
                                       color: zeroMatches
@@ -180,12 +181,15 @@ class _AuditLogProofPageState extends State<AuditLogProofPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Sanitized Audit Events (Metadata Only)',
-                      style: TextStyle(
-                        color: AppColors.sovereignNavy,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        context.tr('audit.sanitizedEvents'),
+                        style: const TextStyle(
+                          color: AppColors.sovereignNavy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     IconButton(

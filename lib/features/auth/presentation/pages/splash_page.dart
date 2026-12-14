@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:himayagate_mobile/core/network/dio_client.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/injection_container.dart';
+import 'package:privagate_mobile/core/network/dio_client.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/injection_container.dart';
 
 /// Screen 1 — Fast 1.2s Functional Splash Screen with silent `/health` probe.
 class SplashPage extends StatefulWidget {

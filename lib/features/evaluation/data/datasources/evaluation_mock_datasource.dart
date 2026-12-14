@@ -1,7 +1,7 @@
-import 'package:himayagate_mobile/features/evaluation/data/models/audit_log_entry_model.dart';
-import 'package:himayagate_mobile/features/evaluation/data/models/evaluation_report_model.dart';
-import 'package:himayagate_mobile/features/evaluation/domain/entities/audit_log_entry.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/evaluation/data/models/audit_log_entry_model.dart';
+import 'package:privagate_mobile/features/evaluation/data/models/evaluation_report_model.dart';
+import 'package:privagate_mobile/features/evaluation/domain/entities/audit_log_entry.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 /// Canonical Mock Fallback DataSource matching SRS Sections 8.C & 8.D 1:1.
 class EvaluationMockDataSource {

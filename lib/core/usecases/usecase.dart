@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
 
 /// Base contract for Clean Architecture Domain UseCases.
 abstract class UseCase<T, Params> {

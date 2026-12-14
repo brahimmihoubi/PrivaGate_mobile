@@ -6,8 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Zero-PII Policy: Raw customer text, protected text, and vault mappings
 /// are NEVER persisted to local storage.
 class TokenStorage {
-  static const _kTokenKey = 'himayagate_sanctum_token';
-  static const _kUserProfileKey = 'himayagate_user_profile';
+  static const _kTokenKey = 'privagate_sanctum_token';
+  static const _kUserProfileKey = 'privagate_user_profile';
 
   final SharedPreferences _prefs;
 

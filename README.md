@@ -1,4 +1,4 @@
-# PRIVAGATE Mobile (`himayagate_mobile`)
+# PRIVAGATE Mobile (`privagate_mobile`)
 
 **PRIVAGATE — Protect Before You Share.**  
 Sovereign Flutter mobile application built with Feature-First Clean Architecture (`Presentation -> Domain <- Data`), BLoC state management (`flutter_bloc`), Dependency Injection (`get_it`), and a Hybrid Live-First + Mock Fallback data layer.
@@ -41,7 +41,11 @@ PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, a
   - `lib/core/theme/app_theme.dart` — Material 3 light theme using Sovereign Navy (`#0B1F3A`), Protection Cobalt (`#2563EB`), Safe Emerald (`#10B981`), Risk Crimson (`#EF4444`), Warning Amber (`#D97706`), and Slate Surface (`#F8FAFC`), plus `TextDirectionHelper` for automatic Arabic RTL / French-English LTR text alignment.
 - **Shared Navigation & Widgets:**
   - `lib/core/widgets/curved_bottom_nav_bar.dart` — Reusable `CurvedBottomNavBar`, `CurvedNavItem`, and `CurvedBottomNavBar.privagate(...)` factory featuring a `CustomPainter` sliding semicircular concave cradle (`Curves.easeOutCubic`, `380 ms`), Sovereign Navy rim contrast, floating white circular emblem with clipped rise-from-bottom spring icon animation (`Curves.easeOutBack`), SafeArea handling, and haptic feedback.
-  - `lib/core/navigation/main_shell_page.dart` — 4-tab application shell hosting persistent per-tab nested `Navigator` stacks, `PRIVAGATE` root AppBar with `EN | FR | عربي` language toggle, "How PRIVAGATE Works" bottom sheet, re-tap-to-root, and `PopScope` back handling.
+  - `lib/core/widgets/privagate_drawer.dart` — Modern rounded Sovereign BankTech navigation drawer housing the user/institution profile header (`IP DZ`, `Law 18-07 & 25-11`, live `SourceStatusBadge`), primary 4-tab workspace navigation synced with `CurvedBottomNavBar` (with live active Vault count badge), compliance shortcuts (`Verify Zero-PII Audit Logs`, `How PRIVAGATE Works`), segmented `English | Français | عربي` language switcher, and pinned `Sign Out` footer.
+  - `lib/core/navigation/main_shell_page.dart` — 4-tab application shell hosting persistent per-tab nested `Navigator` stacks, a streamlined AppBar (drawer menu trigger, `PRIVAGATE` shield title, and compact `SourceStatusBadge`), re-tap-to-root, and `PopScope` back/drawer handling.
+- **Multi-Language JSON Localization (`assets/lang/`, `lib/core/l10n/`):**
+  - `assets/lang/en.json`, `assets/lang/fr.json`, and `assets/lang/ar.json` — Complete 100%-key-parity translation dictionaries covering all screens, navigation items, drawer labels, protection levels, vault sessions, policy/audit views, settings, and help copy.
+  - `lib/core/l10n/app_localizations.dart` — Lightweight JSON loader (`AppLocalizations.load`) with dot-notation lookup (`t('shield.protectDocument')`), automatic English fallback, and `isRtl` flag for Arabic (`AR`).
 - **Base UseCase Contract:**
   - `lib/core/usecases/usecase.dart` — `UseCase<T, Params>` and `NoParams`.
 
@@ -93,13 +97,14 @@ Powers **Tab 4 (`Settings`)** and includes the reusable command overview dashboa
   - `PRIVAGATE (Hybrid Mode)`
   - `PRIVAGATE (Mock Demo)`
   - `PRIVAGATE (Live Mode)`
-- **Android Gradle Alignment (`android/settings.gradle.kts`):** Includes a `gradle.beforeProject` resolution rule aligning `org.jetbrains.kotlin:kotlin-gradle-plugin` across all Flutter plugin subprojects (including `:shared_preferences_android`) to the project's cached Kotlin `2.1.0` plugin so offline/restricted-DNS Android builds succeed cleanly.
+- **Android Gradle & NDK Alignment (`android/settings.gradle.kts`, `android/app/build.gradle.kts`):** Includes a `gradle.beforeProject` resolution rule aligning `org.jetbrains.kotlin:kotlin-gradle-plugin` across all Flutter plugin subprojects (including `:shared_preferences_android`) to the project's cached Kotlin `2.1.0` plugin, and pins `ndkVersion = "27.0.12077973"` to satisfy `file_picker`, `flutter_plugin_android_lifecycle`, and `shared_preferences_android`.
 - **Automated Test Suite (`test/`):**
   - `test/protection_bloc_test.dart` — Hybrid fallback, strict `422 ScannedPdfFailure` propagation, Protect -> Rehydrate -> Purge lifecycle.
   - `test/evaluation_bloc_test.dart` — Hybrid fallback and Zero-PII log search returning `0` matches.
   - `test/governance_bloc_test.dart` — Telemetry load, master `On / Off` toggle, institution activation.
   - `test/curved_bottom_nav_bar_test.dart` — `CurvedBottomNavBar.privagate` rendering, active notch animation, and tap callbacks.
-  - `test/widget_test.dart` — End-to-end `LoginPage` -> `BNA-DZ` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` navigation at mobile viewport (`430x932`).
+  - `test/localizations_test.dart` — Validates JSON syntax, 100% key parity across `en.json`, `fr.json`, and `ar.json`, `isRtl` resolution, and dot-notation lookups.
+  - `test/widget_test.dart` — End-to-end `LoginPage` -> `BNA-DZ` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` navigation, plus `PrivagateDrawer` open, `Français` language switch, and drawer-driven tab switching at mobile viewport (`430x932`).
 
 ---
 
@@ -126,5 +131,5 @@ flutter test
 ### Current Verification Status
 
 - `dart analyze lib test`: **0 issues**
-- `flutter test`: **7/7 tests passed**
+- `flutter test`: **8/8 tests passed**
 - `cd android && ./gradlew :app:tasks --offline`: **BUILD SUCCESSFUL**

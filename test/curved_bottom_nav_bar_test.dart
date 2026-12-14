@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:himayagate_mobile/core/widgets/curved_bottom_nav_bar.dart';
+import 'package:privagate_mobile/core/widgets/curved_bottom_nav_bar.dart';
 
 void main() {
   testWidgets(

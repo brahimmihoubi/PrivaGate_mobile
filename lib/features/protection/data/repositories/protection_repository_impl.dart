@@ -1,12 +1,12 @@
 import 'package:dartz/dartz.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/config/runtime_config.dart';
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/core/error/failures.dart';
-import 'package:himayagate_mobile/features/protection/data/datasources/protection_mock_datasource.dart';
-import 'package:himayagate_mobile/features/protection/data/datasources/protection_remote_datasource.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
-import 'package:himayagate_mobile/features/protection/domain/repositories/protection_repository.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/core/error/failures.dart';
+import 'package:privagate_mobile/features/protection/data/datasources/protection_mock_datasource.dart';
+import 'package:privagate_mobile/features/protection/data/datasources/protection_remote_datasource.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/domain/repositories/protection_repository.dart';
 
 /// Hybrid Live-First + Mock Fallback Repository (SRS Section 3 & Section 7).
 ///

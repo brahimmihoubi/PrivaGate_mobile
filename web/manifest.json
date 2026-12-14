@@ -1,11 +1,11 @@
 {
-    "name": "himayagate_mobile",
-    "short_name": "himayagate_mobile",
+    "name": "PRIVAGATE",
+    "short_name": "PRIVAGATE",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#10172A",
+    "theme_color": "#10172A",
+    "description": "PRIVAGATE — Sovereign Algerian Banking Data Protection & Pseudonymization Mobile Client.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

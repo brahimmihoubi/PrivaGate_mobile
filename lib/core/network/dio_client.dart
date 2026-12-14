@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/config/runtime_config.dart';
-import 'package:himayagate_mobile/core/network/auth_interceptor.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
+import 'package:privagate_mobile/core/network/auth_interceptor.dart';
 
-/// Configured [Dio] client for `himayagate-web-laravel` (`/api/v1`).
+/// Configured [Dio] client for `privagate-web-laravel` (`/api/v1`).
 ///
 /// - Dynamically applies [RuntimeConfig.baseUrl] and timeout before every
 ///   request so switching gateway URLs at runtime works immediately.

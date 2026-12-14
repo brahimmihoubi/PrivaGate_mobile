@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:himayagate_mobile/features/governance/domain/entities/institution.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/institution.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 class TelemetrySummary extends Equatable {
   final int activeInstitutions;

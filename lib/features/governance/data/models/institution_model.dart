@@ -1,4 +1,4 @@
-import 'package:himayagate_mobile/features/governance/domain/entities/institution.dart';
+import 'package:privagate_mobile/features/governance/domain/entities/institution.dart';
 
 class InstitutionModel extends Institution {
   const InstitutionModel({

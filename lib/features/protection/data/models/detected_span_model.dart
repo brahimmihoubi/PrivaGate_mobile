@@ -1,4 +1,4 @@
-import 'package:himayagate_mobile/features/protection/domain/entities/detected_span.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/detected_span.dart';
 
 class DetectedSpanModel extends DetectedSpan {
   const DetectedSpanModel({

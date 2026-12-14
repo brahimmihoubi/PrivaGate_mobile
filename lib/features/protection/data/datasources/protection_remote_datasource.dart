@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:himayagate_mobile/core/config/api_constants.dart';
-import 'package:himayagate_mobile/core/error/exceptions.dart';
-import 'package:himayagate_mobile/features/protection/data/models/protection_result_model.dart';
-import 'package:himayagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/error/exceptions.dart';
+import 'package:privagate_mobile/features/protection/data/models/protection_result_model.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
 abstract class ProtectionRemoteDataSource {
   Future<ProtectionResultModel> protectText({
@@ -152,7 +152,7 @@ class ProtectionRemoteDataSourceImpl implements ProtectionRemoteDataSource {
     if (status == 503) {
       return GatewayDisabledException(
         serverMessage ??
-            'HimayaGate global protection switch is currently turned OFF.',
+            'PrivaGate global protection switch is currently turned OFF.',
       );
     }
     if (status == 401) {

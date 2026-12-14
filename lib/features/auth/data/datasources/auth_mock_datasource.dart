@@ -1,5 +1,5 @@
-import 'package:himayagate_mobile/features/auth/data/datasources/auth_remote_datasource.dart';
-import 'package:himayagate_mobile/features/auth/data/models/auth_user_model.dart';
+import 'package:privagate_mobile/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:privagate_mobile/features/auth/data/models/auth_user_model.dart';
 
 /// Canonical synthetic Algerian bank demo profiles (SRS Section 8.B).
 class AuthMockDataSource {

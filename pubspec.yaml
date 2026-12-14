@@ -1,5 +1,5 @@
-name: himayagate_mobile
-description: "HimayaGate — Sovereign Algerian Banking Data Protection & Pseudonymization Mobile Client."
+name: privagate_mobile
+description: "PrivaGate — Sovereign Algerian Banking Data Protection & Pseudonymization Mobile Client."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -27,3 +27,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/lang/

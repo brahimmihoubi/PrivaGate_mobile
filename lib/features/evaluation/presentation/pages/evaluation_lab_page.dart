@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:himayagate_mobile/core/theme/app_theme.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
-import 'package:himayagate_mobile/features/evaluation/presentation/pages/audit_log_proof_page.dart';
+import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_event.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_state.dart';
+import 'package:privagate_mobile/features/evaluation/presentation/pages/audit_log_proof_page.dart';
 
 /// Tab 3 — PRIVAGATE Policy & Audit View matching Screen 4
 /// (Law 18-07 & 25-11 Compliance, Entity Breakdown, Leakage Check, SHA-256 Certificate).
@@ -53,13 +54,13 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
             padding: const EdgeInsets.all(16),
             children: [
               // Header Row ("Policy & Audit" + "Cert #PG-9F4A")
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
-                      'Policy & Audit',
-                      style: TextStyle(
+                      context.tr('policy.title'),
+                      style: const TextStyle(
                         color: AppColors.sovereignNavy,
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -67,7 +68,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
+                  const Text(
                     'Cert #PG-9F4A',
                     style: TextStyle(
                       color: AppColors.slateMuted,
@@ -80,7 +81,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
               ),
               const SizedBox(height: 12),
 
-              // Compliance Banner ("Compliant • Law 18-07 & 25-11")
+              // Compliance Banner
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -93,19 +94,19 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                     color: AppColors.safeEmerald.withValues(alpha: 0.45),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.check_rounded,
                       color: AppColors.safeEmerald,
                       size: 18,
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Compliant • Law 18-07 & 25-11',
-                        style: TextStyle(
+                        context.tr('policy.compliantBanner'),
+                        style: const TextStyle(
                           color: AppColors.safeEmerald,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -118,27 +119,27 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
               ),
               const SizedBox(height: 14),
 
-              // 2-Column KPI Cards (Screen 4: 12 Entities Masked | 96% Utility Score)
+              // 2-Column KPI Cards
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: _PolicyKpiCard(
                       value: '12',
-                      label: 'Entities Masked',
+                      label: context.tr('policy.entitiesMasked'),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _PolicyKpiCard(
                       value: '$utilityPct%',
-                      label: 'Utility Score',
+                      label: context.tr('policy.utilityScore'),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
 
-              // Entity Breakdown Card (Screen 4)
+              // Entity Breakdown Card
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -148,10 +149,10 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'Entity Breakdown',
-                              style: TextStyle(
+                              context.tr('policy.entityBreakdown'),
+                              style: const TextStyle(
                                 color: AppColors.sovereignNavy,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
@@ -169,25 +170,25 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      const _BreakdownRow(
-                        label: 'Names (NER):',
-                        value: '4 masked',
+                      _BreakdownRow(
+                        label: context.tr('policy.namesNer'),
+                        value: '4 ${context.tr('policy.maskedUnit')}',
                       ),
-                      const _BreakdownRow(
-                        label: 'RIB / CCP (Regex):',
-                        value: '3 masked',
+                      _BreakdownRow(
+                        label: context.tr('policy.ribCcpRegex'),
+                        value: '3 ${context.tr('policy.maskedUnit')}',
                       ),
-                      const _BreakdownRow(
-                        label: 'Phone Numbers:',
-                        value: '2 masked',
+                      _BreakdownRow(
+                        label: context.tr('policy.phoneNumbers'),
+                        value: '2 ${context.tr('policy.maskedUnit')}',
                       ),
-                      const _BreakdownRow(
-                        label: 'National ID (NIN):',
-                        value: '2 masked',
+                      _BreakdownRow(
+                        label: context.tr('policy.nationalId'),
+                        value: '2 ${context.tr('policy.maskedUnit')}',
                       ),
-                      const _BreakdownRow(
-                        label: 'Addresses:',
-                        value: '1 masked',
+                      _BreakdownRow(
+                        label: context.tr('policy.addresses'),
+                        value: '1 ${context.tr('policy.maskedUnit')}',
                         isLast: true,
                       ),
                     ],
@@ -196,7 +197,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
               ),
               const SizedBox(height: 12),
 
-              // Leakage Check Card (Screen 4 — taps through to Zero-PII Audit Log Proof)
+              // Leakage Check Card
               InkWell(
                 onTap: () {
                   Navigator.of(context).push(
@@ -209,9 +210,9 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                   );
                 },
                 borderRadius: BorderRadius.circular(14),
-                child: const Card(
+                child: Card(
                   child: Padding(
-                    padding: EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
                         Expanded(
@@ -219,17 +220,17 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Leakage Check:',
-                                style: TextStyle(
+                                context.tr('policy.leakageCheck'),
+                                style: const TextStyle(
                                   color: AppColors.sovereignNavy,
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              SizedBox(height: 3),
+                              const SizedBox(height: 3),
                               Text(
-                                '0 Leaks Detected (100% Secure)',
-                                style: TextStyle(
+                                context.tr('policy.zeroLeaks'),
+                                style: const TextStyle(
                                   color: AppColors.slateInk,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -238,7 +239,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                             ],
                           ),
                         ),
-                        Icon(
+                        const Icon(
                           Icons.chevron_right_rounded,
                           color: AppColors.slateMuted,
                         ),
@@ -249,7 +250,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
               ),
               const SizedBox(height: 12),
 
-              // Digitally Certified Card (SRS Section 6.2 & Screen 4)
+              // Digitally Certified Card
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -268,22 +269,22 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Digitally Certified',
-                              style: TextStyle(
+                              context.tr('policy.digitallyCertified'),
+                              style: const TextStyle(
                                 color: AppColors.sovereignNavy,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            SizedBox(height: 2),
+                            const SizedBox(height: 2),
                             Text(
-                              'Cert #PG-9F4A • SHA-256 Verified',
-                              style: TextStyle(
+                              context.tr('policy.certSubtitle'),
+                              style: const TextStyle(
                                 color: AppColors.slateMuted,
                                 fontSize: 12,
                               ),
