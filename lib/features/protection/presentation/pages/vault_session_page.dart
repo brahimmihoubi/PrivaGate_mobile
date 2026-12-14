@@ -101,14 +101,17 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                   .reduce((a, b) => a > b ? a : b);
 
           return SafeArea(
+            top: widget.showAppBar,
+            bottom: widget.showAppBar,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.screenPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Header Row
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         context.tr('vault.title'),
@@ -265,7 +268,7 @@ class _VaultSessionCard extends StatelessWidget {
     final isLowTtl = remaining.inMinutes < 3;
 
     return PrivagateSurfaceCard(
-      padding: const EdgeInsets.all(15),
+      padding: AppSpacing.cardPadding,
       child: Column(
         children: [
             Row(

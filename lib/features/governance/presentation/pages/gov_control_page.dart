@@ -223,10 +223,10 @@ class _GovControlPageState extends State<GovControlPage> {
               else
                 ...institutions.map((inst) {
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
                     child: Card(
                       child: Padding(
-                        padding: const EdgeInsets.all(14),
+                        padding: AppSpacing.cardPadding,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [

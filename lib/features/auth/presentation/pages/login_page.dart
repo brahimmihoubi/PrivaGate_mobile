@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/config/api_constants.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/privagate_logo_badge.dart';
 import 'package:privagate_mobile/features/auth/data/datasources/auth_mock_datasource.dart';
 import 'package:privagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:privagate_mobile/features/auth/presentation/bloc/auth_event.dart';
@@ -58,29 +59,21 @@ class _LoginPageState extends State<LoginPage> {
           final isLoading = state is AuthLoading;
 
           return SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+            child: Center(
+              child: SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                   const SizedBox(height: 12),
                   // Sovereign Branding Header
-                  Center(
-                    child: Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: AppColors.protectionCobalt.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppColors.protectionCobalt.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.shield_rounded,
-                        color: Colors.white,
-                        size: 36,
-                      ),
+                  const Center(
+                    child: PrivagateLogoBadge(
+                      size: 68,
+                      showGlow: true,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -270,7 +263,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    '100% synthetic Algerian banking data • Zero external AI APIs',
+                    'Synthetic DZ data • Local only',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Color(0xFF64748B),
@@ -280,7 +273,9 @@ class _LoginPageState extends State<LoginPage> {
                 ],
               ),
             ),
-          );
+          ),
+        ),
+      );
         },
       ),
     );

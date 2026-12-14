@@ -72,8 +72,9 @@ class ShieldResultPage extends StatelessWidget {
             trailing: SourceStatusBadge(source: result.source),
           ),
           body: SafeArea(
+            top: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.screenPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

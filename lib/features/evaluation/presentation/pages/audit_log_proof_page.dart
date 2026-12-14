@@ -62,6 +62,8 @@ class _AuditLogProofPageState extends State<AuditLogProofPage> {
               state.auditLogs.where((e) => e.rawPiiStored).length;
 
           return SafeArea(
+            top: false,
+            bottom: false,
             child: RefreshIndicator(
               onRefresh: () async {
                 context
@@ -304,7 +306,7 @@ class _AuditLogCard extends StatelessWidget {
         isBlocked ? AppColors.riskCrimson : AppColors.safeEmerald;
 
     return PrivagateSurfaceCard(
-      padding: const EdgeInsets.all(15),
+      padding: AppSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

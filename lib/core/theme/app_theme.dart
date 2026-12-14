@@ -101,7 +101,7 @@ class AppTypography {
 class AppSpacing {
   AppSpacing._();
 
-  static const EdgeInsets screenPadding = EdgeInsets.fromLTRB(16, 16, 16, 24);
+  static const EdgeInsets screenPadding = EdgeInsets.fromLTRB(16, 16, 16, 28);
   static const EdgeInsets cardPadding = EdgeInsets.all(16);
   static const double sectionGap = 18;
   static const double cardGap = 12;

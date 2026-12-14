@@ -45,9 +45,11 @@ class DioClient {
         InterceptorsWrapper(
           onRequest: (options, handler) {
             options.baseUrl = runtimeConfig!.baseUrl;
-            final timeout = runtimeConfig!.apiMode == ApiMode.hybrid
-                ? ApiConstants.hybridTimeout
-                : ApiConstants.liveTimeout;
+            final customTimeout = options.extra['customTimeout'] as Duration?;
+            final timeout = customTimeout ??
+                (runtimeConfig!.apiMode == ApiMode.hybrid
+                    ? ApiConstants.hybridTimeout
+                    : ApiConstants.liveTimeout);
             options.connectTimeout = timeout;
             options.receiveTimeout = timeout;
             options.sendTimeout = timeout;
@@ -59,7 +61,7 @@ class DioClient {
     dio.interceptors.add(authInterceptor);
   }
 
-  /// Lightweight liveness probe against `GET /api/v1/health` (1500 ms timeout).
+  /// Lightweight liveness probe against `GET /api/v1/health` (1000 ms timeout).
   Future<bool> probeHealth() async {
     if (runtimeConfig?.apiMode == ApiMode.mock) {
       runtimeConfig?.updateHealthStatus(
@@ -70,11 +72,13 @@ class DioClient {
     }
 
     try {
+      const probeTimeout = Duration(milliseconds: 1000);
       final response = await dio.get<dynamic>(
         ApiConstants.health,
         options: Options(
-          sendTimeout: ApiConstants.healthTimeout,
-          receiveTimeout: ApiConstants.healthTimeout,
+          sendTimeout: probeTimeout,
+          receiveTimeout: probeTimeout,
+          extra: const {'customTimeout': probeTimeout},
         ),
       );
       final ok = response.statusCode != null &&

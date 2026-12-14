@@ -77,9 +77,9 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
                     },
                     child: const Center(
                       child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
+                        Icons.arrow_back_rounded,
                         color: Colors.white,
-                        size: 19,
+                        size: 21,
                       ),
                     ),
                   ),
@@ -140,9 +140,9 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
                           ),
                         ),
                         if (hasUnreadNotifications)
-                          Positioned(
+                          PositionedDirectional(
                             top: 9,
-                            right: 10,
+                            end: 10,
                             child: Container(
                               width: 8.5,
                               height: 8.5,

@@ -25,8 +25,13 @@ class LocaleController extends ChangeNotifier {
   bool get isRtl => _current.isRtl;
 
   Future<void> init({AssetBundle? bundle}) async {
-    for (final code in AppLocalizations.supportedCodes) {
-      _cache[code] = await AppLocalizations.load(code, bundle: bundle);
+    final loaded = await Future.wait(
+      AppLocalizations.supportedCodes.map(
+        (code) => AppLocalizations.load(code, bundle: bundle),
+      ),
+    );
+    for (final l10n in loaded) {
+      _cache[l10n.languageCode] = l10n;
     }
     _applyCode(_runtimeConfig.languageCode);
   }

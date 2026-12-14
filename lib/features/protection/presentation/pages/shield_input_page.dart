@@ -173,6 +173,8 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
               ? AppBar(title: const Text('PRIVAGATE'))
               : null,
           body: SafeArea(
+            top: widget.showAppBar,
+            bottom: widget.showAppBar,
             child: ListView(
               padding: AppSpacing.screenPadding,
               children: [
@@ -366,7 +368,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
 
             // Selected File Preview Card (Screen 1)
             PrivagateSurfaceCard(
-              padding: const EdgeInsets.all(14),
+              padding: AppSpacing.cardPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

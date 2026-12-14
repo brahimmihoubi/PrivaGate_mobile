@@ -36,18 +36,23 @@ PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, a
 - **Networking & Zero-PII Hygiene:**
   - `lib/core/network/token_storage.dart` — Persists only the Sanctum token and non-PII user/institution profile.
   - `lib/core/network/auth_interceptor.dart` — Injects `Authorization: Bearer <token>` and `X-Client-Channel: mobile`; intentionally omits body logging so raw PII never appears in device logs.
-  - `lib/core/network/dio_client.dart` — Applies `RuntimeConfig.baseUrl` and timeouts dynamically on each request and exposes `probeHealth()` (`GET /api/v1/health`).
+  - `lib/core/network/dio_client.dart` — Applies `RuntimeConfig.baseUrl` and timeouts dynamically on each request (preserving per-request `customTimeout` overrides) and exposes `probeHealth()` (`GET /api/v1/health`, `1000 ms` timeout).
 - **Design System, Typography & RTL Support:**
-  - `lib/core/theme/app_theme.dart` — Material 3 light theme using the **Midnight Obsidian & Cyber Teal** palette (`#09131F` Obsidian Ink, `#132236` Deep Slate Night, `#0D9488` / `#F0FDFA` Cyber Teal, `#059669` Signal Emerald, `#E11D48` Muted Rose-Red, `#D97706` Warm Amber, `#F4F7FA` Cool Pearl, `#DDE5EF` Mist Slate), centralized `AppTypography` tokens (with `FontFeature.tabularFigures()` for jitter-free KPIs and TTL countdowns, plus monospace technical tokens), and `TextDirectionHelper` for automatic Arabic RTL / French-English LTR text alignment.
+  - `lib/core/theme/app_theme.dart` — Material 3 light theme using the **Midnight Obsidian & Cyber Teal** palette (`#09131F` Obsidian Ink, `#132236` Deep Slate Night, `#0D9488` / `#F0FDFA` Cyber Teal, `#059669` Signal Emerald, `#E11D48` Muted Rose-Red, `#D97706` Warm Amber, `#F4F7FA` Cool Pearl, `#DDE5EF` Mist Slate), full Material 3 `TextTheme` + centralized `AppTypography` tokens (with `FontFeature.tabularFigures()` for jitter-free KPIs and TTL countdowns, plus monospace technical tokens), and `TextDirectionHelper` for automatic Arabic RTL / French-English LTR text alignment.
 - **Shared Navigation & Widgets:**
-  - `lib/core/widgets/privagate_body_kit.dart` — Reusable UI/UX rule-enforcing body primitives (`PrivagateSectionHeader`, `PrivagateSurfaceCard`, `PrivagateTrustBanner`, `PrivagatePrimaryCta`, `PrivagateKpiTile`) backed by `AppSpacing` spatial rhythm tokens so Shield, Vault, Policy & Audit, and Settings share identical 60/30/10 visual hierarchy, `16px` card radii, subtle elevation, haptic micro-feedback, and RTL/overflow safety.
-  - `lib/core/widgets/curved_bottom_nav_bar.dart` — Reusable `CurvedBottomNavBar`, `CurvedNavItem`, and `CurvedBottomNavBar.privagate(...)` factory featuring a `CustomPainter` sliding semicircular concave cradle (`Curves.easeOutCubic`, `380 ms`), Sovereign Navy rim contrast, floating white circular emblem with clipped rise-from-bottom spring icon animation (`Curves.easeOutBack`), SafeArea handling, and haptic feedback.
-  - `lib/core/widgets/privagate_drawer.dart` — Modern rounded Sovereign BankTech navigation drawer in a unified Sovereign Navy & Slate palette housing the user/institution profile header (`IP DZ`, monochrome `Law 18-07 & 25-11` pill), primary 4-tab workspace navigation synced with `CurvedBottomNavBar` (with live active Vault count badge), compliance shortcuts (`Verify Zero-PII Audit Logs`, `How PRIVAGATE Works`), segmented `English | Français | عربي` language switcher, and pinned `Sign Out` footer.
-  - `lib/core/navigation/main_shell_page.dart` — 4-tab application shell hosting persistent per-tab nested `Navigator` stacks, a streamlined AppBar (drawer menu trigger, `PRIVAGATE` shield title, and compact `SourceStatusBadge`), re-tap-to-root, and `PopScope` back/drawer handling.
+  - `lib/core/widgets/privagate_app_bar.dart` — Shared minimalist `PrivagateAppBar` (`72 dp` height, `20 px` bottom curve, Obsidian Ink gradient, `16 dp` grid-aligned `44×44 dp` menu and notification buttons with Signal Emerald unread indicator, plus `showBackButton` / `title` / `trailing` mode for sub-pages).
+  - `lib/core/widgets/privagate_body_kit.dart` — Reusable UI/UX rule-enforcing body primitives (`PrivagateSectionHeader`, `PrivagateSurfaceCard`, `PrivagateTrustBanner`, `PrivagatePrimaryCta`, `PrivagateKpiTile`) backed by `AppSpacing` (`16 dp` horizontal screen grid, `28 dp` bottom clearance above the curved navbar, `16 dp` card padding, `16 px` card radii, `12 dp` card gap, `18 dp` section gap) with zero double `SafeArea` insets across shell tabs and full RTL directional alignment (`EdgeInsetsDirectional`, `PositionedDirectional`, auto-mirroring icons).
+  - `lib/core/widgets/curved_bottom_nav_bar.dart` — Reusable 5-tab `CurvedBottomNavBar` (`Home`, `Shield`, `Vault`, `Policy`, `Settings`) featuring a `CustomPainter` sliding semicircular concave cradle (`Curves.easeOutCubic`, `380 ms`) with full RTL mirroring, floating white circular emblem with spring-rise icon animation (`Curves.easeOutBack`), `FittedBox` responsive labels for EN/FR/AR, `Semantics` accessibility, SafeArea handling, and haptic feedback.
+  - `lib/core/widgets/privagate_drawer.dart` — Minimalist 5-tab navigation drawer with flat Obsidian Ink header (brand logo + user name + institution badge), single-line `48 dp` touch-target workspace items (with live active Vault count badge), Arabic-safe `letterSpacing`, compliance shortcuts (`Verify Zero-PII Audit Logs`, `How PRIVAGATE Works`), segmented `English | Français | عربي` language switcher, and pinned soft-rose `Sign Out` footer.
+  - `lib/core/navigation/main_shell_page.dart` — 5-tab application shell defaulting to **Tab 0 (`HomeDashboardPage`)**, hosting persistent per-tab nested `Navigator` stacks, shared `PrivagateAppBar` (with `MainShellPage.openDrawer` / `openNotifications` helpers for nested routes), scrollable `isScrollControlled` **Notifications** and **How PRIVAGATE Works** bottom sheets, Quick Action deep-linking into Shield (`Text | File | Scan`), re-tap-to-root, and `PopScope` back/drawer handling.
 - **Multi-Language JSON Localization (`assets/lang/`, `lib/core/l10n/`):**
-  - `assets/lang/en.json`, `assets/lang/fr.json`, and `assets/lang/ar.json` — Complete 100%-key-parity translation dictionaries covering all screens, navigation items, drawer labels, protection levels, vault sessions, policy/audit views, settings, and help copy.
+  - `assets/lang/en.json`, `assets/lang/fr.json`, and `assets/lang/ar.json` — Complete 100%-key-parity, minimalist microcopy dictionaries covering Login, Home, Shield, Result, Vault, Policy, Audit, Settings, Notifications, and How It Works.
   - `lib/core/l10n/app_localizations.dart` — Lightweight JSON loader (`AppLocalizations.load`) with dot-notation lookup (`t('shield.protectDocument')`), automatic English fallback, and `isRtl` flag for Arabic (`AR`).
-  - `lib/core/l10n/locale_controller.dart` — Reactive `LocaleController` + `LocaleScope` (`context.tr(...)` extension) wired into `get_it` and `main.dart` (with reactive root `Directionality`) so switching between **English**, **Français**, and **عربي** in `PrivagateDrawer` translates the entire UI live and mirrors the layout to RTL for Arabic (including RTL-aware `CurvedBottomNavBar` notch coordinates and directional `PrivagateDrawer` corners) with zero restart.
+  - `lib/core/l10n/locale_controller.dart` — Reactive `LocaleController` + `LocaleScope` (`context.tr(...)` extension) wired into `get_it` and `main.dart` (with reactive root `Directionality`) so switching between **English**, **Français**, and **عربي** in `PrivagateDrawer` translates the entire UI live and mirrors the layout to RTL for Arabic with zero restart.
+- **App Branding, Launcher Icons & Web Favicon (`assets/icon/`, `android/`, `web/`):**
+  - `assets/icon/app_icon.png` (`1024×1024` full-bleed) and `assets/icon/app_icon_rounded.png` (`1024×1024` rounded transparent) generated from the official PRIVAGATE split-shield emblem.
+  - Android legacy `mipmap-*/ic_launcher.png`, adaptive safe-zone `mipmap-*/ic_launcher_foreground.png`, `mipmap-anydpi-v26/ic_launcher.xml`, and `values/colors.xml` (`#10172A` adaptive background).
+  - Web `web/favicon.png`, `web/icons/Icon-{192,512}.png`, `web/icons/Icon-maskable-{192,512}.png`, and themed `web/manifest.json` (`PRIVAGATE`, `#10172A`).
 - **Base UseCase Contract:**
   - `lib/core/usecases/usecase.dart` — `UseCase<T, Params>` and `NoParams`.
 
@@ -59,7 +64,7 @@ PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, a
 Sits outside the bottom navigation bar (`SplashPage -> LoginPage`).
 - **Domain:** `AuthUser`, `AuthRepository`, `LoginUseCase`, `LoginDemoUseCase`, `GetCurrentUserUseCase`, `LogoutUseCase`.
 - **Data:** `AuthUserModel`, `AuthRemoteDataSource` (`/auth/login`, `/auth/me`), `AuthMockDataSource` (synthetic `BNA-DZ`, `CPA-DZ`, `AGB-DZ` profiles), `AuthRepositoryImpl` (Hybrid live-first + mock fallback).
-- **Presentation:** `AuthBloc` (`AuthEvent`, `AuthState`), `SplashPage` (`1.2s` startup with silent `/health` probe), `LoginPage` (Sanctum email/password form + 1-tap Sandbox Bank Demo chips).
+- **Presentation:** `AuthBloc` (`AuthEvent`, `AuthState`), `SplashPage` (`750 ms` startup with non-blocking background `/health` probe), `LoginPage` (Sanctum email/password form + 1-tap Sandbox Bank Demo chips).
 
 #### 2. Protection & Ephemeral Vault (`lib/features/protection/`)
 Powers **Tab 1 (`Shield`)** and **Tab 2 (`Vault`)**.
@@ -67,11 +72,11 @@ Powers **Tab 1 (`Shield`)** and **Tab 2 (`Vault`)**.
 - **Data:** `ProtectionResultModel`, `DetectedSpanModel`, `ProtectionRemoteDataSource` (`/protect/text`, `/protect/file`, `/vault/rehydrate`, `DELETE /vault/{token}`), `ProtectionMockDataSource` (canonical SRS payload + dynamic offline FR/AR pseudonymizer + in-memory demo vault), `ProtectionRepositoryImpl` (Hybrid live-first + mock fallback; never masks `422`/`403`/`503`/`401` errors).
 - **Presentation:**
   - `ProtectionBloc` (`ProtectionEvent`, `ProtectionState`) with 15-minute ephemeral vault session tracking and purge actions.
-  - `ShieldInputPage` — Top `Text | File | Scan` switcher, `PDF, DOCX, JPG, PNG` dropzone (`Max 10 MB • Local Processing`), selected file preview card, **OpenCV Document Alignment** camera scan viewfinder (`Align Document • كشف المستند`, live `NOM`/`CCP`/`RIB` overlays, flash/grid/shutter controls), 3-way Protection Level selector (`Personal`, `Financial`, `Strict`), and `Protect Document` CTA.
-  - `ShieldResultPage` — Masked output with inline highlighted placeholders, `Live Engine` / `Simulated Demo Data` status pill, latency & entity metrics, Balanced vs. Strict comparison toggle, preserved context chips, one-tap copy, local Rehydrate, Purge Vault, and navigation to `DiffInspectorPage`.
-  - `DiffInspectorPage` — Segmented `Before (Raw)` / `After (Masked)` / `Entities` inspector with `AnimatedSwitcher`, span offsets, `Mod-97 Verified` / `Luhn Verified` badges, and over-masking warnings.
-  - `VaultSessionPage` — **Ephemeral Vault (`الخزنة المؤقتة`)** displaying active in-memory sessions (`Extrait_CCP_Benali.pdf`, `Virement_Dupont.txt`, `Cert_RIB_Algerie.png`, plus newly shielded documents) with live `15m` TTL countdown, per-session `Rehydrate` / `Purge`, and `Purge All Sessions`.
-  - **Shared Feature Widgets:** `EntityBadgeChip`, `HighlightedProtectedText`, `ModeSegmentedToggle`, `SourceStatusBadge`.
+  - `ShieldInputPage` — Top `Text | File | Scan` switcher (supporting direct mode deep-linking from Home Quick Actions via `requestedModeIndex`), `PDF • DOCX • JPG • PNG` dropzone (`Max 10 MB • Local`), selected file preview card, **OpenCV Document Alignment** camera scan viewfinder, 3-way Protection Level selector (`Personal`, `Financial`, `Strict`), and `Protect Document` CTA.
+  - `ShieldResultPage` — Unified `PrivagateAppBar` (`showBackButton: true`), masked output with inline highlighted placeholders, `Live Engine` / `Simulated Demo Data` status pill, latency & entity metrics, Balanced vs. Strict comparison toggle, preserved context chips, one-tap copy, local Rehydrate, Purge Vault, and navigation to `DiffInspectorPage`.
+  - `DiffInspectorPage` — Unified `PrivagateAppBar`, segmented `Before (Raw)` / `After (Masked)` / `Entities` inspector with `AnimatedSwitcher`, span offsets, `Mod-97 Verified` / `Luhn Verified` badges, and over-masking warnings.
+  - `VaultSessionPage` — **Ephemeral Vault (`الخزنة المؤقتة`)** displaying active in-memory sessions with live `15m` TTL countdown, per-session `Rehydrate` / `Purge`, localized empty state, and `Purge All` confirmation dialog.
+  - **Shared Feature Widgets:** `EntityBadgeChip` (harmonized to the core Obsidian/Teal/Emerald/Amber palette), `HighlightedProtectedText`, `ModeSegmentedToggle`, `SourceStatusBadge`.
 
 #### 3. Policy, Evaluation & Zero-Leakage Audit (`lib/features/evaluation/`)
 Powers **Tab 3 (`Policy`)**.
@@ -79,17 +84,17 @@ Powers **Tab 3 (`Policy`)**.
 - **Data:** `EvaluationReportModel`, `AuditLogEntryModel`, `EvaluationRemoteDataSource` (`/evaluation/run`, `/audit/logs`), `EvaluationMockDataSource` (canonical detection & audit datasets), `EvaluationRepositoryImpl`.
 - **Presentation:**
   - `EvaluationBloc` (`EvaluationEvent`, `EvaluationState`) including live metadata-only Zero-PII search.
-  - `EvaluationLabPage` (**Policy & Audit**) — `Compliant • Law 18-07 & 25-11` banner, `12 Entities Masked` & `96% Utility Score` KPIs, `Entity Breakdown` (`Names (NER)`, `RIB / CCP (Regex)`, `Phone Numbers`, `National ID (NIN)`, `Addresses`), `Leakage Check: 0 Leaks Detected (100% Secure)`, and **Digitally Certified** (`Cert #PG-9F4A • SHA-256 Verified`).
-  - `AuditLogProofPage` — Structured with `PrivagateBodyKit` (`PrivagateTrustBanner`, 2-column `PrivagateKpiTile` summary, `PrivagateSectionHeader`, `PrivagateSurfaceCard` event feed with pull-to-refresh) plus interactive "Verify Zero PII in Logs" live search and one-tap synthetic probe chips returning `0 Matches Found in Logs or Database — Zero Leakage Confirmed`.
+  - `EvaluationLabPage` (**Policy & Audit**) — `Compliant • Law 18-07 & 25-11` banner, `12 Entities Masked` & `96% Utility Score` KPIs, `Entity Breakdown` (`Names (NER)`, `RIB / CCP (Regex)`, `Phone Numbers`, `National ID (NIN)`, `Addresses`), `Leakage Check: 0 Leaks`, and **Digitally Certified** (`Cert #PG-9F4A • SHA-256`).
+  - `AuditLogProofPage` — Uses the same minimalist `PrivagateAppBar` (drawer menu + notifications, no title) as root screens, structured with `PrivagateBodyKit` (`PrivagateTrustBanner`, 2-column `PrivagateKpiTile`, `PrivagateSectionHeader`, `PrivagateSurfaceCard` feed with pull-to-refresh) plus interactive Zero-PII live search and one-tap synthetic probe chips.
 
-#### 4. Governance, Telemetry & Settings (`lib/features/governance/`)
-Powers **Tab 4 (`Settings`)** and includes the reusable command overview dashboard.
+#### 4. Home Overview, Governance & Settings (`lib/features/governance/`)
+Powers **Tab 0 (`Home` — default landing screen)** and **Tab 4 (`Settings`)**.
 - **Domain:** `Institution`, `TelemetrySummary`, `GovernanceTelemetry`, `GovernanceRepository`, `GetTelemetryUseCase`, `ToggleGatewayUseCase`, `UpdateInstitutionStatusUseCase`.
 - **Data:** `InstitutionModel`, `GovernanceTelemetryModel`, `GovernanceRemoteDataSource` (`/gov/telemetry`, `/gov/toggle`, `/gov/institutions/{id}/status`), `GovernanceMockDataSource`, `GovernanceRepositoryImpl`.
 - **Presentation:**
   - `GovernanceBloc` (`GovernanceEvent`, `GovernanceState`).
-  - `GovControlPage` — Global Protection Gateway `On / Off` kill-switch (with confirmation dialog), connected Algerian institutions (`BNA-DZ`, `CPA-DZ`, `AGB-DZ`, `PIL-DZ`) with daily quota bars and `Active` / `Suspended` toggles, runtime **Demo & Connectivity Settings** (`Hybrid` / `Live` / `Mock`, editable `BASE_URL`, `Save & Test Connection (/health)`), and link to `VaultSessionPage`.
-  - `HomeDashboardPage` — Institution compliance header, 2x2 KPI grid, quick actions, and recent metadata-only activity view.
+  - `HomeDashboardPage` (**Tab 0 — Main Landing Screen**) — Sovereign Status Hero Card (greeting, institution pill, combined active/compliance status pill, `Protect a Document` primary CTA), 3-column Quick Actions (`Text`, `File`, `Scan`) deep-linking directly into `ShieldInputPage`, 2×2 live BLoC KPI grid (`Shielded`, `Vaults`, `Utility`, `Leaks`) with tabular figures, and Recent Activity (up to 3 sanitized Zero-PII events) with pull-to-refresh.
+  - `GovControlPage` (**Tab 4 — Settings**) — Global Protection Gateway `On / Off` kill-switch (with confirmation dialog), connected Algerian institutions (`BNA-DZ`, `CPA-DZ`, `AGB-DZ`, `PIL-DZ`) with daily quota bars and `Active` / `Suspended` toggles, runtime **Demo & Connectivity Settings** (`Hybrid` / `Live` / `Mock`, editable `BASE_URL`, `Save & Test`), and link to `VaultSessionPage`.
 
 ---
 
@@ -106,7 +111,7 @@ Powers **Tab 4 (`Settings`)** and includes the reusable command overview dashboa
   - `test/governance_bloc_test.dart` — Telemetry load, master `On / Off` toggle, institution activation.
   - `test/curved_bottom_nav_bar_test.dart` — `CurvedBottomNavBar.privagate` rendering, active notch animation, and tap callbacks.
   - `test/localizations_test.dart` — Validates JSON syntax, 100% key parity across `en.json`, `fr.json`, and `ar.json`, `isRtl` resolution, and dot-notation lookups.
-  - `test/widget_test.dart` — End-to-end `LoginPage` -> `BNA-DZ` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` navigation, plus `PrivagateDrawer` open and live **English -> Français -> عربي (RTL)** UI translation & `TextDirection.rtl` verification across Drawer, `CurvedBottomNavBar`, Shield, and Policy & Audit at mobile viewport (`430x932`).
+  - `test/widget_test.dart` — End-to-end `LoginPage` -> `BNA-DZ` -> `Home Overview` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` 5-tab navigation, plus `PrivagateDrawer` open and live **English -> Français -> عربي (RTL)** UI translation & `TextDirection.rtl` verification at mobile viewport (`430x932`).
 
 ---
 

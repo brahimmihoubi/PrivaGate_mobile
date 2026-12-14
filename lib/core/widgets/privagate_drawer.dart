@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/config/runtime_config.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
+import 'package:privagate_mobile/core/widgets/privagate_logo_badge.dart';
 import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:privagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:privagate_mobile/features/auth/presentation/bloc/auth_event.dart';
@@ -55,7 +56,7 @@ class PrivagateDrawer extends StatelessWidget {
           children: [
             // 1. Minimal Sovereign Navy Header
             Container(
-              padding: EdgeInsets.fromLTRB(
+              padding: EdgeInsetsDirectional.fromSTEB(
                 20,
                 MediaQuery.of(context).padding.top + 20,
                 16,
@@ -72,24 +73,9 @@ class PrivagateDrawer extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.asset(
-                          'assets/icon/app_icon_rounded.png',
-                          width: 36,
-                          height: 36,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            width: 36,
-                            height: 36,
-                            color: AppColors.sovereignNavyLight,
-                            child: const Icon(
-                              Icons.shield_rounded,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ),
-                        ),
+                      const PrivagateLogoBadge(
+                        size: 36,
+                        borderRadius: 10,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
