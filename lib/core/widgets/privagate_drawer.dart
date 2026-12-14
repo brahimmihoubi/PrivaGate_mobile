@@ -7,21 +7,19 @@ import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:privagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:privagate_mobile/features/auth/presentation/bloc/auth_event.dart';
-import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
-import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 import 'package:privagate_mobile/injection_container.dart';
 
 /// Modern Sovereign BankTech Navigation Drawer for PRIVAGATE.
 ///
 /// Houses:
-/// - Deep navy-to-cobalt gradient header with ambient glow, PRIVAGATE emblem,
-///   glassmorphic user/institution card, and compliance + engine status pills.
-/// - Color-coded 4-tab workspace navigation synced with `CurvedBottomNavBar`.
+/// - Clean monochrome Sovereign Navy header with PRIVAGATE emblem,
+///   user/institution card, and Law 18-07 & 25-11 compliance pill.
+/// - Unified 4-tab workspace navigation synced with `CurvedBottomNavBar`.
 /// - Grouped compliance shortcuts card (Zero-PII Audit Proof & How It Works).
-/// - Gradient-active Language selector (`EN | FR | عربي`).
-/// - Pinned soft-crimson Sign Out footer action.
+/// - Language selector (`EN | FR | عربي`).
+/// - Pinned Sign Out footer action.
 class PrivagateDrawer extends StatelessWidget {
   final AuthUser user;
   final int currentIndex;
@@ -82,7 +80,7 @@ class PrivagateDrawer extends StatelessWidget {
                 ),
                 child: Stack(
                   children: [
-                    // Subtle Cobalt & Emerald ambient glow accents
+                    // Subtle monochrome ambient highlight
                     Positioned(
                       top: -36,
                       right: -28,
@@ -91,20 +89,7 @@ class PrivagateDrawer extends StatelessWidget {
                         height: 130,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.protectionCobalt
-                              .withValues(alpha: 0.22),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: -44,
-                      left: -24,
-                      child: Container(
-                        width: 110,
-                        height: 110,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.safeEmerald.withValues(alpha: 0.14),
+                          color: Colors.white.withValues(alpha: 0.05),
                         ),
                       ),
                     ),
@@ -210,11 +195,10 @@ class PrivagateDrawer extends StatelessWidget {
                                   height: 38,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: AppColors.protectionCobalt
-                                        .withValues(alpha: 0.28),
+                                    color: Colors.white.withValues(alpha: 0.14),
                                     border: Border.all(
-                                      color: AppColors.protectionCobalt
-                                          .withValues(alpha: 0.55),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.28),
                                     ),
                                   ),
                                   child: Center(
@@ -254,8 +238,8 @@ class PrivagateDrawer extends StatelessWidget {
                                               vertical: 2.5,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppColors.protectionCobalt
-                                                  .withValues(alpha: 0.35),
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.14),
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                               border: Border.all(
@@ -291,60 +275,41 @@ class PrivagateDrawer extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
 
-                          // Engine Status + Law 18-07 & 25-11 Compliance Badge
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              if (runtimeConfig != null)
-                                ListenableBuilder(
-                                  listenable: runtimeConfig,
-                                  builder: (context, _) => SourceStatusBadge(
-                                    source: runtimeConfig.detectedSource,
-                                  ),
-                                )
-                              else
-                                const SourceStatusBadge(
-                                  source: DataSourceType.mockFallback,
-                                ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.safeEmerald
-                                      .withValues(alpha: 0.16),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: AppColors.safeEmerald
-                                        .withValues(alpha: 0.4),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.verified_rounded,
-                                      size: 12,
-                                      color: AppColors.safeEmerald,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Flexible(
-                                      child: Text(
-                                        context.tr('app.compliance'),
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                          // Law 18-07 & 25-11 Compliance Badge (clean monochrome)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.20),
                               ),
-                            ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.verified_outlined,
+                                  size: 13,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    context.tr('app.compliance'),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -364,7 +329,7 @@ class PrivagateDrawer extends StatelessWidget {
                   _DrawerNavTile(
                     icon: Icons.shield_outlined,
                     activeIcon: Icons.shield_rounded,
-                    accentColor: AppColors.protectionCobalt,
+                    accentColor: AppColors.sovereignNavy,
                     title: context.tr('drawer.shieldTitle'),
                     subtitle: context.tr('drawer.shieldSubtitle'),
                     selected: currentIndex == 0,
@@ -380,7 +345,7 @@ class PrivagateDrawer extends StatelessWidget {
                       return _DrawerNavTile(
                         icon: Icons.account_balance_wallet_outlined,
                         activeIcon: Icons.account_balance_wallet_rounded,
-                        accentColor: AppColors.protectionCobalt,
+                        accentColor: AppColors.sovereignNavy,
                         title: context.tr('drawer.vaultTitle'),
                         subtitle: context.tr('drawer.vaultSubtitle'),
                         selected: currentIndex == 1,
@@ -396,7 +361,7 @@ class PrivagateDrawer extends StatelessWidget {
                   _DrawerNavTile(
                     icon: Icons.verified_user_outlined,
                     activeIcon: Icons.verified_user_rounded,
-                    accentColor: AppColors.protectionCobalt,
+                    accentColor: AppColors.sovereignNavy,
                     title: context.tr('drawer.policyTitle'),
                     subtitle: context.tr('drawer.policySubtitle'),
                     selected: currentIndex == 2,
@@ -409,7 +374,7 @@ class PrivagateDrawer extends StatelessWidget {
                   _DrawerNavTile(
                     icon: Icons.settings_outlined,
                     activeIcon: Icons.settings_rounded,
-                    accentColor: AppColors.protectionCobalt,
+                    accentColor: AppColors.sovereignNavy,
                     title: context.tr('drawer.settingsTitle'),
                     subtitle: context.tr('drawer.settingsSubtitle'),
                     selected: currentIndex == 3,
@@ -435,7 +400,7 @@ class PrivagateDrawer extends StatelessWidget {
                       children: [
                         _DrawerActionTile(
                           icon: Icons.fact_check_outlined,
-                          accentColor: AppColors.safeEmerald,
+                          accentColor: AppColors.sovereignNavy,
                           title: context.tr('drawer.verifyAudit'),
                           onTap: () {
                             HapticFeedback.selectionClick();
@@ -450,7 +415,7 @@ class PrivagateDrawer extends StatelessWidget {
                         ),
                         _DrawerActionTile(
                           icon: Icons.help_outline_rounded,
-                          accentColor: AppColors.protectionCobalt,
+                          accentColor: AppColors.sovereignNavy,
                           title: context.tr('drawer.howItWorks'),
                           onTap: () {
                             HapticFeedback.selectionClick();
