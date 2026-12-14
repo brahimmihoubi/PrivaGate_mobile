@@ -215,12 +215,8 @@ class _GovControlPageState extends State<GovControlPage> {
                 children: [
                   Expanded(
                     child: Text(
-                      context.tr('settings.connectedInstitutions'),
-                      style: const TextStyle(
-                        color: AppColors.sovereignNavy,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      context.tr('settings.connectedInstitutions').toUpperCase(),
+                      style: AppTypography.sectionOverline,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -395,6 +391,14 @@ class _GovControlPageState extends State<GovControlPage> {
                           ),
                           const SizedBox(height: 10),
                           FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.sovereignNavy,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size.fromHeight(48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
                             onPressed: _testingHealth ? null : _testConnection,
                             icon: _testingHealth
                                 ? const SizedBox(

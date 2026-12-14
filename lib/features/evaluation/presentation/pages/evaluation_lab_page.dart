@@ -60,22 +60,13 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                   Expanded(
                     child: Text(
                       context.tr('policy.title'),
-                      style: const TextStyle(
-                        color: AppColors.sovereignNavy,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.screenTitle,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Text(
+                  Text(
                     'Cert #PG-9F4A',
-                    style: TextStyle(
-                      color: AppColors.slateMuted,
-                      fontSize: 12.5,
-                      fontFamily: 'monospace',
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.monoCode,
                   ),
                 ],
               ),
@@ -126,6 +117,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                     child: _PolicyKpiCard(
                       value: '12',
                       label: context.tr('policy.entitiesMasked'),
+                      valueColor: AppColors.sovereignNavy,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -133,6 +125,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                     child: _PolicyKpiCard(
                       value: '$utilityPct%',
                       label: context.tr('policy.utilityScore'),
+                      valueColor: AppColors.protectionCobalt,
                     ),
                   ),
                 ],
@@ -215,25 +208,34 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
+                        Container(
+                          padding: const EdgeInsets.all(9),
+                          decoration: BoxDecoration(
+                            color: AppColors.safeEmeraldSoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.verified_user_outlined,
+                            color: AppColors.safeEmerald,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 context.tr('policy.leakageCheck'),
-                                style: const TextStyle(
-                                  color: AppColors.sovereignNavy,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                                style: AppTypography.cardTitle,
                               ),
-                              const SizedBox(height: 3),
+                              const SizedBox(height: 2),
                               Text(
                                 context.tr('policy.zeroLeaks'),
                                 style: const TextStyle(
-                                  color: AppColors.slateInk,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.safeEmerald,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
@@ -259,12 +261,12 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: AppColors.slateSurface,
+                          color: AppColors.protectionCobaltSoft,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.workspace_premium_outlined,
-                          color: AppColors.sovereignNavy,
+                          color: AppColors.protectionCobalt,
                           size: 24,
                         ),
                       ),
@@ -275,18 +277,13 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                           children: [
                             Text(
                               context.tr('policy.digitallyCertified'),
-                              style: const TextStyle(
-                                color: AppColors.sovereignNavy,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: AppTypography.cardTitle,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               context.tr('policy.certSubtitle'),
-                              style: const TextStyle(
-                                color: AppColors.slateMuted,
-                                fontSize: 12,
+                              style: AppTypography.monoCode.copyWith(
+                                fontSize: 11.5,
                               ),
                             ),
                           ],
@@ -307,10 +304,12 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
 class _PolicyKpiCard extends StatelessWidget {
   final String value;
   final String label;
+  final Color valueColor;
 
   const _PolicyKpiCard({
     required this.value,
     required this.label,
+    this.valueColor = AppColors.sovereignNavy,
   });
 
   @override
@@ -322,20 +321,13 @@ class _PolicyKpiCard extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: AppColors.sovereignNavy,
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.6,
-              ),
+              style: AppTypography.heroKpi.copyWith(color: valueColor),
             ),
             const SizedBox(height: 4),
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.slateMuted,
-                fontSize: 12,
+              style: AppTypography.caption.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -359,33 +351,38 @@ class _BreakdownRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.slateInk,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: AppColors.slateInk,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              overflow: TextOverflow.ellipsis,
-            ),
+              const SizedBox(width: 8),
+              Text(
+                value,
+                style: AppTypography.tabularMeta.copyWith(
+                  color: AppColors.sovereignNavy,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.sovereignNavy,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+        ),
+        if (!isLast) const Divider(height: 1, color: AppColors.slateBorder),
+      ],
     );
   }
 }

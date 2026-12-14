@@ -11,15 +11,13 @@ import 'package:privagate_mobile/features/protection/presentation/bloc/protectio
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
 import 'package:privagate_mobile/injection_container.dart';
 
-/// Modern Sovereign BankTech Navigation Drawer for PRIVAGATE.
+/// Minimalist Sovereign BankTech Navigation Drawer for PRIVAGATE.
 ///
-/// Houses:
-/// - Clean monochrome Sovereign Navy header with PRIVAGATE emblem,
-///   user/institution card, and Law 18-07 & 25-11 compliance pill.
-/// - Unified 4-tab workspace navigation synced with `CurvedBottomNavBar`.
-/// - Grouped compliance shortcuts card (Zero-PII Audit Proof & How It Works).
-/// - Language selector (`EN | FR | عربي`).
-/// - Pinned Sign Out footer action.
+/// Designed for instant scannability and low cognitive load:
+/// - Clean Sovereign Navy identity header (brand + user + institution code)
+/// - Single-line 48dp touch-target navigation items (no subtitle clutter)
+/// - Lightweight compliance shortcuts & 3-way language selector
+/// - Pinned Sign Out footer
 class PrivagateDrawer extends StatelessWidget {
   final AuthUser user;
   final int currentIndex;
@@ -36,23 +34,18 @@ class PrivagateDrawer extends StatelessWidget {
     required this.onShowHowItWorks,
   });
 
-  String _initialsFor(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return 'PG';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) {
     final runtimeConfig =
         sl.isRegistered<RuntimeConfig>() ? sl<RuntimeConfig>() : null;
 
     return Drawer(
-      backgroundColor: AppColors.slateSurface,
+      width: 292,
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadiusDirectional.horizontal(
-          end: Radius.circular(28),
+          end: Radius.circular(24),
         ),
       ),
       child: SafeArea(
@@ -60,278 +53,121 @@ class PrivagateDrawer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Rich Sovereign Gradient Header with Ambient Glows
-            ClipRRect(
-              borderRadius: const BorderRadiusDirectional.only(
-                topEnd: Radius.circular(28),
-                bottomStart: Radius.circular(24),
-                bottomEnd: Radius.circular(24),
+            // 1. Minimal Sovereign Navy Header
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                MediaQuery.of(context).padding.top + 20,
+                16,
+                20,
               ),
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.sovereignNavy,
-                      AppColors.sovereignNavyLight,
-                    ],
-                  ),
+              decoration: const BoxDecoration(
+                color: AppColors.sovereignNavy,
+                borderRadius: BorderRadiusDirectional.only(
+                  topEnd: Radius.circular(24),
                 ),
-                child: Stack(
-                  children: [
-                    // Subtle monochrome ambient highlight
-                    Positioned(
-                      top: -36,
-                      right: -28,
-                      child: Container(
-                        width: 130,
-                        height: 130,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.05),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          'assets/icon/app_icon_rounded.png',
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 36,
+                            height: 36,
+                            color: AppColors.sovereignNavyLight,
+                            child: const Icon(
+                              Icons.shield_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-
-                    // Header foreground content
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        18,
-                        MediaQuery.of(context).padding.top + 18,
-                        16,
-                        18,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          context.tr('app.name'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.18),
-                                  ),
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(11),
-                                  child: Image.asset(
-                                    'assets/icon/app_icon_rounded.png',
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => const ColoredBox(
-                                      color: AppColors.sovereignNavy,
-                                      child: Icon(
-                                        Icons.shield_rounded,
-                                        color: Colors.white,
-                                        size: 22,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      context.tr('app.name'),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 17.5,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 0.7,
-                                      ),
-                                    ),
-                                    Text(
-                                      context.tr('app.tagline'),
-                                      style: const TextStyle(
-                                        color: Color(0xFF94A3B8),
-                                        fontSize: 11.5,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Material(
-                                color: Colors.white.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(10),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(10),
-                                  onTap: () => Navigator.of(context).pop(),
-                                  child: const SizedBox(
-                                    width: 32,
-                                    height: 32,
-                                    child: Icon(
-                                      Icons.close_rounded,
-                                      color: Colors.white70,
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Glassmorphic User & Institution Identity Card
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.14),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 38,
-                                  height: 38,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withValues(alpha: 0.14),
-                                    border: Border.all(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.28),
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      _initialsFor(user.name),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              user.name,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 7,
-                                              vertical: 2.5,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white
-                                                  .withValues(alpha: 0.14),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: Colors.white
-                                                    .withValues(alpha: 0.2),
-                                              ),
-                                            ),
-                                            child: Text(
-                                              user.institutionCode,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        '${user.institutionName} • ${user.ipRange}',
-                                        style: const TextStyle(
-                                          color: Color(0xFFCBD5E1),
-                                          fontSize: 10.5,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Law 18-07 & 25-11 Compliance Badge (clean monochrome)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.10),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.20),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.verified_outlined,
-                                  size: 13,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    context.tr('app.compliance'),
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      IconButton(
+                        tooltip: 'Close menu',
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white70,
+                          size: 20,
+                        ),
+                        visualDensity: VisualDensity.compact,
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          user.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          user.institutionCode,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
 
-            // 2. Scrollable Color-Coded Navigation & Preferences Body
+            // 2. Clean Single-Line Navigation & Preferences
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
                 children: [
-                  _DrawerSectionLabel(context.tr('drawer.workspace')),
-                  const SizedBox(height: 8),
-                  _DrawerNavTile(
+                  _SectionLabel(context.tr('drawer.workspace')),
+                  const SizedBox(height: 6),
+                  _NavItem(
                     icon: Icons.shield_outlined,
                     activeIcon: Icons.shield_rounded,
-                    accentColor: AppColors.sovereignNavy,
-                    title: context.tr('drawer.shieldTitle'),
-                    subtitle: context.tr('drawer.shieldSubtitle'),
+                    label: context.tr('drawer.shieldTitle'),
                     selected: currentIndex == 0,
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -342,14 +178,12 @@ class PrivagateDrawer extends StatelessWidget {
                   BlocBuilder<ProtectionBloc, ProtectionState>(
                     builder: (context, protState) {
                       final count = protState.activeVaults.length;
-                      return _DrawerNavTile(
+                      return _NavItem(
                         icon: Icons.account_balance_wallet_outlined,
                         activeIcon: Icons.account_balance_wallet_rounded,
-                        accentColor: AppColors.sovereignNavy,
-                        title: context.tr('drawer.vaultTitle'),
-                        subtitle: context.tr('drawer.vaultSubtitle'),
+                        label: context.tr('drawer.vaultTitle'),
                         selected: currentIndex == 1,
-                        badgeText: count > 0 ? '$count' : null,
+                        badge: count > 0 ? '$count' : null,
                         onTap: () {
                           HapticFeedback.selectionClick();
                           Navigator.of(context).pop();
@@ -358,12 +192,10 @@ class PrivagateDrawer extends StatelessWidget {
                       );
                     },
                   ),
-                  _DrawerNavTile(
+                  _NavItem(
                     icon: Icons.verified_user_outlined,
                     activeIcon: Icons.verified_user_rounded,
-                    accentColor: AppColors.sovereignNavy,
-                    title: context.tr('drawer.policyTitle'),
-                    subtitle: context.tr('drawer.policySubtitle'),
+                    label: context.tr('drawer.policyTitle'),
                     selected: currentIndex == 2,
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -371,12 +203,10 @@ class PrivagateDrawer extends StatelessWidget {
                       onSelectTab(2);
                     },
                   ),
-                  _DrawerNavTile(
+                  _NavItem(
                     icon: Icons.settings_outlined,
                     activeIcon: Icons.settings_rounded,
-                    accentColor: AppColors.sovereignNavy,
-                    title: context.tr('drawer.settingsTitle'),
-                    subtitle: context.tr('drawer.settingsSubtitle'),
+                    label: context.tr('drawer.settingsTitle'),
                     selected: currentIndex == 3,
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -385,111 +215,83 @@ class PrivagateDrawer extends StatelessWidget {
                     },
                   ),
 
-                  const SizedBox(height: 14),
-                  _DrawerSectionLabel(context.tr('drawer.complianceHelp')),
-                  const SizedBox(height: 8),
-
-                  // Grouped Compliance & Help Card
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.slateBorder),
-                    ),
-                    child: Column(
-                      children: [
-                        _DrawerActionTile(
-                          icon: Icons.fact_check_outlined,
-                          accentColor: AppColors.sovereignNavy,
-                          title: context.tr('drawer.verifyAudit'),
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            Navigator.of(context).pop();
-                            onOpenAuditProof();
-                          },
-                        ),
-                        const Divider(
-                          height: 1,
-                          indent: 52,
-                          color: AppColors.slateBorder,
-                        ),
-                        _DrawerActionTile(
-                          icon: Icons.help_outline_rounded,
-                          accentColor: AppColors.sovereignNavy,
-                          title: context.tr('drawer.howItWorks'),
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            Navigator.of(context).pop();
-                            onShowHowItWorks();
-                          },
-                        ),
-                      ],
-                    ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    child: Divider(height: 1, color: AppColors.slateBorder),
                   ),
 
-                  const SizedBox(height: 16),
+                  _ActionItem(
+                    icon: Icons.fact_check_outlined,
+                    label: context.tr('drawer.verifyAudit'),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      Navigator.of(context).pop();
+                      onOpenAuditProof();
+                    },
+                  ),
+                  _ActionItem(
+                    icon: Icons.help_outline_rounded,
+                    label: context.tr('drawer.howItWorks'),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      Navigator.of(context).pop();
+                      onShowHowItWorks();
+                    },
+                  ),
 
-                  // 3. Language Selector (`EN | FR | عربي`)
-                  _DrawerSectionLabel(context.tr('drawer.language')),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    child: Divider(height: 1, color: AppColors.slateBorder),
+                  ),
+
+                  _SectionLabel(context.tr('drawer.language')),
                   const SizedBox(height: 8),
                   if (runtimeConfig != null)
-                    ListenableBuilder(
-                      listenable: runtimeConfig,
-                      builder: (context, _) => _DrawerLanguageSelector(
-                        activeCode: runtimeConfig.languageCode,
-                        onSelected: (code) {
-                          HapticFeedback.selectionClick();
-                          runtimeConfig.updateLanguage(code);
-                        },
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: ListenableBuilder(
+                        listenable: runtimeConfig,
+                        builder: (context, _) => _LanguageSelector(
+                          activeCode: runtimeConfig.languageCode,
+                          onSelected: (code) {
+                            HapticFeedback.selectionClick();
+                            runtimeConfig.updateLanguage(code);
+                          },
+                        ),
                       ),
                     ),
                 ],
               ),
             ),
 
-            // 4. Pinned Soft-Crimson Sign Out Footer
+            // 3. Minimal Pinned Sign Out Footer
             Container(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               decoration: const BoxDecoration(
-                color: Colors.white,
                 border: Border(top: BorderSide(color: AppColors.slateBorder)),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.riskCrimsonSoft,
-                      foregroundColor: AppColors.riskCrimson,
-                      side: BorderSide(
-                        color: AppColors.riskCrimson.withValues(alpha: 0.35),
-                      ),
-                      minimumSize: const Size.fromHeight(44),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: () {
-                      HapticFeedback.lightImpact();
-                      Navigator.of(context).pop();
-                      context.read<AuthBloc>().add(const AuthLogoutRequested());
-                    },
-                    icon: const Icon(Icons.logout_rounded, size: 18),
-                    label: Text(
-                      context.tr('drawer.signOut'),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.riskCrimson,
+                  backgroundColor: AppColors.riskCrimsonSoft,
+                  minimumSize: const Size.fromHeight(46),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.tr('app.version'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.slateMuted,
-                      fontSize: 11,
-                    ),
+                ),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  Navigator.of(context).pop();
+                  context.read<AuthBloc>().add(const AuthLogoutRequested());
+                },
+                icon: const Icon(Icons.logout_rounded, size: 18),
+                label: Text(
+                  context.tr('drawer.signOut'),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -499,164 +301,103 @@ class PrivagateDrawer extends StatelessWidget {
   }
 }
 
-class _DrawerSectionLabel extends StatelessWidget {
+class _SectionLabel extends StatelessWidget {
   final String text;
 
-  const _DrawerSectionLabel(this.text);
+  const _SectionLabel(this.text);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Text(
         text,
         style: const TextStyle(
           color: AppColors.slateMuted,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.85,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.7,
         ),
       ),
     );
   }
 }
 
-class _DrawerNavTile extends StatelessWidget {
+class _NavItem extends StatelessWidget {
   final IconData icon;
   final IconData activeIcon;
-  final Color accentColor;
-  final String title;
-  final String subtitle;
+  final String label;
   final bool selected;
-  final String? badgeText;
+  final String? badge;
   final VoidCallback onTap;
 
-  const _DrawerNavTile({
+  const _NavItem({
     required this.icon,
     required this.activeIcon,
-    required this.accentColor,
-    required this.title,
-    required this.subtitle,
+    required this.label,
     required this.selected,
     required this.onTap,
-    this.badgeText,
+    this.badge,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected
-                ? accentColor.withValues(alpha: 0.35)
-                : Colors.transparent,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: accentColor.withValues(alpha: 0.12),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color:
+            selected ? AppColors.protectionCobaltSoft : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            height: 48,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 children: [
-                  // Leading active accent bar
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: selected ? 3.5 : 0,
-                    height: selected ? 26 : 0,
-                    margin: EdgeInsetsDirectional.only(end: selected ? 8 : 0),
-                    decoration: BoxDecoration(
-                      color: accentColor,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+                  Icon(
+                    selected ? activeIcon : icon,
+                    size: 21,
+                    color: selected
+                        ? AppColors.protectionCobalt
+                        : AppColors.slateMuted,
                   ),
-                  // Color-coded icon badge
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? accentColor
-                          : accentColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(11),
-                      boxShadow: selected
-                          ? [
-                              BoxShadow(
-                                color: accentColor.withValues(alpha: 0.35),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Icon(
-                      selected ? activeIcon : icon,
-                      size: 20,
-                      color: selected ? Colors.white : accentColor,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 14),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            color: selected
-                                ? AppColors.sovereignNavy
-                                : AppColors.slateInk,
-                            fontSize: 13.5,
-                            fontWeight:
-                                selected ? FontWeight.w800 : FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          subtitle,
-                          style: const TextStyle(
-                            color: AppColors.slateMuted,
-                            fontSize: 11.5,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: selected
+                            ? AppColors.protectionCobalt
+                            : AppColors.slateInk,
+                        fontSize: 14,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                      ),
                     ),
                   ),
-                  if (badgeText != null)
+                  if (badge != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 2.5,
+                        vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: accentColor,
+                        color: selected
+                            ? AppColors.protectionCobalt
+                            : AppColors.sovereignNavy,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        badgeText!,
+                        badge!,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -670,65 +411,64 @@ class _DrawerNavTile extends StatelessWidget {
   }
 }
 
-class _DrawerActionTile extends StatelessWidget {
+class _ActionItem extends StatelessWidget {
   final IconData icon;
-  final Color accentColor;
-  final String title;
+  final String label;
   final VoidCallback onTap;
 
-  const _DrawerActionTile({
+  const _ActionItem({
     required this.icon,
-    required this.accentColor,
-    required this.title,
+    required this.label,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        child: Row(
-          children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(icon, size: 17, color: accentColor),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.sovereignNavy,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          height: 46,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Icon(icon, size: 20, color: AppColors.slateMuted),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.slateInk,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
-              ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.slateMuted,
+                ),
+              ],
             ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 18,
-              color: AppColors.slateMuted,
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _DrawerLanguageSelector extends StatelessWidget {
+class _LanguageSelector extends StatelessWidget {
   final String activeCode;
   final ValueChanged<String> onSelected;
 
-  const _DrawerLanguageSelector({
+  const _LanguageSelector({
     required this.activeCode,
     required this.onSelected,
   });
@@ -742,10 +482,10 @@ class _DrawerLanguageSelector extends StatelessWidget {
     ];
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
+        color: AppColors.slateSurface,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.slateBorder),
       ),
       child: Row(
@@ -756,12 +496,11 @@ class _DrawerLanguageSelector extends StatelessWidget {
               onTap: () => onSelected(lang.$1),
               borderRadius: BorderRadius.circular(9),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 8.5),
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.sovereignNavy
-                      : Colors.transparent,
+                  color:
+                      isSelected ? AppColors.sovereignNavy : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Text(
@@ -770,7 +509,7 @@ class _DrawerLanguageSelector extends StatelessWidget {
                   style: TextStyle(
                     color: isSelected ? Colors.white : AppColors.slateMuted,
                     fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ),

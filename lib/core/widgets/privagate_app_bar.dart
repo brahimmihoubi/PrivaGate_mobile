@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 
 /// Shared Sovereign BankTech AppBar for PRIVAGATE.
 ///
-/// Uses strictly the original PRIVAGATE color palette
-/// (`sovereignNavy`, `sovereignNavyLight`, `protectionCobalt`, `safeEmerald`)
-/// and keeps the header minimalist with only:
-/// - Navigation menu button (leading)
-/// - PRIVAGATE emblem & wordmark (title)
-/// - Notification icon button (trailing)
+/// Ergonomic mobile proportions aligned with the app's 16dp content grid and
+/// 68dp CurvedBottomNavBar:
+/// - `toolbarHeight: 72` — balanced visual weight without crowding viewport content
+/// - `16dp` start/end insets — pixel-aligned with page cards & inputs
+/// - `44×44dp` touch surfaces (`12px` radius) — matches Material/HIG & AppTheme
+/// - Original palette only: `sovereignNavy`, `sovereignNavyLight`, `safeEmerald`
 class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onMenuPressed;
   final VoidCallback? onNotificationPressed;
   final bool hasUnreadNotifications;
-  final String? title;
   final double toolbarHeight;
 
   const PrivagateAppBar({
@@ -23,8 +21,7 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onMenuPressed,
     this.onNotificationPressed,
     this.hasUnreadNotifications = true,
-    this.title,
-    this.toolbarHeight = 124,
+    this.toolbarHeight = 72,
   });
 
   @override
@@ -32,17 +29,13 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedTitle = title ?? context.tr('app.name');
+    final topInset = MediaQuery.of(context).padding.top;
 
-    return AppBar(
-      toolbarHeight: toolbarHeight,
-      backgroundColor: Colors.transparent,
-      foregroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      elevation: 0,
-      leadingWidth: 74,
-      flexibleSpace: Container(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        height: toolbarHeight + topInset,
+        padding: EdgeInsets.only(top: topInset),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -53,22 +46,25 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
           borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(24),
+            bottom: Radius.circular(20),
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.sovereignNavy.withValues(alpha: 0.24),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
+              color: AppColors.sovereignNavy.withValues(alpha: 0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
-      ),
-      leading: onMenuPressed != null
-          ? Padding(
-              padding: const EdgeInsetsDirectional.only(start: 16),
-              child: Center(
-                child: Tooltip(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Leading: Navigation Menu Button (16dp start-aligned with page grid)
+              if (onMenuPressed != null)
+                Tooltip(
                   message: 'Open navigation menu',
                   child: _AppBarIconSurface(
                     onTap: () {
@@ -77,97 +73,53 @@ class PrivagateAppBar extends StatelessWidget implements PreferredSizeWidget {
                     },
                     child: const _MenuBarsIcon(),
                   ),
-                ),
-              ),
-            )
-          : null,
-      titleSpacing: 12,
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              'assets/icon/app_icon_rounded.png',
-              width: 44,
-              height: 44,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                width: 44,
-                height: 44,
-                color: AppColors.sovereignNavyLight,
-                child: const Icon(
-                  Icons.shield_rounded,
-                  size: 24,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              resolvedTitle,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.9,
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: 16),
-          child: Center(
-            child: Tooltip(
-              message: 'Notifications',
-              child: _AppBarIconSurface(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  if (onNotificationPressed != null) {
-                    onNotificationPressed!();
-                  }
-                },
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Center(
-                      child: Icon(
-                        Icons.notifications_none_rounded,
-                        color: Colors.white,
-                        size: 26,
+                )
+              else
+                const SizedBox(width: 44, height: 44),
+
+              // Trailing: Notification Button (16dp end-aligned with page grid)
+              Tooltip(
+                message: 'Notifications',
+                child: _AppBarIconSurface(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onNotificationPressed?.call();
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Center(
+                        child: Icon(
+                          Icons.notifications_none_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
                       ),
-                    ),
-                    if (hasUnreadNotifications)
-                      Positioned(
-                        top: 10,
-                        right: 11,
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: AppColors.safeEmerald,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.sovereignNavy,
-                              width: 1.6,
+                      if (hasUnreadNotifications)
+                        Positioned(
+                          top: 9,
+                          right: 10,
+                          child: Container(
+                            width: 8.5,
+                            height: 8.5,
+                            decoration: BoxDecoration(
+                              color: AppColors.safeEmerald,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.sovereignNavy,
+                                width: 1.5,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -185,15 +137,15 @@ class _AppBarIconSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Container(
-          width: 50,
-          height: 50,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.16),
             ),
@@ -215,34 +167,34 @@ class _MenuBarsIcon extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
           child: Container(
-            width: 22,
-            height: 2.6,
+            width: 20,
+            height: 2.2,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 4.5),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
           child: Container(
-            width: 16,
-            height: 2.6,
+            width: 14,
+            height: 2.2,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.88),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 4.5),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
           child: Container(
-            width: 19,
-            height: 2.6,
+            width: 17,
+            height: 2.2,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.78),
               borderRadius: BorderRadius.circular(2),

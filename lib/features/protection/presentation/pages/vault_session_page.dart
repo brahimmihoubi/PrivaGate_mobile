@@ -111,21 +111,13 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                     children: [
                       Text(
                         context.tr('vault.title'),
-                        style: const TextStyle(
-                          color: AppColors.sovereignNavy,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: AppTypography.screenTitle,
                       ),
                       Flexible(
                         child: Text(
                           '${sessions.length} ${context.tr('vault.activeSessions')} • ${_formatDuration(maxRemaining)}',
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.slateMuted,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.tabularMeta,
                         ),
                       ),
                     ],
@@ -136,7 +128,7 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: const Color(0xFFEDF2F7),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -305,23 +297,24 @@ class _VaultSessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final remaining = session.remainingAt(now);
+    final isLowTtl = remaining.inMinutes < 3;
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(15),
         child: Column(
           children: [
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(9),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.slateSurface,
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.protectionCobaltSoft,
+                    borderRadius: BorderRadius.circular(11),
                   ),
                   child: Icon(
                     _iconForFile(session.documentName),
-                    color: AppColors.sovereignNavy,
+                    color: AppColors.protectionCobalt,
                     size: 20,
                   ),
                 ),
@@ -332,20 +325,13 @@ class _VaultSessionCard extends StatelessWidget {
                     children: [
                       Text(
                         session.documentName,
-                        style: const TextStyle(
-                          color: AppColors.sovereignNavy,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.cardTitle,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${session.entityCount} ${context.tr('vault.maskedTokens')}',
-                        style: const TextStyle(
-                          color: AppColors.slateMuted,
-                          fontSize: 12,
-                        ),
+                        style: AppTypography.caption,
                       ),
                     ],
                   ),
@@ -356,17 +342,18 @@ class _VaultSessionCard extends StatelessWidget {
                   children: [
                     Text(
                       context.tr('vault.ttl'),
-                      style: const TextStyle(
-                        color: AppColors.sovereignNavy,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
+                      style: AppTypography.sectionOverline.copyWith(
+                        color: isLowTtl
+                            ? AppColors.warningAmber
+                            : AppColors.sovereignNavy,
                       ),
                     ),
                     Text(
                       '${formatDuration(remaining)} ${context.tr('vault.left')}',
-                      style: const TextStyle(
-                        color: AppColors.slateMuted,
-                        fontSize: 11.5,
+                      style: AppTypography.tabularMeta.copyWith(
+                        color: isLowTtl
+                            ? AppColors.warningAmber
+                            : AppColors.slateMuted,
                       ),
                     ),
                   ],

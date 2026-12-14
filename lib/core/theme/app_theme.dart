@@ -1,35 +1,100 @@
 import 'package:flutter/material.dart';
 
-/// PrivaGate Sovereign Banking Design System (SRS Section 9).
+/// PrivaGate Midnight Obsidian & Cyber Teal Design System.
 class AppColors {
   AppColors._();
 
-  /// Primary Sovereign Navy (`#0B1F3A`)
-  static const Color sovereignNavy = Color(0xFF0B1F3A);
-  static const Color sovereignNavyLight = Color(0xFF143159);
+  /// Primary Anchor — Obsidian Ink (`#09131F`)
+  static const Color sovereignNavy = Color(0xFF09131F);
+  /// Elevated Dark — Deep Slate Night (`#132236`)
+  static const Color sovereignNavyLight = Color(0xFF132236);
 
-  /// Protection Cobalt (`#2563EB`)
-  static const Color protectionCobalt = Color(0xFF2563EB);
-  static const Color protectionCobaltSoft = Color(0xFFEFF6FF);
+  /// Signature Accent — Cyber Teal (`#0D9488`)
+  static const Color protectionCobalt = Color(0xFF0D9488);
+  /// Soft Accent Tint — Ice Teal Mist (`#F0FDFA`)
+  static const Color protectionCobaltSoft = Color(0xFFF0FDFA);
 
-  /// Safe Emerald (`#10B981`)
-  static const Color safeEmerald = Color(0xFF10B981);
+  /// Semantic Verified — Signal Emerald (`#059669`)
+  static const Color safeEmerald = Color(0xFF059669);
   static const Color safeEmeraldSoft = Color(0xFFECFDF5);
 
-  /// Risk Crimson (`#EF4444`)
-  static const Color riskCrimson = Color(0xFFEF4444);
-  static const Color riskCrimsonSoft = Color(0xFFFEF2F2);
+  /// Semantic Destructive — Muted Rose-Red (`#E11D48`)
+  static const Color riskCrimson = Color(0xFFE11D48);
+  static const Color riskCrimsonSoft = Color(0xFFFFF1F2);
 
-  /// Warning Amber (Simulated Demo / Over-Mask warnings)
+  /// Semantic Warning — Warm Amber (`#D97706`)
   static const Color warningAmber = Color(0xFFD97706);
   static const Color warningAmberSoft = Color(0xFFFFFBEB);
 
-  /// Crisp Light Slate Surfaces (`#F8FAFC`)
-  static const Color slateSurface = Color(0xFFF8FAFC);
+  /// Neutral Surfaces — Cool Pearl & Mist Slate (`#F4F7FA` / `#DDE5EF`)
+  static const Color slateSurface = Color(0xFFF4F7FA);
   static const Color slateCard = Color(0xFFFFFFFF);
-  static const Color slateBorder = Color(0xFFE2E8F0);
-  static const Color slateMuted = Color(0xFF64748B);
+  static const Color slateBorder = Color(0xFFDDE5EF);
+  static const Color slateMuted = Color(0xFF5B6B7F);
   static const Color slateInk = Color(0xFF0F172A);
+}
+
+/// Centralized PRIVAGATE typography tokens (EN / FR / AR friendly).
+class AppTypography {
+  AppTypography._();
+
+  static const TextStyle screenTitle = TextStyle(
+    color: AppColors.sovereignNavy,
+    fontSize: 20,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.3,
+  );
+
+  static const TextStyle sectionOverline = TextStyle(
+    color: AppColors.slateMuted,
+    fontSize: 11,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 0.75,
+  );
+
+  static const TextStyle cardTitle = TextStyle(
+    color: AppColors.sovereignNavy,
+    fontSize: 14.5,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+  );
+
+  static const TextStyle bodyDocument = TextStyle(
+    color: AppColors.slateInk,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.6,
+  );
+
+  static const TextStyle caption = TextStyle(
+    color: AppColors.slateMuted,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.35,
+  );
+
+  static const TextStyle heroKpi = TextStyle(
+    color: AppColors.sovereignNavy,
+    fontSize: 28,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.6,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle tabularMeta = TextStyle(
+    color: AppColors.slateMuted,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle monoCode = TextStyle(
+    color: AppColors.slateMuted,
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'monospace',
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
 }
 
 /// Detects whether a UTF-8 string should render Right-to-Left (Arabic)

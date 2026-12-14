@@ -162,7 +162,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0).withValues(alpha: 0.65),
+                    color: const Color(0xFFDDE5EF).withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -201,12 +201,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                 if (_activeTab != _ShieldInputTab.scan) ...[
                   Text(
                     context.tr('shield.protectionLevel'),
-                    style: const TextStyle(
-                      color: AppColors.slateMuted,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                    ),
+                    style: AppTypography.sectionOverline,
                   ),
                   const SizedBox(height: 8),
                   ModeSegmentedToggle(
@@ -219,12 +214,15 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                   ),
                   const SizedBox(height: 18),
 
-                  // Primary Sovereign Navy CTA (Screen 1: "Protect Document")
+                  // Primary Obsidian CTA (Thumb Zone)
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.sovereignNavy,
                       foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(52),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     onPressed: isLoading ? null : _runProtection,
                     icon: isLoading
@@ -236,7 +234,11 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                               color: Colors.white,
                             ),
                           )
-                        : const Icon(Icons.shield_outlined, size: 20),
+                        : const Icon(
+                            Icons.shield_outlined,
+                            size: 20,
+                            color: AppColors.protectionCobalt,
+                          ),
                     label: Text(
                       isLoading
                           ? context.tr('shield.scanning')
@@ -285,11 +287,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                 Expanded(
                   child: Text(
                     context.tr('shield.documentPromptTitle'),
-                    style: const TextStyle(
-                      color: AppColors.sovereignNavy,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.cardTitle,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -319,7 +317,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                 textAlign: textDir == TextDirection.rtl
                     ? TextAlign.right
                     : TextAlign.left,
-                style: const TextStyle(fontSize: 14, height: 1.5),
+                style: AppTypography.bodyDocument,
                 decoration: InputDecoration(
                   hintText: context.tr('shield.inputHint'),
                 ),
@@ -353,33 +351,29 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.slateSurface,
+                        color: AppColors.protectionCobaltSoft,
                         borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: AppColors.protectionCobalt
+                              .withValues(alpha: 0.25),
+                        ),
                       ),
                       child: const Icon(
                         Icons.upload_file_rounded,
-                        size: 32,
-                        color: AppColors.sovereignNavy,
+                        size: 30,
+                        color: AppColors.protectionCobalt,
                       ),
                     ),
                     const SizedBox(height: 14),
                     Text(
                       context.tr('shield.selectDocument'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.sovereignNavy,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        height: 1.3,
-                      ),
+                      style: AppTypography.cardTitle.copyWith(fontSize: 15),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       context.tr('shield.maxSizeLocal'),
-                      style: const TextStyle(
-                        color: AppColors.slateMuted,
-                        fontSize: 12,
-                      ),
+                      style: AppTypography.caption,
                     ),
                   ],
                 ),
@@ -399,12 +393,12 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                         Container(
                           padding: const EdgeInsets.all(9),
                           decoration: BoxDecoration(
-                            color: AppColors.slateSurface,
+                            color: AppColors.protectionCobaltSoft,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
                             Icons.picture_as_pdf_outlined,
-                            color: AppColors.sovereignNavy,
+                            color: AppColors.protectionCobalt,
                             size: 20,
                           ),
                         ),
@@ -415,20 +409,13 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                             children: [
                               Text(
                                 _selectedFileName,
-                                style: const TextStyle(
-                                  color: AppColors.sovereignNavy,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: AppTypography.cardTitle,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 _formatBytes(_selectedFileSizeBytes),
-                                style: const TextStyle(
-                                  color: AppColors.slateMuted,
-                                  fontSize: 12,
-                                ),
+                                style: AppTypography.tabularMeta,
                               ),
                             ],
                           ),
@@ -442,16 +429,34 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.slateSurface,
+                        color: AppColors.protectionCobaltSoft,
                         borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        context.tr('shield.readyToScan'),
-                        style: const TextStyle(
-                          color: AppColors.slateInk,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
+                        border: Border.all(
+                          color: AppColors.protectionCobalt
+                              .withValues(alpha: 0.25),
                         ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.circle,
+                            size: 7,
+                            color: AppColors.protectionCobalt,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              context.tr('shield.readyToScan'),
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.sovereignNavy,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -466,7 +471,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
         return Container(
           key: const ValueKey('panel_scan'),
           decoration: BoxDecoration(
-            color: const Color(0xFF14181F),
+            color: const Color(0xFF09131F),
             borderRadius: BorderRadius.circular(20),
           ),
           padding: const EdgeInsets.all(16),
@@ -510,10 +515,10 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                 height: 240,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF232933),
+                  color: const Color(0xFF132236),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: AppColors.safeEmerald.withValues(alpha: 0.75),
+                    color: AppColors.protectionCobalt.withValues(alpha: 0.85),
                     width: 2,
                   ),
                 ),
