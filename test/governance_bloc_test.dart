@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:privagate_mobile/core/config/api_constants.dart';
 import 'package:privagate_mobile/core/error/exceptions.dart';
 import 'package:privagate_mobile/features/governance/data/datasources/governance_mock_datasource.dart';
@@ -10,7 +11,6 @@ import 'package:privagate_mobile/features/governance/presentation/bloc/governanc
 import 'package:privagate_mobile/features/governance/presentation/bloc/governance_event.dart';
 import 'package:privagate_mobile/features/governance/presentation/bloc/governance_state.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
-import 'package:mocktail/mocktail.dart';
 
 class MockGovernanceRemoteDataSource extends Mock
     implements GovernanceRemoteDataSource {}

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:privagate_mobile/core/theme/app_motion.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 
 /// Data model for a single destination in [CurvedBottomNavBar].
@@ -137,6 +138,15 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _slideController.duration =
+        AppMotion.duration(context, widget.animationDuration);
+    _iconPopController.duration =
+        AppMotion.duration(context, const Duration(milliseconds: 320));
+  }
+
+  @override
   void didUpdateWidget(covariant CurvedBottomNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.currentIndex != widget.currentIndex) {
@@ -167,176 +177,195 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
     super.dispose();
   }
 
+  /// Tab targets & labels depend only on [currentIndex], so they are built
+  /// once per widget update and passed as the AnimatedBuilder `child` instead
+  /// of being rebuilt on every animation frame.
+  Widget _buildTabRow(int itemCount) {
+    return Row(
+      children: List.generate(itemCount, (index) {
+        final item = widget.items[index];
+        final isSelected = index == widget.currentIndex;
+
+        return Expanded(
+          child: Semantics(
+            selected: isSelected,
+            button: true,
+            label: item.label,
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                widget.onTap(index);
+              },
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  AnimatedOpacity(
+                    duration: const Duration(milliseconds: 180),
+                    opacity: isSelected ? 0.0 : 1.0,
+                    child: AnimatedScale(
+                      duration: const Duration(milliseconds: 180),
+                      scale: isSelected ? 0.6 : 1.0,
+                      child: Icon(
+                        item.icon,
+                        size: 23,
+                        color: widget.inactiveColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: AnimatedDefaultTextStyle(
+                        duration:
+                            const Duration(milliseconds: 200),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? widget.activeLabelColor
+                              : widget.inactiveColor,
+                        ),
+                        child: Text(
+                          item.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).padding.bottom;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     const double circleDiameter = 54;
     const double circleProtrusion = 20;
     final double totalBarHeight = widget.barHeight + bottomInset;
     final double totalWidgetHeight = totalBarHeight + circleProtrusion;
+    final itemCount = widget.items.length;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    return SizedBox(
-      height: totalWidgetHeight,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final itemCount = widget.items.length;
-          final itemWidth = width / itemCount;
+    // Isolates the per-frame notch repaint from the page content above.
+    return RepaintBoundary(
+      child: SizedBox(
+        height: totalWidgetHeight,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final itemWidth = width / itemCount;
 
-          final isRtl = Directionality.of(context) == TextDirection.rtl;
+            return AnimatedBuilder(
+              animation:
+                  Listenable.merge([_slideController, _iconPopController]),
+              child: _buildTabRow(itemCount),
+              builder: (context, tabRow) {
+                final animatedIndex = _positionAnim.value;
+                final notchCenterX = isRtl
+                    ? width - ((animatedIndex + 0.5) * itemWidth)
+                    : (animatedIndex + 0.5) * itemWidth;
+                final riseT = _iconRiseAnim.value;
 
-          return AnimatedBuilder(
-            animation: Listenable.merge([_slideController, _iconPopController]),
-            builder: (context, _) {
-              final animatedIndex = _positionAnim.value;
-              final notchCenterX = isRtl
-                  ? width - ((animatedIndex + 0.5) * itemWidth)
-                  : (animatedIndex + 0.5) * itemWidth;
-              final riseT = _iconRiseAnim.value;
-
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // 1. Curved Notched Bar Surface
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: totalBarHeight,
-                    child: CustomPaint(
-                      painter: _CurvedNotchBarPainter(
-                        notchCenterX: notchCenterX,
-                        notchRadius: (circleDiameter / 2) + 7,
-                        barColor: widget.barColor,
-                        borderColor: AppColors.slateBorder,
-                        notchRimColor: widget.notchRimColor,
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // 1. Curved Notched Bar Surface
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: totalBarHeight,
+                      child: CustomPaint(
+                        painter: _CurvedNotchBarPainter(
+                          notchCenterX: notchCenterX,
+                          notchRadius: (circleDiameter / 2) + 7,
+                          barColor: widget.barColor,
+                          borderColor: AppColors.slateBorder,
+                          notchRimColor: widget.notchRimColor,
+                        ),
                       ),
                     ),
-                  ),
 
-                  // 2. Floating Crisp White Circular Emblem inside the Concave Notch
-                  Positioned(
-                    left: notchCenterX - (circleDiameter / 2),
-                    top: 0,
-                    width: circleDiameter,
-                    height: circleDiameter,
-                    child: IgnorePointer(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: widget.circleColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: widget.notchRimColor.withValues(alpha: 0.14),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: widget.notchRimColor.withValues(alpha: 0.22),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
+                    // 2. Floating Crisp White Circular Emblem inside the Concave Notch
+                    Positioned(
+                      left: notchCenterX - (circleDiameter / 2),
+                      top: 0,
+                      width: circleDiameter,
+                      height: circleDiameter,
+                      child: IgnorePointer(
+                        child: Transform.scale(
+                          scale: 1.0 +
+                              (math.sin(_slideController.value * math.pi) *
+                                  0.08),
+                          child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: widget.circleColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color:
+                                  widget.notchRimColor.withValues(alpha: 0.14),
+                              width: 1.2,
                             ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Center(
-                            child: Transform.translate(
-                              offset: Offset(0, (1.0 - riseT) * 26),
-                              child: Opacity(
-                                opacity: riseT.clamp(0.0, 1.0),
+                            boxShadow: [
+                              BoxShadow(
+                                color: widget.notchRimColor
+                                    .withValues(alpha: 0.22),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: Center(
+                              child: Transform.translate(
+                                offset: Offset(0, (1.0 - riseT) * 26),
+                                // Fade via icon color alpha instead of an
+                                // Opacity widget (avoids a saveLayer per frame).
                                 child: Icon(
                                   widget.items[widget.currentIndex].activeIcon,
-                                  color: widget.activeIconColor,
+                                  color: widget.activeIconColor.withValues(
+                                    alpha: riseT.clamp(0.0, 1.0),
+                                  ),
                                   size: 24,
                                 ),
                               ),
                             ),
                           ),
                         ),
+                        ),
                       ),
                     ),
-                  ),
 
-                  // 3. Interactive Tab Targets & Labels
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: bottomInset,
-                    height: widget.barHeight,
-                    child: Row(
-                      children: List.generate(itemCount, (index) {
-                        final item = widget.items[index];
-                        final isSelected = index == widget.currentIndex;
-
-                        return Expanded(
-                          child: Semantics(
-                            selected: isSelected,
-                            button: true,
-                            label: item.label,
-                            child: InkWell(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                widget.onTap(index);
-                              },
-                              splashColor: Colors.transparent,
-                              highlightColor: Colors.transparent,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  AnimatedOpacity(
-                                    duration: const Duration(milliseconds: 180),
-                                    opacity: isSelected ? 0.0 : 1.0,
-                                    child: AnimatedScale(
-                                      duration: const Duration(milliseconds: 180),
-                                      scale: isSelected ? 0.6 : 1.0,
-                                      child: Icon(
-                                        item.icon,
-                                        size: 23,
-                                        color: widget.inactiveColor,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: AnimatedDefaultTextStyle(
-                                        duration:
-                                            const Duration(milliseconds: 200),
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: isSelected
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: isSelected
-                                              ? widget.activeLabelColor
-                                              : widget.inactiveColor,
-                                        ),
-                                        child: Text(
-                                          item.label,
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
+                    // 3. Interactive Tab Targets & Labels (built once, reused)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: bottomInset,
+                      height: widget.barHeight,
+                      child: tabRow!,
                     ),
-                  ),
-                ],
-              );
-            },
-          );
-        },
+                  ],
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

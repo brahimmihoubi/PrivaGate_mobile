@@ -3,52 +3,77 @@ import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 
-/// Explicit UI Transparency Badge (SRS Section 3 — C4 Honesty Rule).
-///
-/// Displays `Live Engine` in emerald when the real Rust + Laravel stack
-/// responded, or `Simulated Demo Data` in amber when the mock fallback served
-/// the response.
+/// Compact Origin Status Pill (`Live` in Emerald, `Offline` in Obsidian/Slate,
+/// or `Demo` in muted slate).
 class SourceStatusBadge extends StatelessWidget {
   final DataSourceType source;
+  final bool compact;
 
-  const SourceStatusBadge({super.key, required this.source});
+  const SourceStatusBadge({
+    super.key,
+    required this.source,
+    this.compact = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final isLive = source == DataSourceType.live;
-    final fg = isLive ? AppColors.safeEmerald : AppColors.warningAmber;
-    final bg = isLive ? AppColors.safeEmeraldSoft : AppColors.warningAmberSoft;
+    final c = context.privagateColors;
+    final (fg, bg, border, label) = switch (source) {
+      DataSourceType.live => (
+          c.verified,
+          c.verifiedSoft,
+          c.verified.withValues(alpha: 0.35),
+          context.tr('result.liveEngine'),
+        ),
+      DataSourceType.offline => (
+          c.primaryInk,
+          c.tokenBackground,
+          c.hairlineBorder,
+          context.tr('result.offlineEngine'),
+        ),
+      DataSourceType.mockFallback => (
+          c.mutedInk,
+          c.tokenBackground,
+          c.hairlineBorder,
+          context.tr('result.simulatedDemo'),
+        ),
+    };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 10,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: fg.withValues(alpha: 0.45)),
+        border: Border.all(color: border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: fg,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              isLive
-                  ? context.tr('result.liveEngine')
-                  : context.tr('result.simulatedDemo'),
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+          if (source == DataSourceType.offline)
+            Icon(Icons.lock_outline_rounded, size: 11, color: fg)
+          else
+            Container(
+              width: 6.5,
+              height: 6.5,
+              decoration: BoxDecoration(
                 color: fg,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                shape: BoxShape.circle,
               ),
+            ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.fade,
+            style: TextStyle(
+              color: fg,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.1,
             ),
           ),
         ],

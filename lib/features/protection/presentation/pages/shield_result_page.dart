@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -269,7 +271,7 @@ class ShieldResultPage extends StatelessWidget {
                           const SizedBox(height: 14),
                           FilledButton.icon(
                             onPressed: () async {
-                              HapticFeedback.lightImpact();
+                              unawaited(HapticFeedback.lightImpact());
                               await Clipboard.setData(
                                 ClipboardData(text: displayText),
                               );

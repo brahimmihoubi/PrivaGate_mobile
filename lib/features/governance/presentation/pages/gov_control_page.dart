@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -77,7 +79,7 @@ class _GovControlPageState extends State<GovControlPage> {
     );
 
     if (confirmed == true && context.mounted) {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
       context.read<GovernanceBloc>().add(GovernanceGatewayToggled(nextValue));
     }
   }
@@ -349,18 +351,51 @@ class _GovControlPageState extends State<GovControlPage> {
                           ),
                           const SizedBox(height: 12),
                           SegmentedButton<ApiMode>(
-                            segments: const [
-                              ButtonSegment(
+                            showSelectedIcon: false,
+                            segments: [
+                              const ButtonSegment(
                                 value: ApiMode.hybrid,
-                                label: Text('Hybrid'),
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'Hybrid',
+                                    maxLines: 1,
+                                    softWrap: false,
+                                  ),
+                                ),
                               ),
-                              ButtonSegment(
+                              const ButtonSegment(
                                 value: ApiMode.live,
-                                label: Text('Live'),
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'Live',
+                                    maxLines: 1,
+                                    softWrap: false,
+                                  ),
+                                ),
                               ),
                               ButtonSegment(
+                                value: ApiMode.offline,
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    context.tr('settings.modeOffline'),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                  ),
+                                ),
+                              ),
+                              const ButtonSegment(
                                 value: ApiMode.mock,
-                                label: Text('Mock'),
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'Mock',
+                                    maxLines: 1,
+                                    softWrap: false,
+                                  ),
+                                ),
                               ),
                             ],
                             selected: {runtimeConfig.apiMode},

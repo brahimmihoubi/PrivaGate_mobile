@@ -82,7 +82,7 @@ class PrivagateSurfaceCard extends StatelessWidget {
       );
     }
 
-    return Container(
+    return DecoratedBox(
       decoration: decoration,
       child: Material(
         color: Colors.transparent,
@@ -237,7 +237,7 @@ class PrivagatePrimaryCta extends StatelessWidget {
                 color: Colors.white,
               ),
             )
-          : Icon(icon, size: 20, color: AppColors.protectionCobalt),
+          : Icon(icon, size: 20, color: Colors.white),
       label: Text(label),
     );
   }

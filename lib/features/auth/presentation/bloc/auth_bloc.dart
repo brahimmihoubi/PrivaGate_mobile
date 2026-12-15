@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/usecases/usecase.dart';
 import 'package:privagate_mobile/features/auth/domain/usecases/auth_usecases.dart';
@@ -9,12 +10,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LoginDemoUseCase loginDemoUseCase;
   final GetCurrentUserUseCase getCurrentUserUseCase;
   final LogoutUseCase logoutUseCase;
+  final VoidCallback? onSessionCleared;
 
   AuthBloc({
     required this.loginUseCase,
     required this.loginDemoUseCase,
     required this.getCurrentUserUseCase,
     required this.logoutUseCase,
+    this.onSessionCleared,
   }) : super(const AuthInitial()) {
     on<AuthCheckRequested>(_onCheckRequested);
     on<AuthLoginRequested>(_onLoginRequested);
@@ -66,6 +69,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLogoutRequested event,
     Emitter<AuthState> emit,
   ) async {
+    onSessionCleared?.call();
     await logoutUseCase(const NoParams());
     emit(const AuthUnauthenticated());
   }

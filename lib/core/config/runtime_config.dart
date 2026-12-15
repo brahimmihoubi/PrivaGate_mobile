@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// live inside `GovControlPage` without rebuilding the APK during judging.
 /// Persists only non-PII connectivity settings.
 class RuntimeConfig extends ChangeNotifier {
+  static final RegExp _trailingSlashes = RegExp(r'/+$');
   static const _kBaseUrlKey = 'privagate_runtime_base_url';
   static const _kApiModeKey = 'privagate_runtime_api_mode';
 
@@ -45,7 +46,7 @@ class RuntimeConfig extends ChangeNotifier {
   }
 
   Future<void> updateBaseUrl(String newUrl) async {
-    final trimmed = newUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    final trimmed = newUrl.trim().replaceAll(_trailingSlashes, '');
     if (trimmed.isEmpty) return;
     _baseUrl = trimmed;
     await _prefs.setString(_kBaseUrlKey, trimmed);
@@ -57,6 +58,8 @@ class RuntimeConfig extends ChangeNotifier {
     await _prefs.setString(_kApiModeKey, mode.rawValue);
     if (mode == ApiMode.mock) {
       _detectedSource = DataSourceType.mockFallback;
+    } else if (mode == ApiMode.offline) {
+      _detectedSource = DataSourceType.offline;
     }
     notifyListeners();
   }
@@ -65,7 +68,14 @@ class RuntimeConfig extends ChangeNotifier {
     required bool isLive,
     String? message,
   }) {
-    _detectedSource = isLive ? DataSourceType.live : DataSourceType.mockFallback;
+    if (_apiMode == ApiMode.offline) {
+      _detectedSource = DataSourceType.offline;
+    } else if (_apiMode == ApiMode.mock) {
+      _detectedSource = DataSourceType.mockFallback;
+    } else {
+      _detectedSource =
+          isLive ? DataSourceType.live : DataSourceType.mockFallback;
+    }
     _lastHealthMessage = message;
     notifyListeners();
   }

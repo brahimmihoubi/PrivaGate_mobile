@@ -33,6 +33,11 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<EvaluationBloc, EvaluationState>(
+      // This page renders the report only. Without this filter, every
+      // keystroke in the Audit Log search (pushed on top) rebuilt it.
+      buildWhen: (prev, curr) =>
+          prev.report != curr.report ||
+          prev.isLoadingReport != curr.isLoadingReport,
       builder: (context, state) {
         if (state.isLoadingReport && state.report == null) {
           return const Center(child: CircularProgressIndicator());
@@ -65,7 +70,7 @@ class _EvaluationLabPageState extends State<EvaluationLabPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
+                  const Text(
                     'Cert #PG-9F4A',
                     style: AppTypography.monoCode,
                   ),

@@ -58,7 +58,7 @@ class PrivagateDrawer extends StatelessWidget {
             Container(
               padding: EdgeInsetsDirectional.fromSTEB(
                 20,
-                MediaQuery.of(context).padding.top + 20,
+                MediaQuery.paddingOf(context).top + 20,
                 16,
                 20,
               ),
@@ -172,9 +172,10 @@ class PrivagateDrawer extends StatelessWidget {
                       onSelectTab(1);
                     },
                   ),
-                  BlocBuilder<ProtectionBloc, ProtectionState>(
-                    builder: (context, protState) {
-                      final count = protState.activeVaults.length;
+                  // Rebuilds only when the vault count changes.
+                  BlocSelector<ProtectionBloc, ProtectionState, int>(
+                    selector: (state) => state.activeVaults.length,
+                    builder: (context, count) {
                       return _NavItem(
                         icon: Icons.account_balance_wallet_outlined,
                         activeIcon: Icons.account_balance_wallet_rounded,
@@ -241,7 +242,7 @@ class PrivagateDrawer extends StatelessWidget {
                     child: Divider(height: 1, color: AppColors.slateBorder),
                   ),
 
-                  _SectionLabel(context.tr('drawer.language')),
+                  const _LanguageHeader(),
                   const SizedBox(height: 8),
                   if (runtimeConfig != null)
                     Padding(
@@ -293,6 +294,45 @@ class PrivagateDrawer extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LanguageHeader extends StatelessWidget {
+  const _LanguageHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'LANGUAGE',
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              color: context.privagateColors.mutedInk,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.7,
+            ),
+          ),
+          Text(
+            'اللغة',
+            maxLines: 1,
+            softWrap: false,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              color: context.privagateColors.mutedInk,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              fontFamilyFallback: const ['Noto Sans Arabic', 'sans-serif'],
+            ),
+          ),
+        ],
       ),
     );
   }

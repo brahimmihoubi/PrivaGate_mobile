@@ -39,7 +39,7 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     }
 
-    if (apiMode == ApiMode.mock) {
+    if (apiMode == ApiMode.mock || apiMode == ApiMode.offline) {
       final mockResult = await mockDataSource.login(email: email);
       await _persistSession(mockResult);
       return Right(mockResult.user);
@@ -91,7 +91,9 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Right(null);
     }
 
-    if (token.startsWith('demo-sanctum-token-') || apiMode == ApiMode.mock) {
+    if (token.startsWith('demo-sanctum-token-') ||
+        apiMode == ApiMode.mock ||
+        apiMode == ApiMode.offline) {
       if (cachedProfile != null) {
         return Right(
           AuthUserModel.fromJson(cachedProfile, isSimulatedSession: true),

@@ -27,6 +27,10 @@ class ProtectionTextSubmitted extends ProtectionEvent {
   });
 
   @override
+  String toString() =>
+      'ProtectionTextSubmitted(chars: ${text.length}, category: $docCategory)';
+
+  @override
   List<Object?> get props => [text, docCategory];
 }
 
@@ -77,4 +81,19 @@ class ProtectionStrictPreviewToggled extends ProtectionEvent {
 
 class ProtectionResetRequested extends ProtectionEvent {
   const ProtectionResetRequested();
+}
+
+/// Syncs a completed protection result from [ShieldFlowBloc] into
+/// [ProtectionBloc] so Vault sessions, Drawer badge, and Home KPIs update.
+class ProtectionResultRecorded extends ProtectionEvent {
+  final ProtectionResult result;
+  final String? originalText;
+
+  const ProtectionResultRecorded({
+    required this.result,
+    this.originalText,
+  });
+
+  @override
+  List<Object?> get props => [result, originalText];
 }

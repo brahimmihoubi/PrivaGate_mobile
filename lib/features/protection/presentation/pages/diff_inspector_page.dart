@@ -3,7 +3,6 @@ import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/core/widgets/privagate_app_bar.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/detected_span.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
-import 'package:privagate_mobile/features/protection/presentation/widgets/entity_badge_chip.dart';
 import 'package:privagate_mobile/features/protection/presentation/widgets/highlighted_protected_text.dart';
 import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 
@@ -44,22 +43,31 @@ class _DiffInspectorPageState extends State<DiffInspectorPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top Segmented Control
+              // Top Segmented Control — concise single-line labels with FittedBox
               SegmentedButton<_DiffViewTab>(
                 segments: const [
                   ButtonSegment<_DiffViewTab>(
                     value: _DiffViewTab.beforeRaw,
-                    label: Text('Before (Raw)'),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Raw', maxLines: 1, softWrap: false),
+                    ),
                     icon: Icon(Icons.visibility_outlined, size: 17),
                   ),
                   ButtonSegment<_DiffViewTab>(
                     value: _DiffViewTab.afterMasked,
-                    label: Text('After (Masked)'),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Protected', maxLines: 1, softWrap: false),
+                    ),
                     icon: Icon(Icons.shield_outlined, size: 17),
                   ),
                   ButtonSegment<_DiffViewTab>(
                     value: _DiffViewTab.entityBreakdown,
-                    label: Text('Entities'),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Entities', maxLines: 1, softWrap: false),
+                    ),
                     icon: Icon(Icons.list_alt_rounded, size: 17),
                   ),
                 ],
@@ -147,15 +155,15 @@ class _DiffInspectorPageState extends State<DiffInspectorPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                const Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.verified_user_rounded,
                       color: AppColors.safeEmerald,
                       size: 18,
                     ),
-                    const SizedBox(width: 8),
-                    const Expanded(
+                    SizedBox(width: 8),
+                    Expanded(
                       child: Text(
                         'Pseudonymized Output (Canonical Placeholders)',
                         style: TextStyle(
@@ -252,9 +260,12 @@ class _BeforeRawCard extends StatelessWidget {
         continue;
       }
       if (span.start > cursor) {
+        final plain = text.substring(cursor, span.start);
         inlineSpans.add(
           TextSpan(
-            text: text.substring(cursor, span.start),
+            text: direction == TextDirection.rtl
+                ? TextDirectionHelper.isolateMixedText(plain)
+                : plain,
             style: const TextStyle(
               color: AppColors.slateInk,
               fontSize: 14.5,
@@ -263,13 +274,15 @@ class _BeforeRawCard extends StatelessWidget {
           ),
         );
       }
-      final color = EntityBadgeChip.colorForType(span.type);
+      final rawSpan = text.substring(span.start, span.end);
       inlineSpans.add(
         TextSpan(
-          text: text.substring(span.start, span.end),
+          text: direction == TextDirection.rtl
+              ? TextDirectionHelper.isolateLtr(rawSpan)
+              : rawSpan,
           style: TextStyle(
             color: AppColors.riskCrimson,
-            backgroundColor: color.withValues(alpha: 0.14),
+            backgroundColor: AppColors.riskCrimson.withValues(alpha: 0.10),
             fontSize: 14.5,
             fontWeight: FontWeight.w700,
             height: 1.65,
@@ -279,9 +292,12 @@ class _BeforeRawCard extends StatelessWidget {
       cursor = span.end;
     }
     if (cursor < text.length) {
+      final tail = text.substring(cursor);
       inlineSpans.add(
         TextSpan(
-          text: text.substring(cursor),
+          text: direction == TextDirection.rtl
+              ? TextDirectionHelper.isolateMixedText(tail)
+              : tail,
           style: const TextStyle(
             color: AppColors.slateInk,
             fontSize: 14.5,
@@ -365,68 +381,115 @@ class _EntityBreakdownList extends StatelessWidget {
       );
     }
 
+    final c = context.privagateColors;
+
     return Column(
       children: spans.map((span) {
-        final color = EntityBadgeChip.colorForType(span.type);
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Card(
-            child: ListTile(
-              leading: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  span.type,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  IntrinsicWidth(
+                    child: Container(
+                      constraints: const BoxConstraints(minWidth: 74),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.tokenBackground,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: c.hairlineBorder),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        span.type,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          color: c.tokenForeground,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              title: Text(
-                span.placeholder,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                  color: AppColors.sovereignNavy,
-                ),
-              ),
-              subtitle: Text(
-                'Span offsets: [${span.start}..${span.end}]',
-                style: const TextStyle(
-                  color: AppColors.slateMuted,
-                  fontSize: 12,
-                ),
-              ),
-              trailing: span.checksumValid == true
-                  ? Container(
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          span.placeholder,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                            color: c.primaryInk,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.tokenBackground,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: c.hairlineBorder),
+                          ),
+                          child: Text(
+                            '${span.start}–${span.end}',
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              color: c.mutedInk,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (span.checksumValid == true)
+                    Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.safeEmeraldSoft,
+                        color: c.verifiedSoft,
                         borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: c.verified.withValues(alpha: 0.35),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.verified_rounded,
                             size: 14,
-                            color: AppColors.safeEmerald,
+                            color: c.verified,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             _checksumLabel(span.type),
-                            style: const TextStyle(
-                              color: AppColors.safeEmerald,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                              color: c.verified,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
@@ -434,13 +497,18 @@ class _EntityBreakdownList extends StatelessWidget {
                         ],
                       ),
                     )
-                  : const Text(
+                  else
+                    Text(
                       'Contextual',
+                      maxLines: 1,
+                      softWrap: false,
                       style: TextStyle(
-                        color: AppColors.slateMuted,
+                        color: c.mutedInk,
                         fontSize: 11.5,
                       ),
                     ),
+                ],
+              ),
             ),
           ),
         );

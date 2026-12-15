@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/security/screen_protection_service.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
 import 'package:privagate_mobile/core/widgets/privagate_logo_badge.dart';
@@ -17,7 +18,7 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends State<LoginPage> with SensitiveScreenMixin {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController(text: 'analyst@bna-demo.dz');
   final _passwordController = TextEditingController(text: 'himaya2026');
@@ -43,7 +44,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final demoAccounts = AuthMockDataSource.demoAccounts;
+    const demoAccounts = AuthMockDataSource.demoAccounts;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -82,7 +83,7 @@ class _LoginPageState extends State<LoginPage> {
                       children: [
                         // Crisp high-contrast dark emblem on Cool Pearl canvas
                         Center(
-                          child: Container(
+                          child: DecoratedBox(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(76 * 0.26),
                               boxShadow: [

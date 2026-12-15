@@ -1,32 +1,47 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:privagate_mobile/core/config/api_constants.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/theme/app_motion.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
 import 'package:privagate_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/synthetic_preset.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
-import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
-import 'package:privagate_mobile/features/protection/presentation/pages/shield_result_page.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/shield_flow_bloc.dart';
 import 'package:privagate_mobile/features/protection/presentation/widgets/mode_segmented_toggle.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/shield_edit_prep_view.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/shield_pipeline_steps.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/shield_scan_laser_frame.dart';
+import 'package:privagate_mobile/features/protection/presentation/widgets/shield_step_header.dart';
+import 'package:privagate_mobile/injection_container.dart';
 
-enum _ShieldInputTab { text, file, scan }
-
-/// Tab 1 — PRIVAGATE Shield Workspace matching Screen 1 (Text/File + Protection Level)
-/// and Screen 2 (OpenCV Document Alignment Scan viewfinder).
+/// Tab 1 — PRIVAGATE 6-Step Guided Shield Pipeline:
+/// 1. Source Input (Text / File / OpenCV Scan)
+/// 2. Protection Level (Personal / Financial / Strict + live rule preview)
+/// 3. Multi-Layer Engine (4-stage animated pipeline)
+/// 4. Review & Re-scan Gate (Raw | Protected | Entities + 0 Leaks Gate)
+/// 5. Edit, Personalize & Export Prep (Safe editor, Mask Selection, Format)
+/// 6. Certificate & Safe Export (Cert #PG-... / CERT-LOCAL-... + SHA-256)
 class ShieldInputPage extends StatefulWidget {
   final AuthUser user;
   final bool showAppBar;
   final ValueNotifier<int>? requestedModeIndex;
+  final VoidCallback? onOpenVault;
 
   const ShieldInputPage({
     super.key,
     required this.user,
     this.showAppBar = true,
     this.requestedModeIndex,
+    this.onOpenVault,
   });
 
   @override
@@ -34,99 +49,50 @@ class ShieldInputPage extends StatefulWidget {
 }
 
 class _ShieldInputPageState extends State<ShieldInputPage> {
-  _ShieldInputTab _activeTab = _ShieldInputTab.file;
+  final TextEditingController _textController = TextEditingController(
+    text: SyntheticPreset.presets.first.text,
+  );
+  bool _flashEnabled = false;
+  bool _gridEnabled = true;
+  int _lastStep = 1;
 
   @override
   void initState() {
     super.initState();
-    widget.requestedModeIndex?.addListener(_onModeRequested);
+    _syncRequestedMode();
+    widget.requestedModeIndex?.addListener(_syncRequestedMode);
   }
 
-  void _onModeRequested() {
+  void _syncRequestedMode() {
     final idx = widget.requestedModeIndex?.value;
-    if (idx == null || idx < 0 || idx >= _ShieldInputTab.values.length) return;
-    if (mounted) {
-      setState(() => _activeTab = _ShieldInputTab.values[idx]);
+    if (idx == null || idx < 0 || idx >= ShieldInputMode.values.length) return;
+    if (!mounted) return;
+    final bloc = context.read<ShieldFlowBloc>();
+    bloc.add(ShieldInputModeChanged(ShieldInputMode.values[idx]));
+    if (bloc.state.step != 1 && !bloc.state.isRunning) {
+      bloc.add(const ShieldStepChanged(1));
     }
   }
 
-  final _textController = TextEditingController(
-    text: SyntheticPreset.presets.first.text,
-  );
-  String _activePresetId = SyntheticPreset.presets.first.id;
-  String _docCategory = SyntheticPreset.presets.first.docCategory;
-
-  // Selected file preview state (pre-populated with synthetic demo file matching Screen 1)
-  String _selectedFileName = 'Extrait_CCP_Benali.pdf';
-  String? _selectedFilePath;
-  int _selectedFileSizeBytes = 2400000;
-
-  // Scan viewfinder toggles (Screen 2)
-  bool _flashEnabled = false;
-  bool _gridEnabled = true;
-
   @override
   void dispose() {
-    widget.requestedModeIndex?.removeListener(_onModeRequested);
+    widget.requestedModeIndex?.removeListener(_syncRequestedMode);
     _textController.dispose();
     super.dispose();
   }
 
-  void _selectPreset(SyntheticPreset preset) {
-    setState(() {
-      _activePresetId = preset.id;
-      _docCategory = preset.docCategory;
-      _textController.text = preset.text;
-    });
-    context.read<ProtectionBloc>().add(
-          ProtectionModeChanged(preset.recommendedMode),
-        );
-  }
-
-  Future<void> _pickFile() async {
+  Future<void> _pickFile(BuildContext context) async {
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const ['pdf', 'docx', 'jpg', 'jpeg', 'png'],
+      allowedExtensions: const ['txt', 'csv', 'pdf', 'docx', 'jpg', 'jpeg', 'png'],
     );
-    if (picked == null || picked.files.isEmpty || !mounted) return;
+    if (picked == null || picked.files.isEmpty || !context.mounted) return;
     final file = picked.files.single;
-    setState(() {
-      _selectedFileName = file.name;
-      _selectedFilePath = file.path;
-      _selectedFileSizeBytes = file.size;
-    });
-  }
-
-  void _runProtection() {
-    FocusScope.of(context).unfocus();
-    HapticFeedback.lightImpact();
-
-    if (_activeTab == _ShieldInputTab.text) {
-      context.read<ProtectionBloc>().add(
-            ProtectionTextSubmitted(
-              text: _textController.text,
-              docCategory: _docCategory,
-            ),
-          );
-      return;
-    }
-
-    if (_activeTab == _ShieldInputTab.file && _selectedFilePath != null) {
-      context.read<ProtectionBloc>().add(
-            ProtectionFileSubmitted(
-              filePath: _selectedFilePath!,
-              fileName: _selectedFileName,
-              fileSizeBytes: _selectedFileSizeBytes,
-            ),
-          );
-      return;
-    }
-
-    // Synthetic demo file or OpenCV camera scan capture -> protect via canonical flow
-    context.read<ProtectionBloc>().add(
-          ProtectionTextSubmitted(
-            text: SyntheticPreset.presets.first.text,
-            docCategory: _activeTab == _ShieldInputTab.scan ? 'scan' : 'releve',
+    context.read<ShieldFlowBloc>().add(
+          ShieldFileSelected(
+            fileName: file.name,
+            filePath: file.path,
+            fileSizeBytes: file.size,
           ),
         );
   }
@@ -137,36 +103,53 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
     return '${(bytes / 1024).toStringAsFixed(0)} KB';
   }
 
+  String _rulePreview(BuildContext context, ProtectionMode mode) {
+    final prefix = context.tr('shield.rulePreviewPrefix');
+    final body = switch (mode) {
+      ProtectionMode.personal => context.tr('shield.rulePersonal'),
+      ProtectionMode.financial => context.tr('shield.ruleFinancial'),
+      ProtectionMode.strict => context.tr('shield.ruleStrict'),
+    };
+    return '$prefix $body';
+  }
+
+  bool get _isOfflineMode =>
+      sl.isRegistered<RuntimeConfig>() &&
+      sl<RuntimeConfig>().apiMode == ApiMode.offline;
+
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ProtectionBloc, ProtectionState>(
+    final c = context.privagateColors;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    return BlocConsumer<ShieldFlowBloc, ShieldFlowState>(
       listenWhen: (prev, curr) =>
-          (prev.status == ProtectionStatus.loading &&
-              curr.status == ProtectionStatus.success &&
-              curr.result != null) ||
+          (prev.result != curr.result && curr.result != null) ||
           (prev.errorMessage != curr.errorMessage && curr.errorMessage != null),
       listener: (context, state) {
-        if (state.status == ProtectionStatus.success && state.result != null) {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => BlocProvider.value(
-                value: context.read<ProtectionBloc>(),
-                child: ShieldResultPage(user: widget.user),
-              ),
-            ),
-          );
-        } else if (state.errorMessage != null) {
+        if (state.result != null) {
+          context.read<ProtectionBloc>().add(
+                ProtectionResultRecorded(
+                  result: state.result!,
+                  originalText: state.inputMode == ShieldInputMode.text
+                      ? state.text
+                      : SyntheticPreset.presets.first.text,
+                ),
+              );
+        }
+        if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.errorMessage!),
-              backgroundColor: AppColors.riskCrimson,
+              backgroundColor: c.danger,
               behavior: SnackBarBehavior.floating,
             ),
           );
         }
       },
       builder: (context, state) {
-        final isLoading = state.status == ProtectionStatus.loading;
+        final forward = state.step >= _lastStep;
+        _lastStep = state.step;
 
         return Scaffold(
           appBar: widget.showAppBar
@@ -178,73 +161,127 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
             child: ListView(
               padding: AppSpacing.screenPadding,
               children: [
-                // Top 3-Segment Input Switcher: Text | File | Scan (Screen 1)
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFDDE5EF).withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      _TopModePill(
-                        label: context.tr('shield.tabText'),
-                        selected: _activeTab == _ShieldInputTab.text,
-                        onTap: () =>
-                            setState(() => _activeTab = _ShieldInputTab.text),
-                      ),
-                      _TopModePill(
-                        label: context.tr('shield.tabFile'),
-                        selected: _activeTab == _ShieldInputTab.file,
-                        onTap: () =>
-                            setState(() => _activeTab = _ShieldInputTab.file),
-                      ),
-                      _TopModePill(
-                        label: context.tr('shield.tabScan'),
-                        selected: _activeTab == _ShieldInputTab.scan,
-                        onTap: () =>
-                            setState(() => _activeTab = _ShieldInputTab.scan),
-                      ),
-                    ],
-                  ),
+                ShieldStepHeader(
+                  currentStep: state.step,
+                  canNavigate: !state.isRunning && !state.isPreparingExport,
+                  onStepTapped: (step) => context
+                      .read<ShieldFlowBloc>()
+                      .add(ShieldStepChanged(step)),
                 ),
                 const SizedBox(height: 16),
 
-                // Dynamic Center Panel: Text | File | OpenCV Scan
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  child: _buildActiveInputPanel(isLoading),
-                ),
-                const SizedBox(height: 18),
-
-                // PROTECTION LEVEL (Personal | Financial | Strict)
-                if (_activeTab != _ShieldInputTab.scan) ...[
-                  PrivagateSectionHeader(
-                    title: context.tr('shield.protectionLevel'),
-                  ),
-                  const SizedBox(height: 8),
-                  ModeSegmentedToggle(
-                    selectedMode: state.mode,
-                    onChanged: (mode) {
-                      context
-                          .read<ProtectionBloc>()
-                          .add(ProtectionModeChanged(mode));
+                  duration: AppMotion.duration(context, AppMotion.stepSlide),
+                  switchInCurve: AppMotion.easeOutCubic,
+                  switchOutCurve: AppMotion.easeOut,
+                  transitionBuilder: (child, animation) {
+                    final dirSign = (forward ? 1.0 : -1.0) * (isRtl ? -1.0 : 1.0);
+                    final offsetAnim = Tween<Offset>(
+                      begin: Offset(dirSign * 0.08, 0),
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: offsetAnim, child: child),
+                    );
+                  },
+                  child: KeyedSubtree(
+                    key: ValueKey('shield_step_${state.step}'),
+                    child: switch (state.step) {
+                      1 => _buildStep1SourceInput(context, state),
+                      2 => _buildStep2ProtectionLevel(context, state),
+                      3 => ShieldEnginePipelineView(
+                          activeStage: state.engineStage,
+                          mode: state.protectionLevel,
+                        ),
+                      4 when state.result != null => ShieldReviewGateView(
+                          result: state.result!,
+                          originalText: state.inputMode == ShieldInputMode.text
+                              ? state.text
+                              : SyntheticPreset.presets.first.text,
+                          rescanPassed: state.rescanPassed,
+                          leaksRemaining: state.leaksRemaining,
+                          rescanChecking: state.rescanChecking,
+                          onBackToLevel: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldStepChanged(2)),
+                          onRerunRescan: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldRescanRequested()),
+                          onConfirmCertificate: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldProceedToEditor()),
+                        ),
+                      5 when state.result != null => ShieldEditPrepView(
+                          editedText: state.editedProtectedText,
+                          mode: state.protectionLevel,
+                          countsByType: state.result!.countsByType,
+                          selectedFormat: state.selectedFormat,
+                          customFilename: state.customFilename,
+                          includeComplianceHeader:
+                              state.includeComplianceHeader,
+                          includeEntitySummary: state.includeEntitySummary,
+                          promptPreset: state.promptPreset,
+                          editRescanPassed: state.editRescanPassed,
+                          editLeaksDetected: state.editLeaksDetected,
+                          isPreparingExport: state.isPreparingExport,
+                          onTextEdited: (txt) => context
+                              .read<ShieldFlowBloc>()
+                              .add(ShieldProtectedTextEdited(txt)),
+                          onMaskSelection: (start, end) => context
+                              .read<ShieldFlowBloc>()
+                              .add(
+                                ShieldCustomSpanMasked(
+                                  start: start,
+                                  end: end,
+                                ),
+                              ),
+                          onConfigChanged: ({
+                            format,
+                            filename,
+                            includeComplianceHeader,
+                            includeEntitySummary,
+                            promptPreset,
+                          }) =>
+                              context.read<ShieldFlowBloc>().add(
+                                    ShieldExportConfigUpdated(
+                                      format: format,
+                                      filename: filename,
+                                      includeComplianceHeader:
+                                          includeComplianceHeader,
+                                      includeEntitySummary:
+                                          includeEntitySummary,
+                                      promptPreset: promptPreset,
+                                    ),
+                                  ),
+                          onBackToReview: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldStepChanged(4)),
+                          onCertifyAndPrepare: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldProceedToCertificate()),
+                        ),
+                      6 when state.result != null && state.certificate != null =>
+                        ShieldCertificateView(
+                          result: state.result!,
+                          certificate: state.certificate!,
+                          preparedExport: state.preparedExport,
+                          onBackToEditor: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldStepChanged(5)),
+                          onOpenVault: () => widget.onOpenVault?.call(),
+                          onProtectAnother: () {
+                            _textController.text =
+                                SyntheticPreset.presets.first.text;
+                            context
+                                .read<ShieldFlowBloc>()
+                                .add(const ShieldFlowReset());
+                          },
+                        ),
+                      _ => _buildStep1SourceInput(context, state),
                     },
                   ),
-                  const SizedBox(height: AppSpacing.sectionGap),
-
-                  // Primary Obsidian CTA (Thumb Zone)
-                  PrivagatePrimaryCta(
-                    label: isLoading
-                        ? context.tr('shield.scanning')
-                        : (_activeTab == _ShieldInputTab.text
-                            ? context.tr('shield.protectText')
-                            : context.tr('shield.protectDocument')),
-                    icon: Icons.shield_outlined,
-                    isLoading: isLoading,
-                    onPressed: _runProtection,
-                  ),
-                ],
+                ),
               ],
             ),
           ),
@@ -253,399 +290,568 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
     );
   }
 
-  Widget _buildActiveInputPanel(bool isLoading) {
-    switch (_activeTab) {
-      case _ShieldInputTab.text:
-        final textDir = TextDirectionHelper.resolve(_textController.text);
-        return Column(
-          key: const ValueKey('panel_text'),
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 38,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: SyntheticPreset.presets.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final preset = SyntheticPreset.presets[index];
-                  return ChoiceChip(
-                    label: Text(preset.title),
-                    selected: preset.id == _activePresetId,
-                    onSelected: isLoading ? null : (_) => _selectPreset(preset),
-                  );
-                },
+  Widget _buildStep1SourceInput(BuildContext context, ShieldFlowState state) {
+    final c = context.privagateColors;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_isOfflineMode) ...[
+          PrivagateTrustBanner(
+            tone: PrivagateBannerTone.info,
+            icon: Icons.wifi_off_rounded,
+            title: context.tr('shield.modeOfflineBannerTitle'),
+            subtitle: context.tr('shield.modeOfflineBannerBody'),
+          ),
+          const SizedBox(height: 12),
+        ],
+
+        // Top 3-Segment Input Switcher: Text | File | Scan
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: c.tokenBackground,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: c.hairlineBorder),
+          ),
+          child: Row(
+            children: [
+              _TopModePill(
+                label: context.tr('shield.tabText'),
+                selected: state.inputMode == ShieldInputMode.text,
+                onTap: () => context
+                    .read<ShieldFlowBloc>()
+                    .add(const ShieldInputModeChanged(ShieldInputMode.text)),
               ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    context.tr('shield.documentPromptTitle'),
-                    style: AppTypography.cardTitle,
-                    overflow: TextOverflow.ellipsis,
+              _TopModePill(
+                label: context.tr('shield.tabFile'),
+                selected: state.inputMode == ShieldInputMode.file,
+                onTap: () => context
+                    .read<ShieldFlowBloc>()
+                    .add(const ShieldInputModeChanged(ShieldInputMode.file)),
+              ),
+              _TopModePill(
+                label: context.tr('shield.tabScan'),
+                selected: state.inputMode == ShieldInputMode.scan,
+                onTap: () => context
+                    .read<ShieldFlowBloc>()
+                    .add(const ShieldInputModeChanged(ShieldInputMode.scan)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        AnimatedSwitcher(
+          duration: AppMotion.duration(context, AppMotion.fast),
+          child: switch (state.inputMode) {
+            ShieldInputMode.text => _buildTextInputPanel(context, state),
+            ShieldInputMode.file => _buildFileInputPanel(context, state),
+            ShieldInputMode.scan => _buildScanInputPanel(context),
+          },
+        ),
+
+        if (state.inputMode != ShieldInputMode.scan) ...[
+          const SizedBox(height: AppSpacing.sectionGap),
+          PrivagatePrimaryCta(
+            label: context.tr('shield.continueToLevel'),
+            icon: Icons.arrow_forward_rounded,
+            onPressed: () {
+              FocusScope.of(context).unfocus();
+              context.read<ShieldFlowBloc>().add(const ShieldStepChanged(2));
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildTextInputPanel(BuildContext context, ShieldFlowState state) {
+    final c = context.privagateColors;
+    final textDir = TextDirectionHelper.resolve(_textController.text);
+
+    return Column(
+      key: const ValueKey('panel_text'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 38,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: SyntheticPreset.presets.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final preset = SyntheticPreset.presets[index];
+              return ChoiceChip(
+                label: Text(preset.title),
+                selected: preset.id == state.activePresetId,
+                onSelected: (_) {
+                  _textController.text = preset.text;
+                  context.read<ShieldFlowBloc>().add(
+                        ShieldTextUpdated(
+                          text: preset.text,
+                          presetId: preset.id,
+                          docCategory: preset.docCategory,
+                          recommendedMode: preset.recommendedMode,
+                        ),
+                      );
+                },
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        // WhatsApp-style unified Text Composer Card
+        PrivagateSurfaceCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+                child: Directionality(
+                  textDirection: textDir,
+                  child: TextField(
+                    controller: _textController,
+                    maxLines: 7,
+                    minLines: 5,
+                    onChanged: (value) {
+                      context.read<ShieldFlowBloc>().add(
+                            ShieldTextUpdated(text: value, presetId: ''),
+                          );
+                    },
+                    textAlign: textDir == TextDirection.rtl
+                        ? TextAlign.right
+                        : TextAlign.left,
+                    style: AppTypography.bodyDocument,
+                    decoration: InputDecoration(
+                      hintText: context.tr('shield.inputHint'),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                    ),
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: isLoading
-                      ? null
-                      : () => setState(() {
-                            _activePresetId = '';
-                            _textController.clear();
-                          }),
-                  icon: const Icon(Icons.clear_rounded, size: 16),
-                  label: Text(context.tr('shield.clear')),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: c.tokenBackground,
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(AppSpacing.cardRadius - 1),
+                  ),
+                  border: Border(top: BorderSide(color: c.hairlineBorder)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.text_fields_rounded,
+                      size: 14,
+                      color: c.mutedInk,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${_textController.text.length} chars • ${textDir == TextDirection.rtl ? 'RTL' : 'LTR'}',
+                      style: AppTypography.monoCode.copyWith(
+                        fontSize: 11,
+                        color: c.mutedInk,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: () {
+                        _textController.clear();
+                        context.read<ShieldFlowBloc>().add(
+                              const ShieldTextUpdated(text: '', presetId: ''),
+                            );
+                      },
+                      icon: const Icon(Icons.clear_rounded, size: 15),
+                      label: Text(
+                        context.tr('shield.clear'),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFileInputPanel(BuildContext context, ShieldFlowState state) {
+    final c = context.privagateColors;
+
+    return Column(
+      key: const ValueKey('panel_file'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_isOfflineMode) ...[
+          PrivagateSurfaceCard(
+            backgroundColor: c.tokenBackground,
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 17, color: c.primaryInk),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    context.tr('shield.offlineFileUnsupported'),
+                    style: AppTypography.caption.copyWith(color: c.primaryInk),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            Directionality(
-              textDirection: textDir,
-              child: TextField(
-                controller: _textController,
-                maxLines: 6,
-                minLines: 5,
-                onChanged: (_) => setState(() => _activePresetId = ''),
-                textAlign: textDir == TextDirection.rtl
-                    ? TextAlign.right
-                    : TextAlign.left,
-                style: AppTypography.bodyDocument,
-                decoration: InputDecoration(
-                  hintText: context.tr('shield.inputHint'),
+          ),
+          const SizedBox(height: 10),
+        ],
+        // Unified WhatsApp-style Attachment Composer Card
+        PrivagateSurfaceCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              InkWell(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppSpacing.cardRadius - 1),
                 ),
-              ),
-            ),
-          ],
-        );
-
-      case _ShieldInputTab.file:
-        return Column(
-          key: const ValueKey('panel_file'),
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Upload Dropzone matching Screen 1
-            PrivagateSurfaceCard(
-              onTap: isLoading ? null : _pickFile,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.protectionCobaltSoft,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color:
-                            AppColors.protectionCobalt.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.upload_file_rounded,
-                      size: 30,
-                      color: AppColors.protectionCobalt,
-                    ),
+                onTap: () => _pickFile(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 24,
                   ),
-                  const SizedBox(height: 14),
-                  Text(
-                    context.tr('shield.selectDocument'),
-                    textAlign: TextAlign.center,
-                    style: AppTypography.cardTitle.copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    context.tr('shield.maxSizeLocal'),
-                    style: AppTypography.caption,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.cardGap),
-
-            // Selected File Preview Card (Screen 1)
-            PrivagateSurfaceCard(
-              padding: AppSpacing.cardPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                  child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(9),
+                        padding: const EdgeInsets.all(13),
                         decoration: BoxDecoration(
-                          color: AppColors.protectionCobaltSoft,
-                          borderRadius: BorderRadius.circular(10),
+                          color: c.tokenBackground,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: c.hairlineBorder),
                         ),
-                        child: const Icon(
-                          Icons.picture_as_pdf_outlined,
-                          color: AppColors.protectionCobalt,
-                          size: 20,
+                        child: Icon(
+                          Icons.attach_file_rounded,
+                          size: 28,
+                          color: c.primaryInk,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(height: 12),
+                      Text(
+                        context.tr('shield.selectDocument'),
+                        textAlign: TextAlign.center,
+                        style: AppTypography.cardTitle.copyWith(fontSize: 14.5),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        context.tr('shield.maxSizeLocal'),
+                        style: AppTypography.caption,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              AnimatedSize(
+                duration: AppMotion.duration(context, AppMotion.fast),
+                curve: AppMotion.easeOutCubic,
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: c.tokenBackground,
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(AppSpacing.cardRadius - 1),
+                    ),
+                    border: Border(top: BorderSide(color: c.hairlineBorder)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: c.hairlineBorder),
+                        ),
+                        child: Icon(
+                          Icons.picture_as_pdf_outlined,
+                          color: c.primaryInk,
+                          size: 19,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _selectedFileName,
-                              style: AppTypography.cardTitle,
+                              state.selectedFileName,
+                              style: AppTypography.cardTitle.copyWith(
+                                fontSize: 13.5,
+                              ),
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              _formatBytes(_selectedFileSizeBytes),
+                              _formatBytes(state.selectedFileSizeBytes),
                               style: AppTypography.tabularMeta,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.verifiedSoft,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: c.verified.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.done_all_rounded,
+                              size: 12,
+                              color: c.verified,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              context.tr('shield.readyToScan'),
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                color: c.primaryInk,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.protectionCobaltSoft,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color:
-                            AppColors.protectionCobalt.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.circle,
-                          size: 7,
-                          color: AppColors.protectionCobalt,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            context.tr('shield.readyToScan'),
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.sovereignNavy,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
-        );
-
-      case _ShieldInputTab.scan:
-        // Screen 2: OpenCV Document Alignment Viewfinder
-        return Container(
-          key: const ValueKey('panel_scan'),
-          decoration: BoxDecoration(
-            color: const Color(0xFF09131F),
-            borderRadius: BorderRadius.circular(20),
+            ],
           ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
+        ),
+      ],
+    );
+  }
+
+  Widget _buildScanInputPanel(BuildContext context) {
+    final c = context.privagateColors;
+
+    return Container(
+      key: const ValueKey('panel_scan'),
+      decoration: BoxDecoration(
+        color: AppColors.sovereignNavy,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.circle, size: 9, color: c.verified),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    context.tr('shield.alignDocument'),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: c.primaryInk,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          ShieldScanLaserFrame(gridEnabled: _gridEnabled),
+          const SizedBox(height: 12),
+          Text(
+            context.tr('shield.opencvCaption'),
+            style: const TextStyle(
+              color: Color(0xFFCBD5E1),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Top Alignment Pill
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.circle,
-                      size: 9,
-                      color: AppColors.safeEmerald,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        context.tr('shield.alignDocument'),
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.sovereignNavy,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              _ScanCircleAction(
+                icon: _flashEnabled
+                    ? Icons.flash_on_rounded
+                    : Icons.flash_off_rounded,
+                active: _flashEnabled,
+                onTap: () => setState(() => _flashEnabled = !_flashEnabled),
               ),
-              const SizedBox(height: 16),
-
-              // Document Alignment Frame with Live PII Bounding Tags
-              Container(
-                height: 240,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF132236),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: AppColors.protectionCobalt.withValues(alpha: 0.85),
-                    width: 2,
+              const SizedBox(width: 14),
+              _ScanCircleAction(
+                icon: Icons.grid_view_rounded,
+                active: _gridEnabled,
+                onTap: () => setState(() => _gridEnabled = !_gridEnabled),
+              ),
+              const SizedBox(width: 24),
+              GestureDetector(
+                onTap: () {
+                  unawaited(HapticFeedback.lightImpact());
+                  context
+                      .read<ShieldFlowBloc>()
+                      .add(const ShieldStepChanged(2));
+                },
+                child: Container(
+                  width: 62,
+                  height: 62,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
                   ),
-                ),
-                child: Stack(
-                  children: [
-                    if (_gridEnabled)
-                      Positioned.fill(
-                        child: CustomPaint(painter: _ScanGridPainter()),
-                      ),
-                    Center(
-                      child: Container(
-                        width: 190,
-                        height: 195,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.94),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'EXTRAIT DE COMPTE CCP',
-                              style: TextStyle(
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.sovereignNavy,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              height: 6,
-                              width: 110,
-                              color: AppColors.slateBorder,
-                            ),
-                            const SizedBox(height: 10),
-                            const _LiveTagChip(label: 'NOM'),
-                            const SizedBox(height: 8),
-                            const Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                _LiveTagChip(label: 'CCP'),
-                                _LiveTagChip(label: 'RIB'),
-                              ],
-                            ),
-                            const Spacer(),
-                            Container(
-                              height: 5,
-                              width: 140,
-                              color: AppColors.slateBorder,
-                            ),
-                            const SizedBox(height: 4),
-                            Container(
-                              height: 5,
-                              width: 90,
-                              color: AppColors.slateBorder,
-                            ),
-                          ],
-                        ),
-                      ),
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                context.tr('shield.opencvCaption'),
-                style: const TextStyle(
-                  color: Color(0xFFCBD5E1),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Camera Controls (Flash, Grid, Shutter)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _ScanCircleAction(
-                    icon: _flashEnabled
-                        ? Icons.flash_on_rounded
-                        : Icons.flash_off_rounded,
-                    active: _flashEnabled,
-                    onTap: () =>
-                        setState(() => _flashEnabled = !_flashEnabled),
-                  ),
-                  const SizedBox(width: 14),
-                  _ScanCircleAction(
-                    icon: Icons.grid_view_rounded,
-                    active: _gridEnabled,
-                    onTap: () => setState(() => _gridEnabled = !_gridEnabled),
-                  ),
-                  const SizedBox(width: 24),
-                  GestureDetector(
-                    onTap: isLoading ? null : _runProtection,
-                    child: Container(
-                      width: 62,
-                      height: 62,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
-                      ),
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: isLoading
-                            ? const Padding(
-                                padding: EdgeInsets.all(14),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.sovereignNavy,
-                                ),
-                              )
-                            : null,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Text(
-                  context.tr('shield.holdSteady'),
-                  style: const TextStyle(
-                    color: AppColors.sovereignNavy,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
           ),
-        );
-    }
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Text(
+              context.tr('shield.holdSteady'),
+              style: TextStyle(
+                color: c.primaryInk,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStep2ProtectionLevel(
+    BuildContext context,
+    ShieldFlowState state,
+  ) {
+    final c = context.privagateColors;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PrivagateSurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PrivagateSectionHeader(
+                title: context.tr('shield.protectionLevel'),
+              ),
+              const SizedBox(height: 10),
+              ModeSegmentedToggle(
+                selectedMode: state.protectionLevel,
+                onChanged: (mode) => context
+                    .read<ShieldFlowBloc>()
+                    .add(ShieldLevelSelected(mode)),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: c.tokenBackground,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: c.hairlineBorder),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.rule_rounded,
+                      size: 16,
+                      color: c.primaryInk,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _rulePreview(context, state.protectionLevel),
+                        style: TextStyle(
+                          color: c.primaryInk,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sectionGap),
+        Row(
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => context
+                  .read<ShieldFlowBloc>()
+                  .add(const ShieldStepChanged(1)),
+              icon: const Icon(Icons.arrow_back_rounded, size: 17),
+              label: Text(context.tr('shield.back')),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: PrivagatePrimaryCta(
+                label: state.inputMode == ShieldInputMode.text
+                    ? context.tr('shield.protectText')
+                    : context.tr('shield.protectDocument'),
+                icon: Icons.shield_outlined,
+                onPressed: () => context
+                    .read<ShieldFlowBloc>()
+                    .add(const ShieldPipelineStarted()),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -662,12 +868,13 @@ class _TopModePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return Expanded(
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(9),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: AppMotion.duration(context, AppMotion.fast),
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
             color: selected ? Colors.white : Colors.transparent,
@@ -675,7 +882,7 @@ class _TopModePill extends StatelessWidget {
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: AppColors.sovereignNavy.withValues(alpha: 0.08),
+                      color: c.primaryInk.withValues(alpha: 0.08),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -684,47 +891,16 @@ class _TopModePill extends StatelessWidget {
           ),
           child: Text(
             label,
+            maxLines: 1,
+            softWrap: false,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: selected ? AppColors.sovereignNavy : AppColors.slateMuted,
+              color: selected ? c.primaryInk : c.mutedInk,
               fontSize: 13,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _LiveTagChip extends StatelessWidget {
-  final String label;
-
-  const _LiveTagChip({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.safeEmeraldSoft,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.safeEmerald),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.circle, size: 6, color: AppColors.safeEmerald),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.sovereignNavy,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -743,6 +919,7 @@ class _ScanCircleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(22),
@@ -751,7 +928,7 @@ class _ScanCircleAction extends StatelessWidget {
         height: 40,
         decoration: BoxDecoration(
           color: active
-              ? AppColors.safeEmerald.withValues(alpha: 0.25)
+              ? c.verified.withValues(alpha: 0.25)
               : Colors.white.withValues(alpha: 0.14),
           shape: BoxShape.circle,
         ),
@@ -759,36 +936,4 @@ class _ScanCircleAction extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ScanGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.08)
-      ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(size.width / 3, 0),
-      Offset(size.width / 3, size.height),
-      paint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 2 / 3, 0),
-      Offset(size.width * 2 / 3, size.height),
-      paint,
-    );
-    canvas.drawLine(
-      Offset(0, size.height / 3),
-      Offset(size.width, size.height / 3),
-      paint,
-    );
-    canvas.drawLine(
-      Offset(0, size.height * 2 / 3),
-      Offset(size.width, size.height * 2 / 3),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

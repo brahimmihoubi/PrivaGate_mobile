@@ -22,6 +22,9 @@ class PrivagateLogoBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = borderRadius ?? (size * 0.26);
+    // Decode the 1024px source at the displayed physical size only
+    // (e.g. 36dp @3x = 108px) instead of a full ~4 MB RGBA bitmap.
+    final cachePx = (size * MediaQuery.devicePixelRatioOf(context)).round();
 
     return Container(
       width: size,
@@ -53,7 +56,10 @@ class PrivagateLogoBadge extends StatelessWidget {
           assetPath,
           width: size,
           height: size,
+          cacheWidth: cachePx,
+          cacheHeight: cachePx,
           fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
           errorBuilder: (_, __, ___) => Container(
             width: size,
             height: size,

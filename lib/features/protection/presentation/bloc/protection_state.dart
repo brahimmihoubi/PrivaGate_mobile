@@ -77,6 +77,11 @@ class ProtectionState extends Equatable {
   }
 
   @override
+  String toString() =>
+      'ProtectionState(status: $status, mode: ${mode.apiValue}, '
+      'vaults: ${activeVaults.length}, purged: $vaultPurged)';
+
+  @override
   List<Object?> get props => [
         status,
         mode,

@@ -112,7 +112,7 @@ class _SplashPageState extends State<SplashPage>
                     opacity: _emblemOpacity,
                     child: ScaleTransition(
                       scale: _emblemScale,
-                      child: Container(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(88 * 0.26),
                           boxShadow: [

@@ -11,7 +11,7 @@ PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, a
 
 | Category | Package / Tool | Purpose |
 | :--- | :--- | :--- |
-| Framework | Flutter (`>= 3.32.8`, Dart `^3.8.1`) | Cross-platform mobile runtime (Android, iOS, Web, Desktop) |
+| Framework | Flutter (`>= 3.32.8`, Dart `^3.8.1`) | Android mobile runtime (`android/`) |
 | State Management | `flutter_bloc ^9.1.0` | Predictable `Event -> Bloc -> State` flows across all 4 features |
 | Value Equality | `equatable ^2.0.7` | Structural equality for entities, states, events, and failures |
 | Functional Error Handling | `dartz ^0.10.1` | Typed `Either<Failure, T>` contracts between Domain and Data layers |
@@ -41,19 +41,20 @@ PRIVAGATE detects, validates, and pseudonymizes sensitive personal, financial, a
   - `VISUAL_IDENTITY_REPORT.md` — Comprehensive visual identity report covering brand philosophy, Midnight Obsidian & Cyber Teal color tokens, typography scale, motion identity, and screen-by-screen visual anatomy.
   - `lib/core/theme/app_theme.dart` — Material 3 light theme using the **Midnight Obsidian & Cyber Teal** palette (`#09131F` Obsidian Ink, `#132236` Deep Slate Night, `#0D9488` / `#F0FDFA` Cyber Teal, `#059669` Signal Emerald, `#E11D48` Muted Rose-Red, `#D97706` Warm Amber, `#F4F7FA` Cool Pearl, `#DDE5EF` Mist Slate), full Material 3 `TextTheme` + centralized `AppTypography` tokens (with `FontFeature.tabularFigures()` for jitter-free KPIs and TTL countdowns, plus monospace technical tokens), and `TextDirectionHelper` for automatic Arabic RTL / French-English LTR text alignment.
 - **Shared Navigation & Widgets:**
+  - `lib/core/widgets/privagate_logo_badge.dart` — Unified brand emblem backed by `assets/icon/app_icon_rounded.png`, decoding at physical display resolution (`cacheWidth` / `cacheHeight` via `MediaQuery.devicePixelRatioOf`) to avoid oversized bitmap memory usage.
   - `lib/core/widgets/privagate_app_bar.dart` — Shared minimalist `PrivagateAppBar` (`72 dp` height, `20 px` bottom curve, Obsidian Ink gradient, `16 dp` grid-aligned `44×44 dp` menu and notification buttons with Signal Emerald unread indicator, plus `showBackButton` / `title` / `trailing` mode for sub-pages).
   - `lib/core/widgets/privagate_body_kit.dart` — Reusable UI/UX rule-enforcing body primitives (`PrivagateSectionHeader`, `PrivagateSurfaceCard`, `PrivagateTrustBanner`, `PrivagatePrimaryCta`, `PrivagateKpiTile`) backed by `AppSpacing` (`16 dp` horizontal screen grid, `28 dp` bottom clearance above the curved navbar, `16 dp` card padding, `16 px` card radii, `12 dp` card gap, `18 dp` section gap) with zero double `SafeArea` insets across shell tabs and full RTL directional alignment (`EdgeInsetsDirectional`, `PositionedDirectional`, auto-mirroring icons).
-  - `lib/core/widgets/curved_bottom_nav_bar.dart` — Reusable 5-tab `CurvedBottomNavBar` (`Home`, `Shield`, `Vault`, `Policy`, `Settings`) featuring a `CustomPainter` sliding semicircular concave cradle (`Curves.easeOutCubic`, `380 ms`) with full RTL mirroring, floating white circular emblem with spring-rise icon animation (`Curves.easeOutBack`), `FittedBox` responsive labels for EN/FR/AR, `Semantics` accessibility, SafeArea handling, and haptic feedback.
+  - `lib/core/widgets/curved_bottom_nav_bar.dart` — Reusable 5-tab `CurvedBottomNavBar` (`Home`, `Shield`, `Vault`, `Policy`, `Settings`) wrapped in a `RepaintBoundary` and caching the tab row via `AnimatedBuilder.child` so only the sliding semicircular concave cradle (`Curves.easeOutCubic`, `380 ms`) and spring-rise active icon (`Curves.easeOutBack`) repaint per frame; includes full RTL mirroring, `FittedBox` responsive labels for EN/FR/AR, `Semantics` accessibility, `MediaQuery.paddingOf` SafeArea handling, and haptic feedback.
   - `lib/core/widgets/privagate_drawer.dart` — Minimalist 5-tab navigation drawer with flat Obsidian Ink header (brand logo + user name + institution badge), single-line `48 dp` touch-target workspace items (with live active Vault count badge), Arabic-safe `letterSpacing`, compliance shortcuts (`Verify Zero-PII Audit Logs`, `How PRIVAGATE Works`), segmented `English | Français | عربي` language switcher, and pinned soft-rose `Sign Out` footer.
-  - `lib/core/navigation/main_shell_page.dart` — 5-tab application shell defaulting to **Tab 0 (`HomeDashboardPage`)**, hosting persistent per-tab nested `Navigator` stacks, shared `PrivagateAppBar` (with `MainShellPage.openDrawer` / `openNotifications` helpers for nested routes), scrollable `isScrollControlled` **Notifications** and **How PRIVAGATE Works** bottom sheets, Quick Action deep-linking into Shield (`Text | File | Scan`), re-tap-to-root, and `PopScope` back/drawer handling.
+  - `lib/core/navigation/main_shell_page.dart` — 5-tab application shell defaulting to **Tab 0 (`HomeDashboardPage`)**, lazily mounting tabs on first visit (`_visitedTabs`) inside `IndexedStack` with persistent per-tab nested `Navigator` stacks, post-frame drawer deep-linking to `AuditLogProofPage`, shared `PrivagateAppBar` (`MainShellPage.openDrawer` / `openNotifications`), scrollable `isScrollControlled` **Notifications** and **How PRIVAGATE Works** bottom sheets, Quick Action deep-linking into Shield (`Text | File | Scan`), re-tap-to-root, and `PopScope` back/drawer handling.
 - **Multi-Language JSON Localization (`assets/lang/`, `lib/core/l10n/`):**
   - `assets/lang/en.json`, `assets/lang/fr.json`, and `assets/lang/ar.json` — Complete 100%-key-parity, minimalist microcopy dictionaries covering Login, Home, Shield, Result, Vault, Policy, Audit, Settings, Notifications, and How It Works.
   - `lib/core/l10n/app_localizations.dart` — Lightweight JSON loader (`AppLocalizations.load`) with dot-notation lookup (`t('shield.protectDocument')`), automatic English fallback, and `isRtl` flag for Arabic (`AR`).
   - `lib/core/l10n/locale_controller.dart` — Reactive `LocaleController` + `LocaleScope` (`context.tr(...)` extension) wired into `get_it` and `main.dart` (with reactive root `Directionality`) so switching between **English**, **Français**, and **عربي** in `PrivagateDrawer` translates the entire UI live and mirrors the layout to RTL for Arabic with zero restart.
-- **App Branding, Launcher Icons & Web Favicon (`assets/icon/`, `android/`, `web/`):**
+- **App Branding & Android Launcher Icons (`assets/icon/`, `android/`):**
   - `assets/icon/app_icon.png` (`1024×1024` full-bleed) and `assets/icon/app_icon_rounded.png` (`1024×1024` rounded transparent) generated from the official PRIVAGATE split-shield emblem.
   - Android legacy `mipmap-*/ic_launcher.png`, adaptive safe-zone `mipmap-*/ic_launcher_foreground.png`, `mipmap-anydpi-v26/ic_launcher.xml`, and `values/colors.xml` (`#10172A` adaptive background).
-  - Web `web/favicon.png`, `web/icons/Icon-{192,512}.png`, `web/icons/Icon-maskable-{192,512}.png`, and themed `web/manifest.json` (`PRIVAGATE`, `#10172A`).
+  - Unused `web/` and `windows/` platform targets were removed to keep the repository focused on Android.
 - **Base UseCase Contract:**
   - `lib/core/usecases/usecase.dart` — `UseCase<T, Params>` and `NoParams`.
 
@@ -70,13 +71,13 @@ Sits outside the bottom navigation bar (`SplashPage -> LoginPage`).
 #### 2. Protection & Ephemeral Vault (`lib/features/protection/`)
 Powers **Tab 1 (`Shield`)** and **Tab 2 (`Vault`)**.
 - **Domain:** `ProtectionResult`, `ProtectionMode` (`personal`, `financial`, `strict`), `DataSourceType` (`live`, `mockFallback`), `DetectedSpan`, `SyntheticPreset` (4 FR/AR synthetic banking presets), `VaultSession`, `ProtectionRepository`, `ProtectTextUseCase`, `ProtectFileUseCase`, `RehydrateVaultUseCase`, `PurgeVaultUseCase`.
-- **Data:** `ProtectionResultModel`, `DetectedSpanModel`, `ProtectionRemoteDataSource` (`/protect/text`, `/protect/file`, `/vault/rehydrate`, `DELETE /vault/{token}`), `ProtectionMockDataSource` (canonical SRS payload + dynamic offline FR/AR pseudonymizer + in-memory demo vault), `ProtectionRepositoryImpl` (Hybrid live-first + mock fallback; never masks `422`/`403`/`503`/`401` errors).
+- **Data:** `ProtectionResultModel`, `DetectedSpanModel`, `ProtectionRemoteDataSource` (`/protect/text`, `/protect/file`, `/vault/rehydrate`, `DELETE /vault/{token}`), `ProtectionMockDataSource` (canonical SRS payload + dynamic offline FR/AR pseudonymizer with background isolate offloading via `compute` for inputs > `4000` characters + in-memory demo vault), `ProtectionRepositoryImpl` (Hybrid live-first + mock fallback; never masks `422`/`403`/`503`/`401` errors).
 - **Presentation:**
   - `ProtectionBloc` (`ProtectionEvent`, `ProtectionState`) with 15-minute ephemeral vault session tracking and purge actions.
   - `ShieldInputPage` — Top `Text | File | Scan` switcher (supporting direct mode deep-linking from Home Quick Actions via `requestedModeIndex`), `PDF • DOCX • JPG • PNG` dropzone (`Max 10 MB • Local`), selected file preview card, **OpenCV Document Alignment** camera scan viewfinder, 3-way Protection Level selector (`Personal`, `Financial`, `Strict`), and `Protect Document` CTA.
   - `ShieldResultPage` — Unified `PrivagateAppBar` (`showBackButton: true`), masked output with inline highlighted placeholders, `Live Engine` / `Simulated Demo Data` status pill, latency & entity metrics, Balanced vs. Strict comparison toggle, preserved context chips, one-tap copy, local Rehydrate, Purge Vault, and navigation to `DiffInspectorPage`.
   - `DiffInspectorPage` — Unified `PrivagateAppBar`, segmented `Before (Raw)` / `After (Masked)` / `Entities` inspector with `AnimatedSwitcher`, span offsets, `Mod-97 Verified` / `Luhn Verified` badges, and over-masking warnings.
-  - `VaultSessionPage` — **Ephemeral Vault (`الخزنة المؤقتة`)** displaying active in-memory sessions with live `15m` TTL countdown, per-session `Rehydrate` / `Purge`, localized empty state, and `Purge All` confirmation dialog.
+  - `VaultSessionPage` — **Ephemeral Vault (`الخزنة المؤقتة`)** displaying active in-memory sessions with a scoped `ValueNotifier<DateTime>` `_clock` (`ValueListenableBuilder`) so only the live `15m` TTL countdowns and header summary rebuild each second, per-session `Rehydrate` / `Purge`, localized empty state, and `Purge All` confirmation dialog.
   - **Shared Feature Widgets:** `EntityBadgeChip` (harmonized to the core Obsidian/Teal/Emerald/Amber palette), `HighlightedProtectedText`, `ModeSegmentedToggle`, `SourceStatusBadge`.
 
 #### 3. Policy, Evaluation & Zero-Leakage Audit (`lib/features/evaluation/`)
@@ -105,12 +106,13 @@ Powers **Tab 0 (`Home` — default landing screen)** and **Tab 4 (`Settings`)**.
   - `PRIVAGATE (Hybrid Mode)`
   - `PRIVAGATE (Mock Demo)`
   - `PRIVAGATE (Live Mode)`
+- **Strict Static Analysis (`analysis_options.yaml`):** Enforces Dart strict type safety (`strict-casts`, `strict-inference`, `strict-raw-types`) alongside performance and correctness lint rules (`prefer_const_constructors`, `use_colored_box`, `use_decorated_box`, `cancel_subscriptions`, `close_sinks`, `unawaited_futures`, `avoid_dynamic_calls`, `use_build_context_synchronously`, `require_trailing_commas`, `directives_ordering`).
 - **Android Gradle, NDK & Launch Splash (`android/settings.gradle.kts`, `android/app/build.gradle.kts`, `android/app/src/main/res/`):** Includes a `gradle.beforeProject` resolution rule aligning `org.jetbrains.kotlin:kotlin-gradle-plugin` across all Flutter plugin subprojects (including `:shared_preferences_android`) to the project's cached Kotlin `2.1.0` plugin, pins `ndkVersion = "27.0.12077973"`, and forces a white (`#FFFFFF`) Android 12+ native launch splash background (`values-v31` & `values-night-v31`) across both light and dark OS themes.
 - **Automated Test Suite (`test/`):**
   - `test/protection_bloc_test.dart` — Hybrid fallback, strict `422 ScannedPdfFailure` propagation, Protect -> Rehydrate -> Purge lifecycle.
   - `test/evaluation_bloc_test.dart` — Hybrid fallback and Zero-PII log search returning `0` matches.
   - `test/governance_bloc_test.dart` — Telemetry load, master `On / Off` toggle, institution activation.
-  - `test/curved_bottom_nav_bar_test.dart` — `CurvedBottomNavBar.privagate` rendering, active notch animation, and tap callbacks.
+  - `test/curved_bottom_nav_bar_test.dart` — `CurvedBottomNavBar.privagate` rendering and tap callbacks (currently expects the prior 4-tab `Icons.shield_rounded` initial active item instead of the 5-tab `Home` item `Icons.home_rounded`).
   - `test/localizations_test.dart` — Validates JSON syntax, 100% key parity across `en.json`, `fr.json`, and `ar.json`, `isRtl` resolution, and dot-notation lookups.
   - `test/widget_test.dart` — End-to-end `LoginPage` -> `BNA-DZ` -> `Home Overview` -> `Shield` (`File` + `OpenCV Scan`) -> `Vault` -> `Policy` -> `Settings` 5-tab navigation, plus `PrivagateDrawer` open and live **English -> Français -> عربي (RTL)** UI translation & `TextDirection.rtl` verification at mobile viewport (`430x932`).
 
@@ -139,5 +141,4 @@ flutter test
 ### Current Verification Status
 
 - `dart analyze lib test`: **0 issues**
-- `flutter test`: **8/8 tests passed**
-- `cd android && ./gradlew :app:tasks --offline`: **BUILD SUCCESSFUL**
+- `flutter test --no-pub`: **7/8 tests passed** (`evaluation_bloc_test.dart`, `governance_bloc_test.dart`, `protection_bloc_test.dart`, `localizations_test.dart`, and `widget_test.dart` passed; `curved_bottom_nav_bar_test.dart` needs updating for the new 5-tab `Home` initial icon at index 0)

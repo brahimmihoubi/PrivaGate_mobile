@@ -41,6 +41,7 @@ class HomeDashboardPage extends StatefulWidget {
 }
 
 class _HomeDashboardPageState extends State<HomeDashboardPage> {
+  static final RegExp _whitespace = RegExp(r'\s+');
   @override
   void initState() {
     super.initState();
@@ -67,7 +68,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
   String _firstName(String fullName) {
     final trimmed = fullName.trim();
     if (trimmed.isEmpty) return 'PRIVAGATE';
-    return trimmed.split(RegExp(r'\s+')).first;
+    return trimmed.split(_whitespace).first;
   }
 
   @override
@@ -84,6 +85,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
         context.read<EvaluationBloc>().add(const AuditLogsLoadRequested());
       },
       child: BlocBuilder<GovernanceBloc, GovernanceState>(
+        // Only telemetry is rendered here; ignore toggling/info/error emissions.
+        buildWhen: (prev, curr) => prev.telemetry != curr.telemetry,
         builder: (context, govState) {
           final telemetry = govState.telemetry;
           final protectionEnabled = telemetry?.protectionEnabled ?? true;
@@ -92,10 +95,16 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
           final piiLeaks = telemetry?.summary.piiLeaksLogged ?? 0;
 
           return BlocBuilder<ProtectionBloc, ProtectionState>(
+            // Only the vault count is shown; skip protect/rehydrate emissions.
+            buildWhen: (prev, curr) =>
+                prev.activeVaults.length != curr.activeVaults.length,
             builder: (context, protState) {
               final activeVaults = protState.activeVaults.length;
 
               return BlocBuilder<EvaluationBloc, EvaluationState>(
+                buildWhen: (prev, curr) =>
+                    prev.report != curr.report ||
+                    prev.auditLogs != curr.auditLogs,
                 builder: (context, evalState) {
                   final utilityPct = evalState
                           .report?.utilityLoss.balancedProtectedPct

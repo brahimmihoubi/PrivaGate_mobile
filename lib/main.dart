@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/navigation/main_shell_page.dart';
+import 'package:privagate_mobile/core/security/screen_protection_service.dart';
+import 'package:privagate_mobile/core/security/zero_pii_observer.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:privagate_mobile/features/auth/presentation/bloc/auth_event.dart';
@@ -10,11 +12,15 @@ import 'package:privagate_mobile/features/auth/presentation/pages/login_page.dar
 import 'package:privagate_mobile/features/auth/presentation/pages/splash_page.dart';
 import 'package:privagate_mobile/features/evaluation/presentation/bloc/evaluation_bloc.dart';
 import 'package:privagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
+import 'package:privagate_mobile/features/protection/data/datasources/protection_local_engine_datasource.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/shield_flow_bloc.dart';
 import 'package:privagate_mobile/injection_container.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installZeroPiiErrorHandlers();
+  Bloc.observer = const ZeroPiiBlocObserver();
   await initDependencies();
   runApp(const PrivaGateApp());
 }
@@ -51,6 +57,9 @@ class _PrivaGateAppState extends State<PrivaGateApp> {
           BlocProvider<ProtectionBloc>(
             create: (_) => sl<ProtectionBloc>(),
           ),
+          BlocProvider<ShieldFlowBloc>(
+            create: (_) => sl<ShieldFlowBloc>(),
+          ),
           BlocProvider<EvaluationBloc>(
             create: (_) => sl<EvaluationBloc>(),
           ),
@@ -66,11 +75,18 @@ class _PrivaGateAppState extends State<PrivaGateApp> {
               debugShowCheckedModeBanner: false,
               theme: AppTheme.lightTheme,
               builder: (context, child) {
-                return Directionality(
-                  textDirection: localeController.isRtl
-                      ? TextDirection.rtl
-                      : TextDirection.ltr,
-                  child: child ?? const SizedBox.shrink(),
+                return PrivacyAppSwitcherGuard(
+                  onAppDetached: () {
+                    if (sl.isRegistered<ProtectionLocalEngineDataSource>()) {
+                      sl<ProtectionLocalEngineDataSource>().purgeAll();
+                    }
+                  },
+                  child: Directionality(
+                    textDirection: localeController.isRtl
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 );
               },
               home: AnimatedSwitcher(

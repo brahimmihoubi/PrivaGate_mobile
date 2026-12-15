@@ -27,7 +27,7 @@ class EvaluationRepositoryImpl implements EvaluationRepository {
 
   @override
   Future<Either<Failure, EvaluationReport>> runEvaluation() async {
-    if (apiMode == ApiMode.mock) {
+    if (apiMode == ApiMode.mock || apiMode == ApiMode.offline) {
       return Right(await mockDataSource.runEvaluation());
     }
     try {
@@ -44,7 +44,7 @@ class EvaluationRepositoryImpl implements EvaluationRepository {
 
   @override
   Future<Either<Failure, AuditLogsResult>> getAuditLogs() async {
-    if (apiMode == ApiMode.mock) {
+    if (apiMode == ApiMode.mock || apiMode == ApiMode.offline) {
       return Right(await mockDataSource.getAuditLogs());
     }
     try {

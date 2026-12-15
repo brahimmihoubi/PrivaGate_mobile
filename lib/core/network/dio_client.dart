@@ -63,6 +63,13 @@ class DioClient {
 
   /// Lightweight liveness probe against `GET /api/v1/health` (1000 ms timeout).
   Future<bool> probeHealth() async {
+    if (runtimeConfig?.apiMode == ApiMode.offline) {
+      runtimeConfig?.updateHealthStatus(
+        isLive: false,
+        message: 'Air-gapped Offline engine active (zero network)',
+      );
+      return false;
+    }
     if (runtimeConfig?.apiMode == ApiMode.mock) {
       runtimeConfig?.updateHealthStatus(
         isLive: false,

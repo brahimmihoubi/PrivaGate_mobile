@@ -30,6 +30,7 @@ class ProtectionBloc extends Bloc<ProtectionEvent, ProtectionState> {
     on<ProtectionPurgeAllVaultsRequested>(_onPurgeAllVaultsRequested);
     on<ProtectionStrictPreviewToggled>(_onStrictPreviewToggled);
     on<ProtectionResetRequested>(_onResetRequested);
+    on<ProtectionResultRecorded>(_onResultRecorded);
   }
 
   void _onModeChanged(
@@ -268,6 +269,25 @@ class ProtectionBloc extends Bloc<ProtectionEvent, ProtectionState> {
       ProtectionState(
         mode: state.mode,
         activeVaults: state.activeVaults,
+      ),
+    );
+  }
+
+  void _onResultRecorded(
+    ProtectionResultRecorded event,
+    Emitter<ProtectionState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        status: ProtectionStatus.success,
+        mode: event.result.mode,
+        result: event.result,
+        lastOriginalText: event.originalText,
+        clearOriginalText: event.originalText == null,
+        activeVaults: _trackVaultSession(state.activeVaults, event.result),
+        vaultPurged: false,
+        clearRehydrate: true,
+        clearError: true,
       ),
     );
   }

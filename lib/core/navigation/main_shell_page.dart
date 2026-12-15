@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/core/widgets/curved_bottom_nav_bar.dart';
@@ -11,8 +12,10 @@ import 'package:privagate_mobile/features/evaluation/presentation/pages/audit_lo
 import 'package:privagate_mobile/features/evaluation/presentation/pages/evaluation_lab_page.dart';
 import 'package:privagate_mobile/features/governance/presentation/pages/gov_control_page.dart';
 import 'package:privagate_mobile/features/governance/presentation/pages/home_dashboard_page.dart';
+import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:privagate_mobile/features/protection/presentation/pages/shield_input_page.dart';
 import 'package:privagate_mobile/features/protection/presentation/pages/vault_session_page.dart';
+import 'package:privagate_mobile/injection_container.dart';
 
 /// 4-Tab Application Shell for PRIVAGATE with persistent shared [CurvedBottomNavBar],
 /// modern [PrivagateDrawer], streamlined AppBar, and per-tab nested [Navigator] stacks:
@@ -65,6 +68,10 @@ class _MainShellPageState extends State<MainShellPage> {
   bool _hasUnreadNotifications = true;
   final ValueNotifier<int> _shieldModeRequest = ValueNotifier<int>(1);
 
+  /// Tabs are mounted lazily on first visit, then kept alive by IndexedStack.
+  /// This avoids building all 5 tab pages + navigators right after login.
+  final Set<int> _visitedTabs = <int>{};
+
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
     5,
     (_) => GlobalKey<NavigatorState>(),
@@ -74,6 +81,7 @@ class _MainShellPageState extends State<MainShellPage> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+    _visitedTabs.add(_currentIndex);
   }
 
   @override
@@ -87,25 +95,39 @@ class _MainShellPageState extends State<MainShellPage> {
       _navigatorKeys[index].currentState?.popUntil((route) => route.isFirst);
       return;
     }
-    setState(() => _currentIndex = index);
+    setState(() {
+      _currentIndex = index;
+      _visitedTabs.add(index);
+    });
   }
 
   void _openShieldWithMode(int modeIndex) {
     _shieldModeRequest.value = modeIndex;
     _navigatorKeys[1].currentState?.popUntil((route) => route.isFirst);
-    setState(() => _currentIndex = 1);
+    setState(() {
+      _currentIndex = 1;
+      _visitedTabs.add(1);
+    });
   }
 
   void _openAuditProofFromDrawer() {
-    setState(() => _currentIndex = 3);
-    _navigatorKeys[3].currentState?.push(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider.value(
-          value: context.read<EvaluationBloc>(),
-          child: const AuditLogProofPage(),
+    setState(() {
+      _currentIndex = 3;
+      _visitedTabs.add(3);
+    });
+    // If the Policy tab is being mounted for the first time, its Navigator
+    // only exists after this frame, so push once it is built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _navigatorKeys[3].currentState?.push(
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider.value(
+            value: context.read<EvaluationBloc>(),
+            child: const AuditLogProofPage(),
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   void _showHowItWorksSheet(BuildContext context) {
@@ -119,7 +141,7 @@ class _MainShellPageState extends State<MainShellPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
-        final maxHeight = MediaQuery.of(ctx).size.height * 0.82;
+        final maxHeight = MediaQuery.sizeOf(ctx).height * 0.82;
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: SafeArea(
@@ -189,7 +211,7 @@ class _MainShellPageState extends State<MainShellPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
-        final maxHeight = MediaQuery.of(ctx).size.height * 0.75;
+        final maxHeight = MediaQuery.sizeOf(ctx).height * 0.75;
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: SafeArea(
@@ -231,21 +253,65 @@ class _MainShellPageState extends State<MainShellPage> {
     );
   }
 
+  String _tabAppBarTitle(BuildContext context, int tabIndex) {
+    switch (tabIndex) {
+      case 0:
+        return context.tr('app.name');
+      case 1:
+        return context.tr('nav.shield');
+      case 2:
+        return context.tr('nav.vault');
+      case 3:
+        return context.tr('nav.policy');
+      case 4:
+      default:
+        return context.tr('nav.settings');
+    }
+  }
+
   Widget _buildTabNavigator({
     required int tabIndex,
     required Widget rootBody,
   }) {
+    if (!_visitedTabs.contains(tabIndex)) {
+      return const SizedBox.shrink();
+    }
+    final runtimeConfig =
+        sl.isRegistered<RuntimeConfig>() ? sl<RuntimeConfig>() : null;
+
     return Navigator(
       key: _navigatorKeys[tabIndex],
       onGenerateRoute: (settings) {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (navContext) => Scaffold(
-            appBar: PrivagateAppBar(
-              onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
-              onNotificationPressed: () => _showNotificationsSheet(context),
-              hasUnreadNotifications: _hasUnreadNotifications,
-            ),
+            appBar: runtimeConfig != null
+                ? PreferredSize(
+                    preferredSize: const Size.fromHeight(72),
+                    child: ListenableBuilder(
+                      listenable: runtimeConfig,
+                      builder: (ctx, _) => PrivagateAppBar(
+                        title: _tabAppBarTitle(ctx, tabIndex),
+                        isLiveStatus:
+                            runtimeConfig.detectedSource == DataSourceType.live,
+                        sourceType: runtimeConfig.detectedSource,
+                        onMenuPressed: () =>
+                            _scaffoldKey.currentState?.openDrawer(),
+                        onNotificationPressed: () =>
+                            _showNotificationsSheet(context),
+                        hasUnreadNotifications: _hasUnreadNotifications,
+                      ),
+                    ),
+                  )
+                : PrivagateAppBar(
+                    title: _tabAppBarTitle(navContext, tabIndex),
+                    isLiveStatus: false,
+                    onMenuPressed: () =>
+                        _scaffoldKey.currentState?.openDrawer(),
+                    onNotificationPressed: () =>
+                        _showNotificationsSheet(context),
+                    hasUnreadNotifications: _hasUnreadNotifications,
+                  ),
             body: rootBody,
           ),
         );
@@ -295,6 +361,7 @@ class _MainShellPageState extends State<MainShellPage> {
                 user: widget.user,
                 showAppBar: false,
                 requestedModeIndex: _shieldModeRequest,
+                onOpenVault: () => _onSelectTab(2),
               ),
             ),
             _buildTabNavigator(

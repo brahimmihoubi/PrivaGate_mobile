@@ -7,15 +7,18 @@
 ///   --dart-define=API_MODE=hybrid
 /// ```
 enum ApiMode {
-  /// Live-first with automatic graceful fallback to canonical mock payloads
-  /// when the upstream Laravel/Rust gateway is unreachable or times out.
+  /// Live-first with automatic graceful fallback to the on-device offline
+  /// engine (for text/export) and canonical mock payloads (for telemetry).
   hybrid('hybrid', 'Hybrid'),
 
-  /// Strict live mode — never falls back to mock data.
-  live('live', 'Live Only'),
+  /// Strict live mode — never falls back to offline/mock data.
+  live('live', 'Live'),
 
-  /// Offline demo mode — always uses canonical synthetic mock data.
-  mock('mock', 'Mock Demo');
+  /// 100% air-gapped on-device Dart engine — zero network requests.
+  offline('offline', 'Offline'),
+
+  /// Offline demo mode — uses canonical synthetic mock data.
+  mock('mock', 'Mock');
 
   final String rawValue;
   final String label;
@@ -26,6 +29,8 @@ enum ApiMode {
     switch (raw?.toLowerCase()) {
       case 'live':
         return ApiMode.live;
+      case 'offline':
+        return ApiMode.offline;
       case 'mock':
         return ApiMode.mock;
       case 'hybrid':

@@ -1,37 +1,154 @@
 import 'package:flutter/material.dart';
 
-/// PrivaGate Midnight Obsidian & Cyber Teal Design System.
+/// PrivaGate Unified Minimalist Design System (aligned with `apps/web`).
+///
+/// Monochrome Obsidian (`#0F172A`) & crisp neutral surfaces (`#F8F9FA` / `#FFFFFF`
+/// / `#E5E7EB`) with Emerald (`#059669`) reserved strictly for Verified / Live
+/// states and Crimson (`#DC2626`) reserved strictly for Purge / Blocked alerts.
 class AppColors {
   AppColors._();
 
-  /// Primary Anchor — Obsidian Ink (`#09131F`)
-  static const Color sovereignNavy = Color(0xFF09131F);
-  /// Elevated Dark — Deep Slate Night (`#132236`)
-  static const Color sovereignNavyLight = Color(0xFF132236);
+  /// Primary Brand & Ink — Deep Obsidian (`#0F172A`)
+  static const Color sovereignNavy = Color(0xFF0F172A);
 
-  /// Signature Accent — Cyber Teal (`#0D9488`)
-  static const Color protectionCobalt = Color(0xFF0D9488);
-  /// Soft Accent Tint — Ice Teal Mist (`#F0FDFA`)
-  static const Color protectionCobaltSoft = Color(0xFFF0FDFA);
+  /// Elevated Dark Slate (`#1E293B`)
+  static const Color sovereignNavyLight = Color(0xFF1E293B);
 
-  /// Semantic Verified — Signal Emerald (`#059669`)
+  /// Primary Accent (unified monochrome Obsidian `#0F172A` per upgrade report)
+  static const Color protectionCobalt = Color(0xFF0F172A);
+
+  /// Soft Neutral Accent Surface (`#F1F5F9`)
+  static const Color protectionCobaltSoft = Color(0xFFF1F5F9);
+
+  /// Monochrome Token Pill Surface (`#F1F5F9`)
+  static const Color tokenSurface = Color(0xFFF1F5F9);
+
+  /// Single Functional Status — Muted Emerald (`#059669` / `#ECFDF5`)
   static const Color safeEmerald = Color(0xFF059669);
   static const Color safeEmeraldSoft = Color(0xFFECFDF5);
 
-  /// Semantic Destructive — Muted Rose-Red (`#E11D48`)
-  static const Color riskCrimson = Color(0xFFE11D48);
-  static const Color riskCrimsonSoft = Color(0xFFFFF1F2);
+  /// Destructive / Blocked — Crimson (`#DC2626` / `#FEF2F2`)
+  static const Color riskCrimson = Color(0xFFDC2626);
+  static const Color riskCrimsonSoft = Color(0xFFFEF2F2);
 
-  /// Semantic Warning — Warm Amber (`#D97706`)
-  static const Color warningAmber = Color(0xFFD97706);
+  /// Subtle Neutral-Amber for Demo / Over-masking advisory (`#B45309` / `#FFFBEB`)
+  static const Color warningAmber = Color(0xFFB45309);
   static const Color warningAmberSoft = Color(0xFFFFFBEB);
 
-  /// Neutral Surfaces — Cool Pearl & Mist Slate (`#F4F7FA` / `#DDE5EF`)
-  static const Color slateSurface = Color(0xFFF4F7FA);
+  /// Neutral Surfaces — `#F8F9FA` canvas, `#FFFFFF` cards, `#E5E7EB` hairline
+  static const Color slateSurface = Color(0xFFF8F9FA);
   static const Color slateCard = Color(0xFFFFFFFF);
-  static const Color slateBorder = Color(0xFFDDE5EF);
-  static const Color slateMuted = Color(0xFF5B6B7F);
+  static const Color slateBorder = Color(0xFFE5E7EB);
+  static const Color slateMuted = Color(0xFF6B7280);
   static const Color slateInk = Color(0xFF0F172A);
+}
+
+/// Strongly typed `ThemeExtension` carrying PrivaGate semantic color tokens.
+@immutable
+class PrivagateColors extends ThemeExtension<PrivagateColors> {
+  final Color canvas;
+  final Color card;
+  final Color hairlineBorder;
+  final Color primaryInk;
+  final Color mutedInk;
+  final Color tokenBackground;
+  final Color tokenForeground;
+  final Color verified;
+  final Color verifiedSoft;
+  final Color danger;
+  final Color dangerSoft;
+  final Color advisory;
+  final Color advisorySoft;
+
+  const PrivagateColors({
+    required this.canvas,
+    required this.card,
+    required this.hairlineBorder,
+    required this.primaryInk,
+    required this.mutedInk,
+    required this.tokenBackground,
+    required this.tokenForeground,
+    required this.verified,
+    required this.verifiedSoft,
+    required this.danger,
+    required this.dangerSoft,
+    required this.advisory,
+    required this.advisorySoft,
+  });
+
+  static const PrivagateColors light = PrivagateColors(
+    canvas: AppColors.slateSurface,
+    card: AppColors.slateCard,
+    hairlineBorder: AppColors.slateBorder,
+    primaryInk: AppColors.sovereignNavy,
+    mutedInk: AppColors.slateMuted,
+    tokenBackground: AppColors.tokenSurface,
+    tokenForeground: AppColors.slateInk,
+    verified: AppColors.safeEmerald,
+    verifiedSoft: AppColors.safeEmeraldSoft,
+    danger: AppColors.riskCrimson,
+    dangerSoft: AppColors.riskCrimsonSoft,
+    advisory: AppColors.warningAmber,
+    advisorySoft: AppColors.warningAmberSoft,
+  );
+
+  @override
+  PrivagateColors copyWith({
+    Color? canvas,
+    Color? card,
+    Color? hairlineBorder,
+    Color? primaryInk,
+    Color? mutedInk,
+    Color? tokenBackground,
+    Color? tokenForeground,
+    Color? verified,
+    Color? verifiedSoft,
+    Color? danger,
+    Color? dangerSoft,
+    Color? advisory,
+    Color? advisorySoft,
+  }) {
+    return PrivagateColors(
+      canvas: canvas ?? this.canvas,
+      card: card ?? this.card,
+      hairlineBorder: hairlineBorder ?? this.hairlineBorder,
+      primaryInk: primaryInk ?? this.primaryInk,
+      mutedInk: mutedInk ?? this.mutedInk,
+      tokenBackground: tokenBackground ?? this.tokenBackground,
+      tokenForeground: tokenForeground ?? this.tokenForeground,
+      verified: verified ?? this.verified,
+      verifiedSoft: verifiedSoft ?? this.verifiedSoft,
+      danger: danger ?? this.danger,
+      dangerSoft: dangerSoft ?? this.dangerSoft,
+      advisory: advisory ?? this.advisory,
+      advisorySoft: advisorySoft ?? this.advisorySoft,
+    );
+  }
+
+  @override
+  PrivagateColors lerp(covariant PrivagateColors? other, double t) {
+    if (other == null) return this;
+    return PrivagateColors(
+      canvas: Color.lerp(canvas, other.canvas, t)!,
+      card: Color.lerp(card, other.card, t)!,
+      hairlineBorder: Color.lerp(hairlineBorder, other.hairlineBorder, t)!,
+      primaryInk: Color.lerp(primaryInk, other.primaryInk, t)!,
+      mutedInk: Color.lerp(mutedInk, other.mutedInk, t)!,
+      tokenBackground: Color.lerp(tokenBackground, other.tokenBackground, t)!,
+      tokenForeground: Color.lerp(tokenForeground, other.tokenForeground, t)!,
+      verified: Color.lerp(verified, other.verified, t)!,
+      verifiedSoft: Color.lerp(verifiedSoft, other.verifiedSoft, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
+      dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t)!,
+      advisory: Color.lerp(advisory, other.advisory, t)!,
+      advisorySoft: Color.lerp(advisorySoft, other.advisorySoft, t)!,
+    );
+  }
+}
+
+extension PrivagateThemeContext on BuildContext {
+  PrivagateColors get privagateColors =>
+      Theme.of(this).extension<PrivagateColors>() ?? PrivagateColors.light;
 }
 
 /// Centralized PRIVAGATE typography tokens (EN / FR / AR friendly).
@@ -89,10 +206,11 @@ class AppTypography {
   );
 
   static const TextStyle monoCode = TextStyle(
-    color: AppColors.slateMuted,
+    color: AppColors.slateInk,
     fontSize: 12,
     fontWeight: FontWeight.w700,
     fontFamily: 'monospace',
+    fontFamilyFallback: ['JetBrains Mono', 'Roboto Mono', 'monospace'],
     fontFeatures: [FontFeature.tabularFigures()],
   );
 }
@@ -111,19 +229,42 @@ class AppSpacing {
   static const double pillRadius = 20;
 }
 
-/// Detects whether a UTF-8 string should render Right-to-Left (Arabic)
-/// or Left-to-Right (French / English).
+/// Detects text direction and isolates embedded LTR tokens (RIB, placeholders,
+/// amounts, dates) inside mixed Arabic / French sentences using Unicode LRI/PDI
+/// markers (`\u2066...\u2069`) so brackets and colons never flip in RTL runs.
 class TextDirectionHelper {
   TextDirectionHelper._();
 
   static final RegExp _arabicRegex = RegExp(r'[\u0600-\u06FF\u0750-\u077F]');
+  static final RegExp _latinRegex = RegExp(r'[A-Za-z]');
+  static final RegExp _ltrSegmentRegex = RegExp(
+    r'(\[[A-Z0-9_]+\]|[A-Za-z0-9][A-Za-z0-9\.\-:/,_ ]*[A-Za-z0-9])',
+  );
+
+  /// Unicode Left-to-Right Isolate (`LRI`) and Pop Directional Isolate (`PDI`).
+  static const String lri = '\u2066';
+  static const String pdi = '\u2069';
 
   static bool containsArabic(String text) => _arabicRegex.hasMatch(text);
+
+  /// Wraps [token] in Unicode LRI/PDI markers so its brackets & numbers render
+  /// strictly left-to-right even inside RTL Arabic paragraphs.
+  static String isolateLtr(String token) => '$lri$token$pdi';
+
+  /// Isolates embedded LTR segments (RIBs, dates, amounts, ASCII codes) when
+  /// [text] contains Arabic characters.
+  static String isolateMixedText(String text) {
+    if (!containsArabic(text)) return text;
+    return text.replaceAllMapped(
+      _ltrSegmentRegex,
+      (m) => isolateLtr(m.group(0)!),
+    );
+  }
 
   static TextDirection resolve(String text) {
     if (text.trim().isEmpty) return TextDirection.ltr;
     final arabicMatches = _arabicRegex.allMatches(text).length;
-    final latinMatches = RegExp(r'[A-Za-z]').allMatches(text).length;
+    final latinMatches = _latinRegex.allMatches(text).length;
     return arabicMatches >= latinMatches && arabicMatches > 0
         ? TextDirection.rtl
         : TextDirection.ltr;
@@ -135,9 +276,9 @@ class AppTheme {
 
   static ThemeData get lightTheme {
     final baseScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.protectionCobalt,
+      seedColor: AppColors.sovereignNavy,
       brightness: Brightness.light,
-      primary: AppColors.protectionCobalt,
+      primary: AppColors.sovereignNavy,
       secondary: AppColors.safeEmerald,
       error: AppColors.riskCrimson,
       surface: AppColors.slateSurface,
@@ -147,6 +288,8 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: baseScheme,
       scaffoldBackgroundColor: AppColors.slateSurface,
+      extensions: const [PrivagateColors.light],
+      fontFamilyFallback: const ['Noto Sans Arabic', 'Roboto', 'sans-serif'],
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
           color: AppColors.sovereignNavy,
@@ -224,7 +367,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.slateBorder),
@@ -236,7 +382,7 @@ class AppTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
-            color: AppColors.protectionCobalt,
+            color: AppColors.sovereignNavy,
             width: 1.6,
           ),
         ),
@@ -248,7 +394,7 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.protectionCobalt,
+          backgroundColor: AppColors.sovereignNavy,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(50),
           shape: RoundedRectangleBorder(
@@ -276,7 +422,7 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.white,
-        selectedColor: AppColors.protectionCobaltSoft,
+        selectedColor: AppColors.tokenSurface,
         side: const BorderSide(color: AppColors.slateBorder),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         labelStyle: const TextStyle(

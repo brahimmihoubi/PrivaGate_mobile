@@ -22,6 +22,7 @@ import 'package:privagate_mobile/features/governance/data/repositories/governanc
 import 'package:privagate_mobile/features/governance/domain/repositories/governance_repository.dart';
 import 'package:privagate_mobile/features/governance/domain/usecases/governance_usecases.dart';
 import 'package:privagate_mobile/features/governance/presentation/bloc/governance_bloc.dart';
+import 'package:privagate_mobile/features/protection/data/datasources/protection_local_engine_datasource.dart';
 import 'package:privagate_mobile/features/protection/data/datasources/protection_mock_datasource.dart';
 import 'package:privagate_mobile/features/protection/data/datasources/protection_remote_datasource.dart';
 import 'package:privagate_mobile/features/protection/data/repositories/protection_repository_impl.dart';
@@ -30,6 +31,7 @@ import 'package:privagate_mobile/features/protection/domain/usecases/protect_fil
 import 'package:privagate_mobile/features/protection/domain/usecases/protect_text_usecase.dart';
 import 'package:privagate_mobile/features/protection/domain/usecases/vault_usecases.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/shield_flow_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
@@ -74,6 +76,7 @@ Future<void> initDependencies() async {
       loginDemoUseCase: sl(),
       getCurrentUserUseCase: sl(),
       logoutUseCase: sl(),
+      onSessionCleared: () => sl<ProtectionLocalEngineDataSource>().purgeAll(),
     ),
   );
 
@@ -84,10 +87,14 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<ProtectionMockDataSource>(
     () => ProtectionMockDataSource(),
   );
+  sl.registerLazySingleton<ProtectionLocalEngineDataSource>(
+    () => ProtectionLocalEngineDataSource(),
+  );
   sl.registerLazySingleton<ProtectionRepository>(
     () => ProtectionRepositoryImpl(
       remoteDataSource: sl(),
       mockDataSource: sl(),
+      localEngineDataSource: sl(),
       runtimeConfig: sl(),
     ),
   );
@@ -101,6 +108,13 @@ Future<void> initDependencies() async {
       protectFileUseCase: sl(),
       rehydrateVaultUseCase: sl(),
       purgeVaultUseCase: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => ShieldFlowBloc(
+      protectTextUseCase: sl(),
+      protectFileUseCase: sl(),
+      localEngineDataSource: sl(),
     ),
   );
 

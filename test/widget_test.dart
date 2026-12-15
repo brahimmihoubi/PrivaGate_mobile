@@ -43,13 +43,19 @@ void main() {
     await tester.tap(find.text('Protect a Document'));
     await tester.pumpAndSettle();
 
-    // Tab 1: Shield (File view + 3 protection levels + Scan switcher)
+    // Tab 1: Shield Step 1 (Source Input) -> Step 2 (Protection Level) -> Scan
+    expect(find.text('Choose Protection Level'), findsOneWidget);
+    await tester.tap(find.text('Choose Protection Level'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Protect Document'), findsOneWidget);
     expect(find.text('Personal'), findsOneWidget);
     expect(find.text('Financial'), findsOneWidget);
     expect(find.text('Strict'), findsOneWidget);
 
-    // Switch to OpenCV Scan view inside Shield tab
+    // Go back to Step 1 and switch to OpenCV Scan view inside Shield tab
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
     expect(find.text('OpenCV Document Alignment'), findsOneWidget);
@@ -82,7 +88,8 @@ void main() {
     await tester.tap(find.byTooltip('Open navigation menu').last);
     await tester.pumpAndSettle();
     expect(find.text('WORKSPACE'), findsOneWidget);
-    expect(find.text('LANGUAGE / اللغة'), findsOneWidget);
+    expect(find.text('LANGUAGE'), findsOneWidget);
+    expect(find.text('اللغة'), findsOneWidget);
     expect(find.text('Sign Out'), findsOneWidget);
 
     // Switch language to FR inside the drawer -> verify live French UI updates!

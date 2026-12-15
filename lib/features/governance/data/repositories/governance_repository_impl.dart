@@ -27,7 +27,7 @@ class GovernanceRepositoryImpl implements GovernanceRepository {
 
   @override
   Future<Either<Failure, GovernanceTelemetry>> getTelemetry() async {
-    if (apiMode == ApiMode.mock) {
+    if (apiMode == ApiMode.mock || apiMode == ApiMode.offline) {
       return Right(await mockDataSource.getTelemetry());
     }
     try {
@@ -44,7 +44,7 @@ class GovernanceRepositoryImpl implements GovernanceRepository {
 
   @override
   Future<Either<Failure, bool>> toggleGateway({required bool enabled}) async {
-    if (apiMode == ApiMode.mock) {
+    if (apiMode == ApiMode.mock || apiMode == ApiMode.offline) {
       return Right(await mockDataSource.toggleGateway(enabled: enabled));
     }
     try {
@@ -64,7 +64,7 @@ class GovernanceRepositoryImpl implements GovernanceRepository {
     required int institutionId,
     required String status,
   }) async {
-    if (apiMode == ApiMode.mock) {
+    if (apiMode == ApiMode.mock || apiMode == ApiMode.offline) {
       return Right(
         await mockDataSource.updateInstitutionStatus(
           institutionId: institutionId,

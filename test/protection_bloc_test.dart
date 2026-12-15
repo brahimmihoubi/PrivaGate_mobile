@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:privagate_mobile/core/config/api_constants.dart';
 import 'package:privagate_mobile/core/error/exceptions.dart';
 import 'package:privagate_mobile/core/error/failures.dart';
@@ -14,7 +15,6 @@ import 'package:privagate_mobile/features/protection/domain/usecases/vault_useca
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_bloc.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_event.dart';
 import 'package:privagate_mobile/features/protection/presentation/bloc/protection_state.dart';
-import 'package:mocktail/mocktail.dart';
 
 class MockProtectionRemoteDataSource extends Mock
     implements ProtectionRemoteDataSource {}
@@ -38,8 +38,9 @@ void main() {
     );
   });
 
-  group('ProtectionRepositoryImpl (Hybrid Live-First + Mock Fallback)', () {
-    test('falls back to canonical Section 8.A mock payload when remote times out',
+  group('ProtectionRepositoryImpl (Hybrid Live-First + Offline Engine Fallback)',
+      () {
+    test('falls back to OnDeviceProtectionEngine when remote times out',
         () async {
       when(
         () => remoteDataSource.protectText(
@@ -59,8 +60,8 @@ void main() {
       either.fold(
         (l) => fail('Expected Right, got $l'),
         (result) {
-          expect(result.source, DataSourceType.mockFallback);
-          expect(result.requestId, 'req-9f4a-8421');
+          expect(result.source, DataSourceType.offline);
+          expect(result.requestId, startsWith('req-local-'));
           expect(result.countsByType['RIB'], 2);
           expect(result.countsByType['PERSON'], 2);
           expect(result.countsByType['PHONE_DZ'], 1);
@@ -126,7 +127,7 @@ void main() {
       wait: const Duration(milliseconds: 250),
       verify: (bloc) {
         expect(bloc.state.status, ProtectionStatus.success);
-        expect(bloc.state.result?.source, DataSourceType.mockFallback);
+        expect(bloc.state.result?.source, DataSourceType.offline);
         expect(bloc.state.vaultPurged, isTrue);
       },
     );

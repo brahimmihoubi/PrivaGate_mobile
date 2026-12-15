@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
+import 'package:privagate_mobile/core/security/screen_protection_service.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/vault_session.dart';
@@ -21,24 +23,51 @@ class VaultSessionPage extends StatefulWidget {
 }
 
 class _VaultSessionPageState extends State<VaultSessionPage> {
+  /// Shared 1 Hz clock. Only the TTL texts listen to it, so the page itself
+  /// never rebuilds on each tick.
+  final ValueNotifier<DateTime> _clock = ValueNotifier<DateTime>(DateTime.now());
   Timer? _ticker;
-  DateTime _now = DateTime.now();
+  bool _tickerModeEnabled = true;
+  bool _hasSessions = false;
 
   @override
   void initState() {
     super.initState();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
-    });
+    _hasSessions =
+        context.read<ProtectionBloc>().state.activeVaults.isNotEmpty;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // `IndexedStack` disables TickerMode for hidden tabs, so the countdown
+    // pauses automatically while the user is on another tab.
+    _tickerModeEnabled = TickerMode.of(context);
+    _syncTicker();
+  }
+
+  /// Runs the 1 Hz ticker only when the tab is visible AND sessions exist.
+  void _syncTicker() {
+    final shouldTick = _tickerModeEnabled && _hasSessions;
+    if (shouldTick && _ticker == null) {
+      _clock.value = DateTime.now();
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        _clock.value = DateTime.now();
+      });
+    } else if (!shouldTick && _ticker != null) {
+      _ticker!.cancel();
+      _ticker = null;
+    }
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _clock.dispose();
     super.dispose();
   }
 
-  String _formatDuration(Duration d) {
+  static String _formatDuration(Duration d) {
     final mins = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final secs = d.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$mins:$secs';
@@ -67,7 +96,7 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
     );
 
     if (confirmed == true && context.mounted) {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
       context
           .read<ProtectionBloc>()
           .add(const ProtectionPurgeAllVaultsRequested());
@@ -80,25 +109,36 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
       appBar: widget.showAppBar
           ? AppBar(title: const Text('Ephemeral Vault'))
           : null,
-      body: BlocConsumer<ProtectionBloc, ProtectionState>(
-        listenWhen: (prev, curr) =>
-            prev.infoBanner != curr.infoBanner && curr.infoBanner != null,
-        listener: (context, state) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.infoBanner!),
-              backgroundColor: AppColors.safeEmerald,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        },
+      body: MultiBlocListener(
+        listeners: [
+          BlocListener<ProtectionBloc, ProtectionState>(
+            listenWhen: (prev, curr) =>
+                prev.infoBanner != curr.infoBanner && curr.infoBanner != null,
+            listener: (context, state) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.infoBanner!),
+                  backgroundColor: AppColors.safeEmerald,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+          BlocListener<ProtectionBloc, ProtectionState>(
+            listenWhen: (prev, curr) =>
+                prev.activeVaults.isEmpty != curr.activeVaults.isEmpty,
+            listener: (context, state) {
+              _hasSessions = state.activeVaults.isNotEmpty;
+              _syncTicker();
+            },
+          ),
+        ],
+        child: BlocBuilder<ProtectionBloc, ProtectionState>(
+        buildWhen: (prev, curr) =>
+            prev.activeVaults != curr.activeVaults ||
+            prev.isVaultBusy != curr.isVaultBusy,
         builder: (context, state) {
           final sessions = state.activeVaults;
-          final maxRemaining = sessions.isEmpty
-              ? Duration.zero
-              : sessions
-                  .map((s) => s.remainingAt(_now))
-                  .reduce((a, b) => a > b ? a : b);
 
           return SafeArea(
             top: widget.showAppBar,
@@ -118,10 +158,20 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                         style: AppTypography.screenTitle,
                       ),
                       Flexible(
-                        child: Text(
-                          '${sessions.length} ${context.tr('vault.activeSessions')} • ${_formatDuration(maxRemaining)}',
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.tabularMeta,
+                        child: ValueListenableBuilder<DateTime>(
+                          valueListenable: _clock,
+                          builder: (context, now, _) {
+                            final maxRemaining = sessions.isEmpty
+                                ? Duration.zero
+                                : sessions
+                                    .map((s) => s.remainingAt(now))
+                                    .reduce((a, b) => a > b ? a : b);
+                            return Text(
+                              '${sessions.length} ${context.tr('vault.activeSessions')} • ${_formatDuration(maxRemaining)}',
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.tabularMeta,
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -179,24 +229,59 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
                               final session = sessions[index];
                               return _VaultSessionCard(
                                 session: session,
-                                now: _now,
+                                clock: _clock,
                                 formatDuration: _formatDuration,
                                 isBusy: state.isVaultBusy,
-                                onRehydrate: () {
-                                  HapticFeedback.lightImpact();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Local rehydration verified for ${session.documentName} (${session.entityCount} tokens).',
+                                onRehydrate: () async {
+                                  unawaited(HapticFeedback.lightImpact());
+                                  await ScreenProtectionService
+                                      .pushSensitiveScope();
+                                  try {
+                                    if (!context.mounted) return;
+                                    await showModalBottomSheet<void>(
+                                      context: context,
+                                      showDragHandle: true,
+                                      backgroundColor: Colors.white,
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(20),
+                                        ),
                                       ),
-                                      backgroundColor:
-                                          AppColors.protectionCobalt,
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
+                                      builder: (ctx) => SafeArea(
+                                        child: Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            20,
+                                            4,
+                                            20,
+                                            24,
+                                          ),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              Text(
+                                                'RAM Rehydration Verified',
+                                                style: AppTypography.cardTitle
+                                                    .copyWith(fontSize: 16),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                '${session.documentName} • ${session.entityCount} tokens restored in RAM (screenshots blocked).',
+                                                style: AppTypography.caption,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  } finally {
+                                    await ScreenProtectionService
+                                        .popSensitiveScope();
+                                  }
                                 },
                                 onPurge: () {
-                                  HapticFeedback.lightImpact();
+                                  unawaited(HapticFeedback.lightImpact());
                                   context.read<ProtectionBloc>().add(
                                         ProtectionPurgeSpecificVaultRequested(
                                           session.vaultToken,
@@ -229,6 +314,7 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
             ),
           );
         },
+        ),
       ),
     );
   }
@@ -236,7 +322,7 @@ class _VaultSessionPageState extends State<VaultSessionPage> {
 
 class _VaultSessionCard extends StatelessWidget {
   final VaultSession session;
-  final DateTime now;
+  final ValueListenable<DateTime> clock;
   final String Function(Duration) formatDuration;
   final bool isBusy;
   final VoidCallback onRehydrate;
@@ -244,7 +330,7 @@ class _VaultSessionCard extends StatelessWidget {
 
   const _VaultSessionCard({
     required this.session,
-    required this.now,
+    required this.clock,
     required this.formatDuration,
     required this.isBusy,
     required this.onRehydrate,
@@ -264,9 +350,6 @@ class _VaultSessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final remaining = session.remainingAt(now);
-    final isLowTtl = remaining.inMinutes < 3;
-
     return PrivagateSurfaceCard(
       padding: AppSpacing.cardPadding,
       child: Column(
@@ -304,26 +387,34 @@ class _VaultSessionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      context.tr('vault.ttl'),
-                      style: AppTypography.sectionOverline.copyWith(
-                        color: isLowTtl
-                            ? AppColors.warningAmber
-                            : AppColors.sovereignNavy,
-                      ),
-                    ),
-                    Text(
-                      '${formatDuration(remaining)} ${context.tr('vault.left')}',
-                      style: AppTypography.tabularMeta.copyWith(
-                        color: isLowTtl
-                            ? AppColors.warningAmber
-                            : AppColors.slateMuted,
-                      ),
-                    ),
-                  ],
+                // Only this TTL column rebuilds on each clock tick.
+                ValueListenableBuilder<DateTime>(
+                  valueListenable: clock,
+                  builder: (context, now, _) {
+                    final remaining = session.remainingAt(now);
+                    final isLowTtl = remaining.inMinutes < 3;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          context.tr('vault.ttl'),
+                          style: AppTypography.sectionOverline.copyWith(
+                            color: isLowTtl
+                                ? AppColors.warningAmber
+                                : AppColors.sovereignNavy,
+                          ),
+                        ),
+                        Text(
+                          '${formatDuration(remaining)} ${context.tr('vault.left')}',
+                          style: AppTypography.tabularMeta.copyWith(
+                            color: isLowTtl
+                                ? AppColors.warningAmber
+                                : AppColors.slateMuted,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
