@@ -138,7 +138,7 @@ class _SplashPageState extends State<SplashPage>
                       child: const Text(
                         'PRIVAGATE',
                         style: TextStyle(
-                          color: AppColors.sovereignNavy,
+                          color: Colors.black,
                           fontSize: 30,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 2.2,
