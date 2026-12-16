@@ -55,7 +55,7 @@ class _ShieldScanLaserFrameState extends State<ShieldScanLaserFrame>
         color: AppColors.sovereignNavyLight,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: c.verified.withValues(alpha: 0.7),
+          color: c.accent.withValues(alpha: 0.78),
           width: 1.8,
         ),
       ),
@@ -129,7 +129,7 @@ class _ShieldScanLaserFrameState extends State<ShieldScanLaserFrame>
                       return CustomPaint(
                         painter: _LaserSweepPainter(
                           progress: _laserController.value,
-                          color: c.verified,
+                          color: c.accent,
                         ),
                       );
                     },

@@ -12,18 +12,27 @@ import 'package:privagate_mobile/core/theme/app_theme.dart';
 import 'package:privagate_mobile/core/widgets/privagate_body_kit.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/detected_span.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
+import 'package:privagate_mobile/features/protection/presentation/bloc/shield_flow_bloc.dart';
 import 'package:privagate_mobile/features/protection/presentation/widgets/entity_badge_chip.dart';
 import 'package:privagate_mobile/features/protection/presentation/widgets/highlighted_protected_text.dart';
 import 'package:privagate_mobile/features/protection/presentation/widgets/source_status_badge.dart';
 
-/// Step 3 — Live 4-stage Multi-Layer Engine pipeline with staggered checkmarks.
+/// Step 3 — Live 5-stage web-aligned Shield Engine pipeline with progress bar.
 class ShieldEnginePipelineView extends StatelessWidget {
-  final int activeStage; // 1..4
+  final int activeStage; // 1..5
+  final int processingProgress; // 0..100
+  final int selectedSensitiveCount;
+  final int replacedSensitiveCount;
+  final int totalMatchedCount;
   final ProtectionMode mode;
 
   const ShieldEnginePipelineView({
     super.key,
     required this.activeStage,
+    this.processingProgress = 0,
+    this.selectedSensitiveCount = 0,
+    this.replacedSensitiveCount = 0,
+    this.totalMatchedCount = 0,
     required this.mode,
   });
 
@@ -31,10 +40,40 @@ class ShieldEnginePipelineView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.privagateColors;
     final stages = [
-      (1, context.tr('shield.engineStage1'), Icons.document_scanner_outlined),
-      (2, context.tr('shield.engineStage2'), Icons.radar_rounded),
-      (3, context.tr('shield.engineStage3'), Icons.lock_outline_rounded),
-      (4, context.tr('shield.engineStage4'), Icons.verified_user_outlined),
+      (
+        1,
+        'PNG normalization',
+        'Normalizing document source locally',
+        Icons.image_outlined,
+      ),
+      (
+        2,
+        'Pixel luminance analysis',
+        'Converting brightness & contrast pass',
+        Icons.tonality_rounded,
+      ),
+      (
+        3,
+        'Inverted threshold mapping',
+        'Light pixels -> #000000; dark -> #FFFFFF',
+        Icons.contrast_rounded,
+      ),
+      (
+        4,
+        'Select sensitive data',
+        totalMatchedCount > 0
+            ? 'Highlighting detected spans ($selectedSensitiveCount / $totalMatchedCount)'
+            : 'Scanning text for sensitive entities',
+        Icons.radar_rounded,
+      ),
+      (
+        5,
+        'Replace values slowly',
+        totalMatchedCount > 0
+            ? 'Replacing with [TYPE_001] tokens ($replacedSensitiveCount / $totalMatchedCount)'
+            : 'Finalizing canonical pseudonymization',
+        Icons.verified_user_outlined,
+      ),
     ];
 
     return PrivagateSurfaceCard(
@@ -47,11 +86,11 @@ class ShieldEnginePipelineView extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: c.tokenBackground,
+                  color: c.accentSoft,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: c.hairlineBorder),
                 ),
-                child: Icon(Icons.shield_rounded, color: c.primaryInk, size: 22),
+                child: Icon(Icons.shield_rounded, color: c.primaryAction, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -59,28 +98,54 @@ class ShieldEnginePipelineView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      context.tr('shield.step3Title'),
-                      style: AppTypography.cardTitle,
+                      'LOCAL PROCESSING',
+                      style: AppTypography.sectionOverline.copyWith(
+                        color: c.primaryAction,
+                        fontSize: 10,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${mode.label} • Zero-PII RAM Pipeline',
-                      style: AppTypography.caption,
+                      context.tr('shield.step3Title'),
+                      style: AppTypography.cardTitle.copyWith(color: c.primaryInk),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${mode.label} • Zero-PII Static Engine',
+                      style: AppTypography.caption.copyWith(color: c.mutedInk),
                     ),
                   ],
                 ),
               ),
+              Text(
+                '${processingProgress.clamp(0, 100)}%',
+                style: AppTypography.heroKpi.copyWith(
+                  fontSize: 20,
+                  color: c.primaryAction,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: processingProgress.clamp(0, 100) / 100.0,
+              minHeight: 7,
+              backgroundColor: c.tokenBackground,
+              valueColor: AlwaysStoppedAnimation<Color>(c.accent),
+            ),
+          ),
+          const SizedBox(height: 16),
           for (final stage in stages) ...[
             _EngineStageTile(
               stageNumber: stage.$1,
               label: stage.$2,
-              icon: stage.$3,
+              detail: stage.$3,
+              icon: stage.$4,
               currentStage: activeStage,
             ),
-            if (stage.$1 < 4) const SizedBox(height: 10),
+            if (stage.$1 < 5) const SizedBox(height: 9),
           ],
         ],
       ),
@@ -91,12 +156,14 @@ class ShieldEnginePipelineView extends StatelessWidget {
 class _EngineStageTile extends StatelessWidget {
   final int stageNumber;
   final String label;
+  final String detail;
   final IconData icon;
   final int currentStage;
 
   const _EngineStageTile({
     required this.stageNumber,
     required this.label,
+    required this.detail,
     required this.icon,
     required this.currentStage,
   });
@@ -111,16 +178,16 @@ class _EngineStageTile extends StatelessWidget {
     return AnimatedContainer(
       duration: dur,
       curve: AppMotion.easeOut,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
         color: done
             ? c.verifiedSoft
-            : (running ? c.tokenBackground : Colors.white),
+            : (running ? c.accentSoft : c.card),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: done
               ? c.verified.withValues(alpha: 0.45)
-              : (running ? c.primaryInk : c.hairlineBorder),
+              : (running ? c.primaryAction : c.hairlineBorder),
         ),
       ),
       child: Row(
@@ -128,19 +195,35 @@ class _EngineStageTile extends StatelessWidget {
           Icon(
             icon,
             size: 18,
-            color: done ? c.verified : (running ? c.primaryInk : c.mutedInk),
+            color: done ? c.verified : (running ? c.primaryAction : c.mutedInk),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              '$stageNumber. $label',
-              style: TextStyle(
-                color: done || running ? c.primaryInk : c.mutedInk,
-                fontSize: 13,
-                fontWeight: done || running ? FontWeight.w700 : FontWeight.w500,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$stageNumber. $label',
+                  style: TextStyle(
+                    color: done || running ? c.primaryInk : c.mutedInk,
+                    fontSize: 13,
+                    fontWeight: done || running ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: c.mutedInk,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(width: 8),
           AnimatedScale(
             duration: dur,
             scale: done ? 1.0 : 0.85,
@@ -152,7 +235,7 @@ class _EngineStageTile extends StatelessWidget {
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: c.primaryInk,
+                          color: c.primaryAction,
                         ),
                       )
                     : Icon(
@@ -180,6 +263,13 @@ class ShieldReviewGateView extends StatefulWidget {
   final bool rescanPassed;
   final int leaksRemaining;
   final bool rescanChecking;
+  final Uint8List? initialPngBytes;
+  final Uint8List? thresholdPngBytes;
+  final String testDestination;
+  final DestinationTestStatus destinationTestStatus;
+  final ValueChanged<String>? onDestinationChanged;
+  final VoidCallback? onTestOriginal;
+  final VoidCallback? onTestProtected;
   final VoidCallback onBackToLevel;
   final VoidCallback onRerunRescan;
   final VoidCallback onConfirmCertificate;
@@ -191,6 +281,13 @@ class ShieldReviewGateView extends StatefulWidget {
     required this.rescanPassed,
     required this.leaksRemaining,
     required this.rescanChecking,
+    this.initialPngBytes,
+    this.thresholdPngBytes,
+    this.testDestination = 'ChatGPT Test',
+    this.destinationTestStatus = DestinationTestStatus.idle,
+    this.onDestinationChanged,
+    this.onTestOriginal,
+    this.onTestProtected,
     required this.onBackToLevel,
     required this.onRerunRescan,
     required this.onConfirmCertificate,
@@ -605,7 +702,35 @@ class _ShieldReviewGateViewState extends State<ShieldReviewGateView>
               ),
           },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+
+        // Image Pixel Preprocessing Pair (when image file was processed)
+        if (widget.initialPngBytes != null &&
+            widget.thresholdPngBytes != null) ...[
+          _ImagePrepComparisonCard(
+            initialPng: widget.initialPngBytes!,
+            thresholdPng: widget.thresholdPngBytes!,
+          ),
+          const SizedBox(height: 14),
+        ],
+
+        // C4 Evaluation Metrics (aligned with web ScannerModule)
+        if (r.c4Metrics != null) ...[
+          _C4MetricsCard(metrics: r.c4Metrics!),
+          const SizedBox(height: 14),
+        ],
+
+        // Static Destination Enforcement Simulation (aligned with web ScannerModule)
+        if (widget.onTestOriginal != null && widget.onTestProtected != null) ...[
+          _DestinationEnforcementCard(
+            selectedDestination: widget.testDestination,
+            status: widget.destinationTestStatus,
+            onDestinationChanged: widget.onDestinationChanged,
+            onTestOriginal: widget.onTestOriginal!,
+            onTestProtected: widget.onTestProtected!,
+          ),
+          const SizedBox(height: 14),
+        ],
 
         // Reversible Step Controls
         Row(
@@ -741,6 +866,8 @@ class ShieldCertificateView extends StatelessWidget {
   final ProtectionResult result;
   final ProtectionCertificate certificate;
   final LocalExportOutput? preparedExport;
+  final CertificateReverifyStatus reverifyStatus;
+  final VoidCallback? onReverifyCertificate;
   final VoidCallback onBackToEditor;
   final VoidCallback onOpenVault;
   final VoidCallback onProtectAnother;
@@ -750,6 +877,8 @@ class ShieldCertificateView extends StatelessWidget {
     required this.result,
     required this.certificate,
     this.preparedExport,
+    this.reverifyStatus = CertificateReverifyStatus.idle,
+    this.onReverifyCertificate,
     required this.onBackToEditor,
     required this.onOpenVault,
     required this.onProtectAnother,
@@ -797,7 +926,7 @@ class ShieldCertificateView extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: c.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -817,7 +946,10 @@ class ShieldCertificateView extends StatelessWidget {
                       child: Text(
                         preparedExport?.fullFilename ??
                             context.tr('shield.shareSafe'),
-                        style: AppTypography.cardTitle.copyWith(fontSize: 15.5),
+                        style: AppTypography.cardTitle.copyWith(
+                          color: c.primaryInk,
+                          fontSize: 15.5,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -878,13 +1010,15 @@ class ShieldCertificateView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Digital Verification Certificate Card
+          // Digital Verification Certificate Card (always deep navy #102235)
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: c.primaryInk,
+              color: AppColors.sovereignNavy,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: c.verified.withValues(alpha: 0.45)),
+              border: Border.all(
+                color: AppColors.accentTeal.withValues(alpha: 0.45),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -953,6 +1087,51 @@ class ShieldCertificateView extends StatelessWidget {
                   value:
                       '${certificate.mode.label} • ${certificate.leaksRemaining} Leaks',
                 ),
+                const SizedBox(height: 6),
+                _CertMetaRow(
+                  label: 'Status',
+                  value: switch (reverifyStatus) {
+                    CertificateReverifyStatus.passed => 'Verified (SHA-256 Match)',
+                    CertificateReverifyStatus.failed => 'Changed (Re-certify)',
+                    CertificateReverifyStatus.idle => 'Issued',
+                  },
+                ),
+                if (onReverifyCertificate != null) ...[
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                        color: reverifyStatus == CertificateReverifyStatus.passed
+                            ? AppColors.accentTeal
+                            : reverifyStatus == CertificateReverifyStatus.failed
+                                ? AppColors.riskCrimson
+                                : Colors.white.withValues(alpha: 0.28),
+                      ),
+                    ),
+                    onPressed: onReverifyCertificate,
+                    icon: Icon(
+                      reverifyStatus == CertificateReverifyStatus.passed
+                          ? Icons.verified_rounded
+                          : reverifyStatus == CertificateReverifyStatus.failed
+                              ? Icons.error_outline_rounded
+                              : Icons.verified_user_outlined,
+                      size: 17,
+                      color: reverifyStatus == CertificateReverifyStatus.passed
+                          ? AppColors.accentTeal
+                          : reverifyStatus == CertificateReverifyStatus.failed
+                              ? const Color(0xFFF87171)
+                              : Colors.white,
+                    ),
+                    label: Text(
+                      reverifyStatus == CertificateReverifyStatus.passed
+                          ? 'Integrity Verified'
+                          : reverifyStatus == CertificateReverifyStatus.failed
+                              ? 'Output Changed — Re-verify'
+                              : 'Reverify protected output',
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1118,7 +1297,7 @@ class _MiniMetricChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: c.primaryInk),
+          Icon(icon, size: 13, color: c.primaryAction),
           const SizedBox(width: 4),
           Text(
             label,
@@ -1130,6 +1309,336 @@ class _MiniMetricChip extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImagePrepComparisonCard extends StatelessWidget {
+  final Uint8List initialPng;
+  final Uint8List thresholdPng;
+
+  const _ImagePrepComparisonCard({
+    required this.initialPng,
+    required this.thresholdPng,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.privagateColors;
+    return PrivagateSurfaceCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.compare_rounded, size: 17, color: c.primaryAction),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  'Normalized PNG vs. Inverted Threshold',
+                  style: AppTypography.cardTitle.copyWith(color: c.primaryInk),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        height: 140,
+                        width: double.infinity,
+                        color: c.surfaceSoft,
+                        child: Image.memory(initialPng, fit: BoxFit.contain),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Initial PNG',
+                      style: AppTypography.caption.copyWith(color: c.mutedInk),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        height: 140,
+                        width: double.infinity,
+                        color: const Color(0xFF000000),
+                        child: Image.memory(thresholdPng, fit: BoxFit.contain),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Inverted threshold',
+                      style: AppTypography.caption.copyWith(color: c.mutedInk),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _C4MetricsCard extends StatelessWidget {
+  final ProtectionC4Metrics metrics;
+
+  const _C4MetricsCard({required this.metrics});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.privagateColors;
+    final items = [
+      ('Precision', '${metrics.precision}%'),
+      ('Recall', '${metrics.recall}%'),
+      ('False positive', '${metrics.falsePositives}'),
+      ('False negative', '${metrics.falseNegatives}'),
+      ('Utility retained', '${metrics.utilityRetention}%'),
+      ('Processing', '${metrics.processingTimeMs.toStringAsFixed(1)} ms'),
+      ('Leakage check', metrics.leakagePassed ? 'Passed' : 'Failed'),
+    ];
+
+    return PrivagateSurfaceCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.analytics_outlined, size: 17, color: c.primaryAction),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  'C4 Evaluation Metrics',
+                  style: AppTypography.cardTitle.copyWith(color: c.primaryInk),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: metrics.leakagePassed ? c.verifiedSoft : c.dangerSoft,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  metrics.leakagePassed ? 'Zero Leak' : 'Leak Flag',
+                  style: TextStyle(
+                    color: metrics.leakagePassed ? c.verified : c.danger,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: items.map((entry) {
+              final isLeakCell = entry.$1 == 'Leakage check';
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: isLeakCell
+                      ? (metrics.leakagePassed ? c.verifiedSoft : c.dangerSoft)
+                      : c.surfaceSoft,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: c.hairlineBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      entry.$1,
+                      style: TextStyle(
+                        color: c.mutedInk,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      entry.$2,
+                      style: TextStyle(
+                        color: isLeakCell
+                            ? (metrics.leakagePassed ? c.verified : c.danger)
+                            : c.primaryInk,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DestinationEnforcementCard extends StatelessWidget {
+  final String selectedDestination;
+  final DestinationTestStatus status;
+  final ValueChanged<String>? onDestinationChanged;
+  final VoidCallback onTestOriginal;
+  final VoidCallback onTestProtected;
+
+  const _DestinationEnforcementCard({
+    required this.selectedDestination,
+    required this.status,
+    required this.onDestinationChanged,
+    required this.onTestOriginal,
+    required this.onTestProtected,
+  });
+
+  static const List<String> _destinations = [
+    'ChatGPT Test',
+    'External storage',
+    'Test email',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.privagateColors;
+    return PrivagateSurfaceCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.policy_outlined, size: 17, color: c.primaryAction),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Test destination enforcement',
+                      style: AppTypography.cardTitle.copyWith(color: c.primaryInk),
+                    ),
+                    Text(
+                      'Static policy simulation — no external request',
+                      style: AppTypography.caption.copyWith(color: c.mutedInk),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: switch (status) {
+                    DestinationTestStatus.allowed => c.verifiedSoft,
+                    DestinationTestStatus.blocked => c.dangerSoft,
+                    DestinationTestStatus.idle => c.tokenBackground,
+                  },
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  switch (status) {
+                    DestinationTestStatus.allowed => 'Protected allowed',
+                    DestinationTestStatus.blocked => 'Original blocked',
+                    DestinationTestStatus.idle => 'Ready',
+                  },
+                  style: TextStyle(
+                    color: switch (status) {
+                      DestinationTestStatus.allowed => c.verified,
+                      DestinationTestStatus.blocked => c.danger,
+                      DestinationTestStatus.idle => c.mutedInk,
+                    },
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _destinations.contains(selectedDestination)
+                ? selectedDestination
+                : _destinations.first,
+            decoration: const InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            ),
+            items: _destinations
+                .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                .toList(),
+            onChanged: (value) {
+              if (value != null) onDestinationChanged?.call(value);
+            },
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onTestOriginal,
+                  icon: const Icon(Icons.lock_outline_rounded, size: 15),
+                  label: const Text('Test original'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onTestProtected,
+                  icon: const Icon(Icons.verified_user_outlined, size: 15),
+                  label: const Text('Test protected'),
+                ),
+              ),
+            ],
+          ),
+          if (status != DestinationTestStatus.idle) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: status == DestinationTestStatus.allowed
+                    ? c.verifiedSoft
+                    : c.dangerSoft,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: (status == DestinationTestStatus.allowed
+                          ? c.verified
+                          : c.danger)
+                      .withValues(alpha: 0.35),
+                ),
+              ),
+              child: Text(
+                status == DestinationTestStatus.allowed
+                    ? '$selectedDestination accepted the protected copy. No external request sent.'
+                    : '$selectedDestination rejected the unprotected copy. No external request sent.',
+                style: TextStyle(
+                  color: status == DestinationTestStatus.allowed
+                      ? c.verified
+                      : c.danger,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

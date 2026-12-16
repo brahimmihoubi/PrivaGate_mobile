@@ -48,6 +48,38 @@ enum DataSourceType {
   }
 }
 
+/// C4 static evaluation metrics computed for a protection pass (aligned with web ScannerModule).
+class ProtectionC4Metrics extends Equatable {
+  final int precision;
+  final int recall;
+  final int falsePositives;
+  final int falseNegatives;
+  final int utilityRetention;
+  final double processingTimeMs;
+  final bool leakagePassed;
+
+  const ProtectionC4Metrics({
+    required this.precision,
+    required this.recall,
+    required this.falsePositives,
+    required this.falseNegatives,
+    required this.utilityRetention,
+    required this.processingTimeMs,
+    required this.leakagePassed,
+  });
+
+  @override
+  List<Object?> get props => [
+        precision,
+        recall,
+        falsePositives,
+        falseNegatives,
+        utilityRetention,
+        processingTimeMs,
+        leakagePassed,
+      ];
+}
+
 /// Digital Verification Certificate issued once Step 4 Re-scan Gate passes
 /// (`0 Leaks Remaining`).
 class ProtectionCertificate extends Equatable {
@@ -96,6 +128,7 @@ class ProtectionResult extends Equatable {
   final List<String> overMaskingWarnings;
   final String? sourceFileName;
   final ProtectionCertificate? certificate;
+  final ProtectionC4Metrics? c4Metrics;
 
   const ProtectionResult({
     required this.requestId,
@@ -112,6 +145,7 @@ class ProtectionResult extends Equatable {
     required this.overMaskingWarnings,
     this.sourceFileName,
     this.certificate,
+    this.c4Metrics,
   });
 
   int get totalEntitiesMasked =>
@@ -120,6 +154,7 @@ class ProtectionResult extends Equatable {
   bool get isLive => source == DataSourceType.live;
 
   double get utilityRetentionPct {
+    if (c4Metrics != null) return c4Metrics!.utilityRetention.toDouble();
     if (mode == ProtectionMode.strict) return 68.0;
     if (overMaskingWarnings.isNotEmpty) return 76.0;
     return mode == ProtectionMode.financial ? 96.0 : 98.0;
@@ -128,6 +163,7 @@ class ProtectionResult extends Equatable {
   ProtectionResult copyWith({
     String? sourceFileName,
     ProtectionCertificate? certificate,
+    ProtectionC4Metrics? c4Metrics,
   }) {
     return ProtectionResult(
       requestId: requestId,
@@ -144,6 +180,7 @@ class ProtectionResult extends Equatable {
       overMaskingWarnings: overMaskingWarnings,
       sourceFileName: sourceFileName ?? this.sourceFileName,
       certificate: certificate ?? this.certificate,
+      c4Metrics: c4Metrics ?? this.c4Metrics,
     );
   }
 
@@ -169,6 +206,7 @@ class ProtectionResult extends Equatable {
         overMaskingWarnings,
         sourceFileName,
         certificate,
+        c4Metrics,
       ];
 }
 

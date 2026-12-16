@@ -56,6 +56,24 @@ class SyntheticPreset extends Equatable {
       text:
           'Bon de versement urgent — Client: SARL Atlas Import (NIF: 001916098765432), gérant M. Samir Haddad, NIN: 109850123456789012, Tél: 0770 11 22 33. Montant: 1,250,000 DZD déposé le 13/12/2026 à l\'agence CPA Constantine.',
     ),
+    SyntheticPreset(
+      id: 'web_dz_banking',
+      title: 'DZ Banking (Web)',
+      subtitle: 'Arabic/French CCP, NIN, NIF, RIB & Email',
+      docCategory: 'text',
+      recommendedMode: ProtectionMode.financial,
+      text:
+          'محمد بن علي — compte CCP : 12345 67890 12345 67890\nNuméro national : 198742006531\nTéléphone : +213 555 01 23 45\nEmail : m.benali@example.dz\nAdresse : 12 Rue Didouche Mourad, Sétif\nNIF : 001 234 567 890 123\nRIB : 0079999900000123456789',
+    ),
+    SyntheticPreset(
+      id: 'web_fr_statement',
+      title: 'Financial FR (Web)',
+      subtitle: 'Titulaire, CCP, RIP, Card & Account',
+      docCategory: 'releve',
+      recommendedMode: ProtectionMode.financial,
+      text:
+          'Titulaire : Amel Kaci\nDate de naissance : 14/02/1987\nAdresse : 25 avenue Mustapha Ishak Bacha, Alger\nTéléphone : 0555 12 34 56\nCourriel : amel.kaci@example.dz\nNuméro CCP : 98765 43210 98765 43210\nRIP : 007 999 99 00000123456789 12\nCarte : 4242 4242 4242 4242\nCompte : 0079999900000123456789',
+    ),
   ];
 
   @override

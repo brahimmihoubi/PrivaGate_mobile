@@ -83,7 +83,7 @@ class ShieldStepHeader extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isCompleted
                             ? c.verified
-                            : (isCurrent ? c.primaryInk : c.hairlineBorder),
+                            : (isCurrent ? c.primaryAction : c.hairlineBorder),
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -113,7 +113,7 @@ class ShieldStepHeader extends StatelessWidget {
                       widthFactor: value,
                       alignment: AlignmentDirectional.centerStart,
                       child: ColoredBox(
-                        color: clamped == 6 ? c.verified : c.primaryInk,
+                        color: clamped == 6 ? c.verified : c.primaryAction,
                         child: const SizedBox.expand(),
                       ),
                     );

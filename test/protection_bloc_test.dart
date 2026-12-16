@@ -65,7 +65,7 @@ void main() {
           expect(result.countsByType['RIB'], 2);
           expect(result.countsByType['PERSON'], 2);
           expect(result.countsByType['PHONE_DZ'], 1);
-          expect(result.protectedText, contains('[RIB_1]'));
+          expect(result.protectedText, contains('[RIB_001]'));
           expect(result.protectedText, contains('450,000 دج'));
         },
       );

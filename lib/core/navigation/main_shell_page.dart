@@ -381,6 +381,12 @@ class _MainShellPageState extends State<MainShellPage> {
         bottomNavigationBar: CurvedBottomNavBar(
           currentIndex: _currentIndex,
           onTap: _onSelectTab,
+          barColor: context.privagateColors.card,
+          circleColor: context.privagateColors.card,
+          activeIconColor: context.privagateColors.primaryAction,
+          activeLabelColor: context.privagateColors.primaryAction,
+          inactiveColor: context.privagateColors.mutedInk,
+          notchRimColor: context.privagateColors.primaryAction,
           items: [
             CurvedNavItem(
               icon: Icons.home_outlined,

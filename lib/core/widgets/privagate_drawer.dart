@@ -37,12 +37,13 @@ class PrivagateDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     final runtimeConfig =
         sl.isRegistered<RuntimeConfig>() ? sl<RuntimeConfig>() : null;
 
     return Drawer(
       width: 292,
-      backgroundColor: Colors.white,
+      backgroundColor: c.card,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadiusDirectional.horizontal(
@@ -54,7 +55,7 @@ class PrivagateDrawer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Minimal Sovereign Navy Header
+            // 1. Minimal Sovereign Navy Header (matches web .sidebar #102235)
             Container(
               padding: EdgeInsetsDirectional.fromSTEB(
                 20,
@@ -237,9 +238,9 @@ class PrivagateDrawer extends StatelessWidget {
                     },
                   ),
 
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                    child: Divider(height: 1, color: AppColors.slateBorder),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    child: Divider(height: 1, color: c.hairlineBorder),
                   ),
 
                   const _LanguageHeader(),
@@ -249,12 +250,25 @@ class PrivagateDrawer extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: ListenableBuilder(
                         listenable: runtimeConfig,
-                        builder: (context, _) => _LanguageSelector(
-                          activeCode: runtimeConfig.languageCode,
-                          onSelected: (code) {
-                            HapticFeedback.selectionClick();
-                            runtimeConfig.updateLanguage(code);
-                          },
+                        builder: (context, _) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _LanguageSelector(
+                              activeCode: runtimeConfig.languageCode,
+                              onSelected: (code) {
+                                HapticFeedback.selectionClick();
+                                runtimeConfig.updateLanguage(code);
+                              },
+                            ),
+                            const SizedBox(height: 10),
+                            _ThemeToggleTile(
+                              isDark: runtimeConfig.isDarkMode,
+                              onToggle: () {
+                                HapticFeedback.selectionClick();
+                                runtimeConfig.toggleThemeMode();
+                              },
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -265,13 +279,13 @@ class PrivagateDrawer extends StatelessWidget {
             // 3. Minimal Pinned Sign Out Footer
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.slateBorder)),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: c.hairlineBorder)),
               ),
               child: TextButton.icon(
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.riskCrimson,
-                  backgroundColor: AppColors.riskCrimsonSoft,
+                  foregroundColor: c.danger,
+                  backgroundColor: c.dangerSoft,
                   minimumSize: const Size.fromHeight(46),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -345,13 +359,14 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     final isRtl = context.l10n.isRtl;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Text(
         text,
         style: TextStyle(
-          color: AppColors.slateMuted,
+          color: c.mutedInk,
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: isRtl ? 0 : 0.7,
@@ -380,11 +395,11 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color:
-            selected ? AppColors.protectionCobaltSoft : Colors.transparent,
+        color: selected ? c.accentSoft : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -398,9 +413,7 @@ class _NavItem extends StatelessWidget {
                   Icon(
                     selected ? activeIcon : icon,
                     size: 21,
-                    color: selected
-                        ? AppColors.protectionCobalt
-                        : AppColors.slateMuted,
+                    color: selected ? c.primaryAction : c.mutedInk,
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -409,9 +422,7 @@ class _NavItem extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: selected
-                            ? AppColors.protectionCobalt
-                            : AppColors.slateInk,
+                        color: selected ? c.primaryAction : c.primaryInk,
                         fontSize: 14,
                         fontWeight:
                             selected ? FontWeight.w700 : FontWeight.w500,
@@ -425,9 +436,7 @@ class _NavItem extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.protectionCobalt
-                            : AppColors.sovereignNavy,
+                        color: selected ? c.primaryAction : AppColors.sovereignNavy,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -462,6 +471,7 @@ class _ActionItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(12),
@@ -474,24 +484,24 @@ class _ActionItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.slateMuted),
+                Icon(icon, size: 20, color: c.mutedInk),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.slateInk,
+                    style: TextStyle(
+                      color: c.primaryInk,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 18,
-                  color: AppColors.slateMuted,
+                  color: c.mutedInk,
                 ),
               ],
             ),
@@ -513,6 +523,7 @@ class _LanguageSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     const languages = [
       ('EN', 'English'),
       ('FR', 'Français'),
@@ -522,9 +533,9 @@ class _LanguageSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.slateSurface,
+        color: c.surfaceSoft,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: c.hairlineBorder),
       ),
       child: Row(
         children: languages.map((lang) {
@@ -537,15 +548,14 @@ class _LanguageSelector extends StatelessWidget {
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color:
-                      isSelected ? AppColors.sovereignNavy : Colors.transparent,
+                  color: isSelected ? c.primaryAction : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Text(
                   lang.$2,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.slateMuted,
+                    color: isSelected ? Colors.white : c.mutedInk,
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
@@ -554,6 +564,61 @@ class _LanguageSelector extends StatelessWidget {
             ),
           );
         }).toList(),
+      ),
+    );
+  }
+}
+
+class _ThemeToggleTile extends StatelessWidget {
+  final bool isDark;
+  final VoidCallback onToggle;
+
+  const _ThemeToggleTile({
+    required this.isDark,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.privagateColors;
+    return Material(
+      color: c.surfaceSoft,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: c.hairlineBorder),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                size: 18,
+                color: c.primaryAction,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  isDark ? 'Dark mode' : 'Light mode',
+                  style: TextStyle(
+                    color: c.primaryInk,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(
+                isDark ? Icons.toggle_on_rounded : Icons.toggle_off_outlined,
+                size: 26,
+                color: isDark ? c.accent : c.mutedInk,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

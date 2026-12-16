@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:privagate_mobile/core/config/api_constants.dart';
 import 'package:privagate_mobile/core/config/runtime_config.dart';
+import 'package:privagate_mobile/core/engine/on_device_image_processor.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/theme/app_motion.dart';
 import 'package:privagate_mobile/core/theme/app_theme.dart';
@@ -192,6 +193,10 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                       2 => _buildStep2ProtectionLevel(context, state),
                       3 => ShieldEnginePipelineView(
                           activeStage: state.engineStage,
+                          processingProgress: state.processingProgress,
+                          selectedSensitiveCount: state.selectedSensitiveCount,
+                          replacedSensitiveCount: state.replacedSensitiveCount,
+                          totalMatchedCount: state.result?.spans.length ?? 0,
                           mode: state.protectionLevel,
                         ),
                       4 when state.result != null => ShieldReviewGateView(
@@ -202,6 +207,19 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                           rescanPassed: state.rescanPassed,
                           leaksRemaining: state.leaksRemaining,
                           rescanChecking: state.rescanChecking,
+                          initialPngBytes: state.initialPngBytes,
+                          thresholdPngBytes: state.thresholdPngBytes,
+                          testDestination: state.testDestination,
+                          destinationTestStatus: state.destinationTestStatus,
+                          onDestinationChanged: (dest) => context
+                              .read<ShieldFlowBloc>()
+                              .add(ShieldDestinationChanged(dest)),
+                          onTestOriginal: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldTestOriginalRequested()),
+                          onTestProtected: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldTestProtectedRequested()),
                           onBackToLevel: () => context
                               .read<ShieldFlowBloc>()
                               .add(const ShieldStepChanged(2)),
@@ -266,6 +284,10 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                           result: state.result!,
                           certificate: state.certificate!,
                           preparedExport: state.preparedExport,
+                          reverifyStatus: state.certReverifyStatus,
+                          onReverifyCertificate: () => context
+                              .read<ShieldFlowBloc>()
+                              .add(const ShieldCertificateReverifyRequested()),
                           onBackToEditor: () => context
                               .read<ShieldFlowBloc>()
                               .add(const ShieldStepChanged(5)),
@@ -492,6 +514,9 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
 
   Widget _buildFileInputPanel(BuildContext context, ShieldFlowState state) {
     final c = context.privagateColors;
+    final isImageSelected =
+        OnDeviceImageProcessor.isImageFilename(state.selectedFileName) &&
+            state.selectedFilePath != null;
 
     return Column(
       key: const ValueKey('panel_file'),
@@ -499,15 +524,23 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
       children: [
         if (_isOfflineMode) ...[
           PrivagateSurfaceCard(
-            backgroundColor: c.tokenBackground,
+            backgroundColor: isImageSelected ? c.accentSoft : c.tokenBackground,
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                Icon(Icons.info_outline_rounded, size: 17, color: c.primaryInk),
+                Icon(
+                  isImageSelected
+                      ? Icons.image_outlined
+                      : Icons.info_outline_rounded,
+                  size: 17,
+                  color: isImageSelected ? c.primaryAction : c.primaryInk,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    context.tr('shield.offlineFileUnsupported'),
+                    isImageSelected
+                        ? 'Image ready for local PNG normalization, luminance & inverted threshold preprocessing.'
+                        : context.tr('shield.offlineFileUnsupported'),
                     style: AppTypography.caption.copyWith(color: c.primaryInk),
                   ),
                 ),
@@ -516,7 +549,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
           ),
           const SizedBox(height: 10),
         ],
-        // Unified WhatsApp-style Attachment Composer Card
+        // Unified Attachment Composer Card
         PrivagateSurfaceCard(
           padding: EdgeInsets.zero,
           child: Column(
@@ -537,26 +570,29 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                       Container(
                         padding: const EdgeInsets.all(13),
                         decoration: BoxDecoration(
-                          color: c.tokenBackground,
+                          color: c.accentSoft,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: c.hairlineBorder),
                         ),
                         child: Icon(
                           Icons.attach_file_rounded,
                           size: 28,
-                          color: c.primaryInk,
+                          color: c.primaryAction,
                         ),
                       ),
                       const SizedBox(height: 12),
                       Text(
                         context.tr('shield.selectDocument'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.cardTitle.copyWith(fontSize: 14.5),
+                        style: AppTypography.cardTitle.copyWith(
+                          color: c.primaryInk,
+                          fontSize: 14.5,
+                        ),
                       ),
                       const SizedBox(height: 5),
                       Text(
                         context.tr('shield.maxSizeLocal'),
-                        style: AppTypography.caption,
+                        style: AppTypography.caption.copyWith(color: c.mutedInk),
                       ),
                     ],
                   ),
@@ -568,7 +604,7 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: c.tokenBackground,
+                    color: c.surfaceSoft,
                     borderRadius: const BorderRadius.vertical(
                       bottom: Radius.circular(AppSpacing.cardRadius - 1),
                     ),
@@ -579,13 +615,15 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: c.card,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: c.hairlineBorder),
                         ),
                         child: Icon(
-                          Icons.picture_as_pdf_outlined,
-                          color: c.primaryInk,
+                          isImageSelected
+                              ? Icons.image_outlined
+                              : Icons.picture_as_pdf_outlined,
+                          color: c.primaryAction,
                           size: 19,
                         ),
                       ),
@@ -652,6 +690,129 @@ class _ShieldInputPageState extends State<ShieldInputPage> {
             ],
           ),
         ),
+        if (isImageSelected) ...[
+          const SizedBox(height: 12),
+          PrivagateSurfaceCard(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PrivagateSectionHeader(
+                  title: 'OCR IMAGE ADJUSTMENTS',
+                  trailing: Text(
+                    '${state.imageAdjustments.rotation}°',
+                    style: AppTypography.monoCode.copyWith(color: c.mutedInk),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.read<ShieldFlowBloc>().add(
+                              ShieldImageAdjustmentsUpdated(
+                                rotation:
+                                    (state.imageAdjustments.rotation - 90 + 360) %
+                                        360,
+                              ),
+                            ),
+                        icon: const Icon(Icons.rotate_left_rounded, size: 16),
+                        label: const Text('Rotate left'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.read<ShieldFlowBloc>().add(
+                              ShieldImageAdjustmentsUpdated(
+                                rotation:
+                                    (state.imageAdjustments.rotation + 90) % 360,
+                              ),
+                            ),
+                        icon: const Icon(Icons.rotate_right_rounded, size: 16),
+                        label: const Text('Rotate right'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 78,
+                      child: Text(
+                        'Contrast',
+                        style: TextStyle(color: c.mutedInk, fontSize: 12),
+                      ),
+                    ),
+                    Expanded(
+                      child: Slider(
+                        value: state.imageAdjustments.contrast.toDouble(),
+                        min: 70,
+                        max: 180,
+                        activeColor: c.primaryAction,
+                        onChanged: (v) => context.read<ShieldFlowBloc>().add(
+                              ShieldImageAdjustmentsUpdated(
+                                contrast: v.round(),
+                              ),
+                            ),
+                      ),
+                    ),
+                    Text(
+                      '${state.imageAdjustments.contrast}%',
+                      style: AppTypography.monoCode.copyWith(color: c.primaryInk),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 78,
+                      child: Text(
+                        'Brightness',
+                        style: TextStyle(color: c.mutedInk, fontSize: 12),
+                      ),
+                    ),
+                    Expanded(
+                      child: Slider(
+                        value: state.imageAdjustments.brightness.toDouble(),
+                        min: -30,
+                        max: 30,
+                        activeColor: c.primaryAction,
+                        onChanged: (v) => context.read<ShieldFlowBloc>().add(
+                              ShieldImageAdjustmentsUpdated(
+                                brightness: v.round(),
+                              ),
+                            ),
+                      ),
+                    ),
+                    Text(
+                      '${state.imageAdjustments.brightness}',
+                      style: AppTypography.monoCode.copyWith(color: c.primaryInk),
+                    ),
+                  ],
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  activeTrackColor: c.primaryAction,
+                  value: state.imageAdjustments.grayscale,
+                  onChanged: (v) => context.read<ShieldFlowBloc>().add(
+                        ShieldImageAdjustmentsUpdated(grayscale: v),
+                      ),
+                  title: Text(
+                    'Black & white',
+                    style: TextStyle(
+                      color: c.primaryInk,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }

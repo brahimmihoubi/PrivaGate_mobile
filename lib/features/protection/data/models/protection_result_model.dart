@@ -83,6 +83,7 @@ class ProtectionResultModel extends ProtectionResult {
     required super.overMaskingWarnings,
     super.sourceFileName,
     super.certificate,
+    super.c4Metrics,
   });
 
   factory ProtectionResultModel.fromJson(

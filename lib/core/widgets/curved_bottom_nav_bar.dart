@@ -296,7 +296,7 @@ class _CurvedBottomNavBarState extends State<CurvedBottomNavBar>
                           notchCenterX: notchCenterX,
                           notchRadius: (circleDiameter / 2) + 7,
                           barColor: widget.barColor,
-                          borderColor: AppColors.slateBorder,
+                          borderColor: context.privagateColors.hairlineBorder,
                           notchRimColor: widget.notchRimColor,
                         ),
                       ),

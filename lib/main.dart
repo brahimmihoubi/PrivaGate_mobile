@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:privagate_mobile/core/config/runtime_config.dart';
 import 'package:privagate_mobile/core/l10n/locale_controller.dart';
 import 'package:privagate_mobile/core/navigation/main_shell_page.dart';
 import 'package:privagate_mobile/core/security/screen_protection_service.dart';
@@ -46,6 +47,8 @@ class _PrivaGateAppState extends State<PrivaGateApp> {
   @override
   Widget build(BuildContext context) {
     final localeController = sl<LocaleController>();
+    final runtimeConfig =
+        sl.isRegistered<RuntimeConfig>() ? sl<RuntimeConfig>() : null;
 
     return LocaleScope(
       controller: localeController,
@@ -68,12 +71,16 @@ class _PrivaGateAppState extends State<PrivaGateApp> {
           ),
         ],
         child: ListenableBuilder(
-          listenable: localeController,
+          listenable: runtimeConfig != null
+              ? Listenable.merge([localeController, runtimeConfig])
+              : localeController,
           builder: (context, _) {
             return MaterialApp(
               title: 'PRIVAGATE',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: runtimeConfig?.themeMode ?? ThemeMode.light,
               builder: (context, child) {
                 return PrivacyAppSwitcherGuard(
                   onAppDetached: () {

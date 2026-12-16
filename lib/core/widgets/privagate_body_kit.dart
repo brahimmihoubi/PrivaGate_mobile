@@ -21,13 +21,14 @@ class PrivagateSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
           child: Text(
             title,
-            style: AppTypography.sectionOverline,
+            style: AppTypography.sectionOverline.copyWith(color: c.mutedInk),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -40,8 +41,8 @@ class PrivagateSectionHeader extends StatelessWidget {
   }
 }
 
-/// Enforces the 60% clean card surface rule: pure white fill, `1px` Mist Slate
-/// border, `16px` radius, subtle ambient Obsidian elevation, and optional tap.
+/// Enforces the 60% clean card surface rule: pure white fill (or dark navy in
+/// dark mode), `1px` border, `16px` radius, subtle elevation, and optional tap.
 class PrivagateSurfaceCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -60,11 +61,12 @@ class PrivagateSurfaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     final radius = BorderRadius.circular(AppSpacing.cardRadius);
     final decoration = BoxDecoration(
-      color: backgroundColor ?? AppColors.slateCard,
+      color: backgroundColor ?? c.card,
       borderRadius: radius,
-      border: Border.all(color: borderColor ?? AppColors.slateBorder),
+      border: Border.all(color: borderColor ?? c.hairlineBorder),
       boxShadow: [
         BoxShadow(
           color: AppColors.sovereignNavy.withValues(alpha: 0.035),
@@ -124,21 +126,22 @@ class PrivagateTrustBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     final (bg, border, fg) = switch (tone) {
       PrivagateBannerTone.verified => (
-          AppColors.safeEmeraldSoft,
-          AppColors.safeEmerald.withValues(alpha: 0.42),
-          AppColors.safeEmerald,
+          c.verifiedSoft,
+          c.verified.withValues(alpha: 0.42),
+          c.verified,
         ),
       PrivagateBannerTone.info => (
-          const Color(0xFFEDF2F7),
-          AppColors.slateBorder,
-          AppColors.sovereignNavy,
+          c.accentSoft,
+          c.hairlineBorder,
+          c.primaryAction,
         ),
       PrivagateBannerTone.warning => (
-          AppColors.warningAmberSoft,
-          AppColors.warningAmber.withValues(alpha: 0.42),
-          AppColors.warningAmber,
+          c.advisorySoft,
+          c.advisory.withValues(alpha: 0.42),
+          c.advisory,
         ),
     };
 
@@ -179,7 +182,7 @@ class PrivagateTrustBanner extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle!,
-              style: AppTypography.caption,
+              style: AppTypography.caption.copyWith(color: c.mutedInk),
             ),
           ],
         ],
@@ -188,7 +191,7 @@ class PrivagateTrustBanner extends StatelessWidget {
   }
 }
 
-/// Enforces the single Thumb-Zone Primary CTA rule (`52px` Obsidian Ink + Cyber Teal icon).
+/// Primary CTA aligned with web `.primary-button` (`#087F70` Security Teal).
 class PrivagatePrimaryCta extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -205,9 +208,10 @@ class PrivagatePrimaryCta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return FilledButton.icon(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.sovereignNavy,
+        backgroundColor: c.primaryAction,
         foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
         elevation: 0,
@@ -247,30 +251,36 @@ class PrivagatePrimaryCta extends StatelessWidget {
 class PrivagateKpiTile extends StatelessWidget {
   final String value;
   final String label;
-  final Color valueColor;
+  final Color? valueColor;
 
   const PrivagateKpiTile({
     super.key,
     required this.value,
     required this.label,
-    this.valueColor = AppColors.sovereignNavy,
+    this.valueColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return PrivagateSurfaceCard(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
       child: Column(
         children: [
           Text(
             value,
-            style: AppTypography.heroKpi.copyWith(color: valueColor),
+            style: AppTypography.heroKpi.copyWith(
+              color: valueColor ?? c.primaryInk,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600),
+            style: AppTypography.caption.copyWith(
+              color: c.mutedInk,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),

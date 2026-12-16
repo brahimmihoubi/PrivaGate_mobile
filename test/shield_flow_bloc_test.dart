@@ -80,6 +80,8 @@ void main() {
           ),
         );
         bloc.add(const ShieldProceedToCertificate());
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        bloc.add(const ShieldCertificateReverifyRequested());
       },
       verify: (bloc) {
         verifyNever(
@@ -90,11 +92,30 @@ void main() {
           ),
         );
         expect(bloc.state.step, 6);
+        expect(bloc.state.processingProgress, 100);
         expect(bloc.state.rescanPassed, isTrue);
         expect(bloc.state.editRescanPassed, isTrue);
         expect(bloc.state.result?.source, DataSourceType.offline);
+        expect(bloc.state.result?.c4Metrics?.leakagePassed, isTrue);
         expect(bloc.state.certificate?.certId, startsWith('CERT-LOCAL-'));
+        expect(bloc.state.certReverifyStatus, CertificateReverifyStatus.passed);
         expect(bloc.state.preparedExport?.fullFilename, endsWith('.md'));
+      },
+    );
+
+    blocTest<ShieldFlowBloc, ShieldFlowState>(
+      'supports Step 4 destination enforcement simulation (blocked vs allowed)',
+      build: () => buildBloc(ApiMode.offline),
+      act: (bloc) async {
+        bloc.add(const ShieldInputModeChanged(ShieldInputMode.text));
+        bloc.add(const ShieldPipelineStarted());
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        bloc.add(const ShieldTestOriginalRequested());
+        bloc.add(const ShieldTestProtectedRequested());
+      },
+      verify: (bloc) {
+        expect(bloc.state.step, 4);
+        expect(bloc.state.destinationTestStatus, DestinationTestStatus.allowed);
       },
     );
 
@@ -126,6 +147,7 @@ void main() {
         // Mask the phone manually using Mask Selection
         bloc.add(const ShieldCustomSpanMasked(start: 11, end: 24));
         bloc.add(const ShieldProceedToCertificate());
+        await Future<void>.delayed(const Duration(milliseconds: 40));
       },
       verify: (bloc) {
         expect(bloc.state.step, 6);

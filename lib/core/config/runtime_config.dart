@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:privagate_mobile/core/config/api_constants.dart';
 import 'package:privagate_mobile/features/protection/domain/entities/protection_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,12 +15,14 @@ class RuntimeConfig extends ChangeNotifier {
 
   /// Language code (`EN`, `FR`, `AR`) for the PRIVAGATE top bar switcher.
   static const _kLanguageKey = 'privagate_language_code';
+  static const _kThemeModeKey = 'privagate_theme_mode';
 
   final SharedPreferences _prefs;
 
   String _baseUrl;
   ApiMode _apiMode;
   String _languageCode;
+  ThemeMode _themeMode;
   DataSourceType _detectedSource;
   String? _lastHealthMessage;
 
@@ -31,11 +33,26 @@ class RuntimeConfig extends ChangeNotifier {
             ? ApiConstants.apiMode
             : ApiMode.parse(_prefs.getString(_kApiModeKey)),
         _languageCode = _prefs.getString(_kLanguageKey) ?? 'EN',
+        _themeMode = _parseThemeMode(_prefs.getString(_kThemeModeKey)),
         _detectedSource = DataSourceType.mockFallback;
+
+  static ThemeMode _parseThemeMode(String? raw) {
+    switch (raw) {
+      case 'dark':
+        return ThemeMode.dark;
+      case 'system':
+        return ThemeMode.system;
+      case 'light':
+      default:
+        return ThemeMode.light;
+    }
+  }
 
   String get baseUrl => _baseUrl;
   ApiMode get apiMode => _apiMode;
   String get languageCode => _languageCode;
+  ThemeMode get themeMode => _themeMode;
+  bool get isDarkMode => _themeMode == ThemeMode.dark;
   DataSourceType get detectedSource => _detectedSource;
   String? get lastHealthMessage => _lastHealthMessage;
 
@@ -44,6 +61,16 @@ class RuntimeConfig extends ChangeNotifier {
     await _prefs.setString(_kLanguageKey, code);
     notifyListeners();
   }
+
+  Future<void> updateThemeMode(ThemeMode mode) async {
+    _themeMode = mode;
+    await _prefs.setString(_kThemeModeKey, mode.name);
+    notifyListeners();
+  }
+
+  Future<void> toggleThemeMode() => updateThemeMode(
+        _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+      );
 
   Future<void> updateBaseUrl(String newUrl) async {
     final trimmed = newUrl.trim().replaceAll(_trailingSlashes, '');

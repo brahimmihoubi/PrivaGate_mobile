@@ -17,6 +17,7 @@ class ModeSegmentedToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -47,8 +48,8 @@ class ModeSegmentedToggle extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           _descriptionFor(context, selectedMode),
-          style: const TextStyle(
-            color: AppColors.slateMuted,
+          style: TextStyle(
+            color: c.mutedInk,
             fontSize: 12,
             height: 1.35,
           ),
@@ -84,6 +85,7 @@ class _LevelButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.privagateColors;
     return Expanded(
       child: InkWell(
         onTap: onTap,
@@ -92,10 +94,10 @@ class _LevelButton extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.sovereignNavy : Colors.white,
+            color: selected ? c.primaryAction : c.card,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? AppColors.sovereignNavy : AppColors.slateBorder,
+              color: selected ? c.primaryAction : c.hairlineBorder,
             ),
           ),
           child: Row(
@@ -104,7 +106,7 @@ class _LevelButton extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? Colors.white : AppColors.sovereignNavy,
+                color: selected ? Colors.white : c.primaryInk,
               ),
               const SizedBox(width: 5),
               Flexible(
@@ -112,7 +114,7 @@ class _LevelButton extends StatelessWidget {
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: selected ? Colors.white : AppColors.sovereignNavy,
+                    color: selected ? Colors.white : c.primaryInk,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
